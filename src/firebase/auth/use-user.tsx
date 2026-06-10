@@ -6,14 +6,13 @@ import { useAuth } from '../provider';
 
 /**
  * A hook that provides the current authenticated user and the loading state.
- * Handles cases where the auth service might not be initialized yet.
+ * Initializes with a safe default state to prevent hydration mismatches
+ * and null-pointer errors during the initial render.
  */
 export function useUser() {
   const auth = useAuth();
-  
-  // Use optional chaining to safely access currentUser
-  const [user, setUser] = useState<User | null>(auth?.currentUser ?? null);
-  const [loading, setLoading] = useState(auth ? !auth.currentUser : true);
+  const [user, setUser] = useState<User | null>(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     // If auth is not yet available, we stay in loading state
@@ -21,6 +20,13 @@ export function useUser() {
       return;
     }
 
+    // Set initial user state if already available synchronously
+    if (auth.currentUser) {
+      setUser(auth.currentUser);
+      setLoading(false);
+    }
+
+    // Listen for authentication state changes
     const unsubscribe = onAuthStateChanged(auth, (user) => {
       setUser(user);
       setLoading(false);
