@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { useUser, useAuth, useFirestore, useDoc } from '@/firebase';
 import { SidebarProvider, SidebarInset, SidebarTrigger } from '@/components/ui/sidebar';
 import { AppSidebar } from '@/components/dashboard/app-sidebar';
-import { Bell, User, Loader2, ShieldCheck, LogOut, ChevronDown } from 'lucide-react';
+import { Bell, User, Loader2, ShieldCheck, LogOut, ChevronDown, Info, Calendar, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { signOut } from 'firebase/auth';
 import { doc } from 'firebase/firestore';
@@ -18,6 +18,11 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 
 export default function DashboardLayout({
   children,
@@ -78,31 +83,52 @@ export default function DashboardLayout({
                 <SidebarTrigger className="text-slate-600 hover:text-primary" />
               </div>
               <div className="hidden md:flex flex-col">
-                <span className="font-bold text-secondary text-sm">AMA Lipa Library System</span>
+                <span className="font-bold text-secondary text-sm leading-tight">AMA Lipa Library</span>
+                <span className="text-[9px] font-bold text-primary uppercase tracking-widest">Digital Hub</span>
               </div>
             </div>
 
             <div className="flex items-center gap-4">
-              <div className="hidden lg:flex items-center gap-2 px-4 py-2 rounded-full bg-slate-100 border border-slate-200">
-                <ShieldCheck className="h-4 w-4 text-green-600" />
-                <span className="text-[11px] font-bold uppercase text-slate-500 tracking-wider">Session Secure</span>
+              <div className="hidden lg:flex items-center gap-2 px-4 py-2 rounded-lg bg-slate-50 border border-slate-100">
+                <ShieldCheck className="h-3.5 w-3.5 text-green-600" />
+                <span className="text-[10px] font-bold uppercase text-slate-500 tracking-wider">Session Secure</span>
               </div>
               
-              <Button variant="ghost" size="icon" className="text-slate-500 hover:bg-slate-50 rounded-full h-11 w-11">
-                <Bell className="h-6 w-6" />
-              </Button>
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button variant="ghost" size="icon" className="text-slate-500 hover:bg-slate-50 rounded-lg h-11 w-11 relative">
+                    <Bell className="h-5 w-5" />
+                    <span className="absolute top-2.5 right-2.5 h-2 w-2 bg-primary rounded-full border-2 border-white" />
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent align="end" className="w-80 p-0 rounded-lg shadow-2xl border-slate-100">
+                  <div className="p-4 border-b border-slate-50">
+                    <h3 className="text-[11px] font-bold uppercase tracking-widest text-primary">Institutional Alerts</h3>
+                  </div>
+                  <div className="max-h-80 overflow-y-auto p-2">
+                    <AlertMiniItem icon={<Calendar className="h-3.5 w-3.5" />} title="Finals Schedule" desc="Library open 24/7 for exam week." time="2h ago" />
+                    <AlertMiniItem icon={<Info className="h-3.5 w-3.5" />} title="New Arrivals" desc="15 new CS textbooks added." time="1d ago" />
+                    <AlertMiniItem icon={<Sparkles className="h-3.5 w-3.5" />} title="System Update" desc="AI Engine v2.5 is now live." time="2d ago" />
+                  </div>
+                  <div className="p-2 border-t border-slate-50 text-center">
+                    <Button variant="ghost" className="w-full text-[10px] font-bold text-slate-400 uppercase tracking-widest h-8 hover:text-primary">
+                      Dismiss All
+                    </Button>
+                  </div>
+                </PopoverContent>
+              </Popover>
 
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button variant="ghost" className="h-12 gap-3 px-3 hover:bg-slate-50 rounded-lg transition-all border border-transparent hover:border-slate-200">
-                    <div className="h-10 w-10 rounded-md bg-primary/10 flex items-center justify-center border border-primary/20">
+                    <div className="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center border border-primary/20">
                       <User className="h-5 w-5 text-primary" />
                     </div>
                     <div className="hidden md:flex flex-col items-start">
                       <span className="text-[11px] font-bold text-slate-700 leading-none mb-1 truncate max-w-[140px]">
                         {fullName}
                       </span>
-                      <span className="text-[10px] font-bold text-primary uppercase tracking-tighter">
+                      <span className="text-[9px] font-bold text-primary uppercase tracking-tighter">
                         {displayRole}
                       </span>
                     </div>
@@ -118,16 +144,16 @@ export default function DashboardLayout({
                   </div>
                   <DropdownMenuSeparator />
                   <Link href="/dashboard/profile" className="w-full">
-                    <DropdownMenuItem className="cursor-pointer font-medium text-sm py-3 px-4 rounded-md focus:bg-slate-50">
-                      <User className="mr-3 h-5 w-5 text-slate-400" /> My Profile
+                    <DropdownMenuItem className="cursor-pointer font-bold text-xs py-3 px-4 rounded-lg focus:bg-slate-50 gap-3">
+                      <User className="h-4 w-4 text-slate-400" /> My Profile
                     </DropdownMenuItem>
                   </Link>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem 
                     onClick={handleSignOut}
-                    className="cursor-pointer font-bold text-sm py-3 px-4 rounded-md text-destructive focus:text-destructive focus:bg-destructive/5"
+                    className="cursor-pointer font-bold text-xs py-3 px-4 rounded-lg text-destructive focus:text-destructive focus:bg-destructive/5 gap-3"
                   >
-                    <LogOut className="mr-3 h-5 w-5" /> Sign Out
+                    <LogOut className="h-4 w-4" /> Sign Out
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
@@ -141,5 +167,24 @@ export default function DashboardLayout({
         </SidebarInset>
       </div>
     </SidebarProvider>
+  );
+}
+
+function AlertMiniItem({ icon, title, desc, time }: { icon: React.ReactNode, title: string, desc: string, time: string }) {
+  return (
+    <div className="flex gap-3 p-3 hover:bg-slate-50 rounded-lg transition-colors cursor-pointer group border-b border-transparent last:border-none">
+      <div className="h-8 w-8 rounded-lg bg-slate-50 flex items-center justify-center shrink-0 border border-slate-100 group-hover:bg-white transition-colors">
+        <div className="text-primary/40 group-hover:text-primary transition-colors">
+          {icon}
+        </div>
+      </div>
+      <div className="space-y-0.5">
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-[11px] font-bold text-slate-900 group-hover:text-primary transition-colors">{title}</span>
+          <span className="text-[9px] font-bold text-slate-300 uppercase tracking-tighter">{time}</span>
+        </div>
+        <p className="text-[10px] text-slate-500 font-medium leading-tight line-clamp-2">{desc}</p>
+      </div>
+    </div>
   );
 }

@@ -4,7 +4,7 @@ import { useMemo, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Search, Sparkles, BookOpen, Clock, Calendar, Bell, ShieldCheck, Loader2, ArrowRight } from "lucide-react";
+import { Search, Sparkles, BookOpen, Clock, Calendar, Bell, ShieldCheck, Loader2, ArrowRight, Info } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
 import { useUser, useFirestore, useCollection, useDoc } from "@/firebase";
@@ -71,13 +71,13 @@ export default function DashboardPage() {
           <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
             Student Feed
           </h1>
-          <p className="text-slate-500 font-medium text-sm">
-            Welcome back, <span className="text-primary font-bold">{user?.displayName?.split(' ')[0] || "Student"}</span>. Here is your institutional status.
+          <p className="text-slate-500 font-medium text-xs">
+            Welcome back, <span className="text-primary font-bold">{user?.displayName?.split(' ')[0] || "Student"}</span>. Review your current institutional activity.
           </p>
         </div>
         <div className="flex gap-4">
           <Link href="/dashboard/catalog">
-            <Button className="h-10 px-5 gap-2 font-bold shadow-lg shadow-primary/20 bg-primary rounded-lg text-xs uppercase tracking-widest">
+            <Button className="h-11 px-6 gap-2 font-bold shadow-lg shadow-primary/20 bg-primary rounded-lg text-[10px] uppercase tracking-widest">
               <Search className="h-4 w-4" /> Explore Catalog
             </Button>
           </Link>
@@ -123,7 +123,7 @@ export default function DashboardPage() {
                         <div>
                           <p className="font-bold text-slate-900 text-sm group-hover:text-primary transition-colors">{item.title}</p>
                           <div className="flex items-center gap-2 mt-1">
-                             <span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest bg-slate-100 px-2 py-0.5 rounded-sm">Due: {item.dueDate}</span>
+                             <span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest bg-slate-100 px-2 py-0.5 rounded-sm border border-slate-200">Due: {item.dueDate}</span>
                              <span className={`text-[9px] font-bold uppercase tracking-widest ${item.status === 'overdue' ? 'text-destructive' : 'text-green-600'}`}>
                                {item.status || 'Active'}
                              </span>
@@ -135,7 +135,7 @@ export default function DashboardPage() {
                   ))}
                 </div>
               ) : (
-                <div className="text-center py-20 text-slate-400 font-bold uppercase tracking-widest text-[10px] italic">
+                <div className="text-center py-20 text-slate-300 font-bold uppercase tracking-[0.2em] text-[10px] italic">
                   No active loans recorded.
                 </div>
               )}
@@ -170,34 +170,39 @@ export default function DashboardPage() {
 
         <div className="space-y-8">
           <Card className="border-none shadow-xl bg-white overflow-hidden rounded-lg">
-            <CardHeader className="bg-slate-50/30 border-b border-slate-100 px-6 py-4">
-              <CardTitle className="flex items-center gap-3 text-primary text-sm font-bold">
+            <CardHeader className="bg-slate-50/50 border-b border-slate-100 px-6 py-4">
+              <CardTitle className="flex items-center gap-3 text-primary text-[11px] font-bold uppercase tracking-widest">
                 <Bell className="h-4 w-4" />
                 Institutional Alerts
               </CardTitle>
             </CardHeader>
-            <CardContent className="space-y-5 pt-5 px-6 pb-6">
-              <NotificationItem title="Finals Schedule" time="2h ago" description="Library open 24/7 for exam week." />
-              <NotificationItem title="New Arrivals" time="1d ago" description="15 new CS textbooks added." />
-              <NotificationItem title="System Update" time="2d ago" description="AI Engine v2.5 is now live." />
-              <Button variant="ghost" className="w-full h-8 text-[9px] font-bold text-slate-400 hover:text-primary gap-2 uppercase tracking-widest rounded-lg">
-                View All <ArrowRight className="h-3 w-3" />
-              </Button>
+            <CardContent className="space-y-4 pt-4 px-4 pb-4">
+              <NotificationItem title="Finals Schedule" time="2h ago" description="Library open 24/7 for exam week." icon={<Calendar className="h-3.5 w-3.5" />} />
+              <NotificationItem title="New Arrivals" time="1d ago" description="15 new CS textbooks added." icon={<Info className="h-3.5 w-3.5" />} />
+              <NotificationItem title="System Update" time="2d ago" description="AI Engine v2.5 is now live." icon={<Sparkles className="h-3.5 w-3.5" />} />
+              <div className="pt-2">
+                <Button variant="ghost" className="w-full h-9 text-[9px] font-bold text-slate-400 hover:text-primary gap-2 uppercase tracking-widest rounded-lg transition-colors">
+                  View All Archives <ArrowRight className="h-3 w-3" />
+                </Button>
+              </div>
             </CardContent>
           </Card>
           
-          <Card className="border-none shadow-xl bg-secondary text-white rounded-lg">
-            <CardContent className="pt-8 px-6 pb-8 space-y-3 text-center">
-              <div className="bg-accent h-10 w-10 rounded-lg flex items-center justify-center text-secondary mx-auto shadow-lg shadow-accent/20">
+          <Card className="border-none shadow-xl bg-secondary text-white rounded-lg p-8 relative overflow-hidden">
+            <CardContent className="p-0 space-y-4 relative z-10">
+              <div className="bg-accent h-10 w-10 rounded-lg flex items-center justify-center text-secondary shadow-lg shadow-accent/20">
                 <ShieldCheck className="h-5 w-5" />
               </div>
-              <div className="space-y-1">
-                <h3 className="text-sm font-bold tracking-tight">Session Secure</h3>
-                <p className="text-white/60 text-[9px] font-bold uppercase tracking-widest leading-relaxed">
-                  Institutional policies apply to all materials.
+              <div className="space-y-2">
+                <h3 className="text-base font-bold tracking-tight">Session Secure</h3>
+                <p className="text-white/60 text-[10px] font-bold uppercase tracking-widest leading-relaxed">
+                  Institutional policies apply to all materials and data usage.
                 </p>
               </div>
             </CardContent>
+            <div className="absolute top-0 right-0 p-4 opacity-5">
+              <ShieldCheck className="h-32 w-32" />
+            </div>
           </Card>
         </div>
       </div>
@@ -209,7 +214,7 @@ function StatCard({ title, value, icon, trend, isGood }: { title: string, value:
   return (
     <Card className="border-none shadow-lg bg-white overflow-hidden group hover:shadow-primary/5 transition-all duration-300 rounded-lg">
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 px-6 pt-6">
-        <CardTitle className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">{title}</CardTitle>
+        <CardTitle className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{title}</CardTitle>
         <div className="p-2 bg-slate-50 rounded-lg text-primary group-hover:bg-primary group-hover:text-white transition-all duration-300">{icon}</div>
       </CardHeader>
       <CardContent className="px-6 pb-6">
@@ -222,14 +227,21 @@ function StatCard({ title, value, icon, trend, isGood }: { title: string, value:
   );
 }
 
-function NotificationItem({ title, time, description }: { title: string, time: string, description: string }) {
+function NotificationItem({ title, time, description, icon }: { title: string, time: string, description: string, icon: React.ReactNode }) {
   return (
-    <div className="flex flex-col gap-1 group cursor-pointer rounded-lg hover:bg-slate-50 transition-all p-2 -mx-2">
-      <div className="flex justify-between items-center">
-        <span className="text-xs font-bold text-slate-900 group-hover:text-primary transition-colors">{title}</span>
-        <span className="text-[8px] text-slate-400 font-bold uppercase tracking-tighter">{time}</span>
+    <div className="flex gap-3 p-3 rounded-lg hover:bg-slate-50 transition-all group cursor-pointer border border-transparent hover:border-slate-100">
+      <div className="h-8 w-8 rounded-lg bg-slate-50 flex items-center justify-center border border-slate-100 shrink-0 group-hover:bg-white transition-colors">
+        <div className="text-primary/30 group-hover:text-primary transition-colors">
+          {icon}
+        </div>
       </div>
-      <p className="text-[10px] text-slate-500 leading-relaxed font-medium line-clamp-1">{description}</p>
+      <div className="flex-1 space-y-0.5 min-w-0">
+        <div className="flex justify-between items-center">
+          <span className="text-[11px] font-bold text-slate-900 group-hover:text-primary transition-colors truncate">{title}</span>
+          <span className="text-[8px] text-slate-300 font-bold uppercase tracking-tighter shrink-0">{time}</span>
+        </div>
+        <p className="text-[10px] text-slate-500 leading-tight font-medium line-clamp-1">{description}</p>
+      </div>
     </div>
   );
 }
