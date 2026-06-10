@@ -126,7 +126,7 @@ export default function ProfilePage() {
           <h1 className="text-4xl font-bold text-primary tracking-tight">Institutional Profile</h1>
           <p className="text-slate-500 font-medium text-lg mt-1">Manage your academic identity and security credentials.</p>
         </div>
-        <div className="flex items-center gap-3 px-6 py-3 bg-slate-100 rounded-[2rem] border border-slate-200 shadow-sm">
+        <div className="flex items-center gap-3 px-6 py-3 bg-slate-100 rounded-lg border border-slate-200 shadow-sm">
           <Fingerprint className="h-5 w-5 text-slate-400" />
           <span className="text-[11px] font-bold uppercase text-slate-500 tracking-widest">Biometric Sync Active</span>
         </div>
@@ -135,9 +135,9 @@ export default function ProfilePage() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
         {/* Profile Snapshot */}
         <div className="space-y-8">
-          <Card className="border-none shadow-2xl shadow-slate-200/50 bg-white overflow-hidden rounded-[2.5rem]">
+          <Card className="border-none shadow-2xl shadow-slate-200/50 bg-white overflow-hidden rounded-lg">
             <CardHeader className="bg-primary text-white pb-14 pt-12">
-              <div className="h-28 w-28 rounded-[2rem] bg-white/20 backdrop-blur-md flex items-center justify-center border border-white/30 mx-auto mb-6 shadow-xl">
+              <div className="h-28 w-28 rounded-lg bg-white/20 backdrop-blur-md flex items-center justify-center border border-white/30 mx-auto mb-6 shadow-xl">
                 <User className="h-14 w-14 text-white" />
               </div>
               <CardTitle className="text-center text-2xl font-bold tracking-tight">{fullName}</CardTitle>
@@ -150,14 +150,14 @@ export default function ProfilePage() {
             <CardContent className="pt-10 space-y-8 px-8 pb-10">
               <div className="space-y-2">
                 <label className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em]">Institutional Email</label>
-                <div className="flex items-center gap-4 text-slate-700 font-medium p-4 bg-slate-50 rounded-[1.5rem] border border-slate-100">
+                <div className="flex items-center gap-4 text-slate-700 font-medium p-4 bg-slate-50 rounded-lg border border-slate-100">
                   <Mail className="h-5 w-5 text-slate-300" />
                   <span className="text-sm truncate">{user?.email}</span>
                 </div>
               </div>
               <div className="space-y-2">
                 <label className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em]">Access Level</label>
-                <div className="flex items-center gap-4 text-primary font-bold p-4 bg-primary/5 rounded-[1.5rem] border border-primary/10">
+                <div className="flex items-center gap-4 text-primary font-bold p-4 bg-primary/5 rounded-lg border border-primary/10">
                   <Lock className="h-5 w-5 text-primary/30" />
                   <span className="text-sm uppercase tracking-widest">{displayRole}</span>
                 </div>
@@ -175,15 +175,15 @@ export default function ProfilePage() {
         {/* Edit & ID Tabs */}
         <div className="lg:col-span-2">
           <Tabs defaultValue="metadata" className="w-full">
-            <TabsList className="grid w-full grid-cols-3 mb-10 h-16 bg-slate-100 p-2 rounded-[2rem]">
-              <TabsTrigger value="metadata" className="font-bold text-[11px] uppercase tracking-widest rounded-[1.8rem] data-[state=active]:shadow-lg">Metadata</TabsTrigger>
-              <TabsTrigger value="identity" className="font-bold text-[11px] uppercase tracking-widest rounded-[1.8rem] data-[state=active]:shadow-lg">Identity</TabsTrigger>
-              <TabsTrigger value="security" className="font-bold text-[11px] uppercase tracking-widest rounded-[1.8rem] data-[state=active]:shadow-lg">Security</TabsTrigger>
+            <TabsList className="grid w-full grid-cols-3 mb-10 h-16 bg-slate-100 p-2 rounded-lg">
+              <TabsTrigger value="metadata" className="font-bold text-[11px] uppercase tracking-widest rounded-md data-[state=active]:shadow-lg">Metadata</TabsTrigger>
+              <TabsTrigger value="identity" className="font-bold text-[11px] uppercase tracking-widest rounded-md data-[state=active]:shadow-lg">Identity</TabsTrigger>
+              <TabsTrigger value="security" className="font-bold text-[11px] uppercase tracking-widest rounded-md data-[state=active]:shadow-lg">Security</TabsTrigger>
             </TabsList>
             
             <TabsContent value="metadata">
               <form onSubmit={handleUpdateProfile}>
-                <Card className="border-none shadow-2xl shadow-slate-200/50 bg-white rounded-[2.5rem]">
+                <Card className="border-none shadow-2xl shadow-slate-200/50 bg-white rounded-lg">
                   <CardHeader className="px-10 pt-10">
                     <CardTitle className="text-2xl font-bold tracking-tight text-primary">Academic Identity</CardTitle>
                     <CardDescription className="text-sm font-medium mt-1">Update your display name and campus details.</CardDescription>
@@ -194,7 +194,7 @@ export default function ProfilePage() {
                       <div className="relative">
                         <User className="absolute left-5 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-300" />
                         <Input 
-                          className="pl-14 h-16 bg-slate-50 border-none rounded-[1.5rem] text-base focus:ring-primary/20"
+                          className="pl-14 h-16 bg-slate-50 border-none rounded-lg text-base focus:ring-primary/20"
                           value={formData.displayName}
                           onChange={(e) => setFormData({...formData, displayName: e.target.value})}
                           placeholder=" Juan Dela Cruz"
@@ -208,7 +208,7 @@ export default function ProfilePage() {
                         <div className="relative">
                           <IdCard className="absolute left-5 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-300" />
                           <Input 
-                            className="pl-14 h-16 bg-slate-50 border-none rounded-[1.5rem] text-base focus:ring-primary/20"
+                            className="pl-14 h-16 bg-slate-50 border-none rounded-lg text-base focus:ring-primary/20"
                             value={formData.studentId}
                             onChange={(e) => setFormData({...formData, studentId: e.target.value})}
                           />
@@ -219,7 +219,7 @@ export default function ProfilePage() {
                         <div className="relative">
                           <GraduationCap className="absolute left-5 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-300" />
                           <Input 
-                            className="pl-14 h-16 bg-slate-50 border-none rounded-[1.5rem] text-base focus:ring-primary/20"
+                            className="pl-14 h-16 bg-slate-50 border-none rounded-lg text-base focus:ring-primary/20"
                             value={formData.course}
                             onChange={(e) => setFormData({...formData, course: e.target.value})}
                           />
@@ -228,7 +228,7 @@ export default function ProfilePage() {
                     </div>
                   </CardContent>
                   <CardFooter className="border-t border-slate-50 p-10 flex justify-end bg-slate-50/20">
-                    <Button type="submit" disabled={isSaving} className="h-16 px-12 font-bold shadow-2xl shadow-primary/20 bg-primary rounded-[2rem] text-[12px] uppercase tracking-widest">
+                    <Button type="submit" disabled={isSaving} className="h-16 px-12 font-bold shadow-2xl shadow-primary/20 bg-primary rounded-lg text-[12px] uppercase tracking-widest">
                       {isSaving ? <Loader2 className="h-5 w-5 animate-spin" /> : <Save className="h-5 w-5" />}
                       Sync Profile
                     </Button>
@@ -238,10 +238,10 @@ export default function ProfilePage() {
             </TabsContent>
 
             <TabsContent value="identity">
-              <Card className="border-none shadow-2xl shadow-slate-200/50 bg-white rounded-[2.5rem] overflow-hidden">
+              <Card className="border-none shadow-2xl shadow-slate-200/50 bg-white rounded-lg overflow-hidden">
                 <div className="bg-slate-50 p-12 flex flex-col items-center">
                   {/* Digital ID Card Preview */}
-                  <div className="w-full max-w-[360px] bg-white rounded-[3rem] shadow-2xl overflow-hidden border border-slate-100 flex flex-col animate-in zoom-in-95 duration-700">
+                  <div className="w-full max-w-[360px] bg-white rounded-lg shadow-2xl overflow-hidden border border-slate-100 flex flex-col animate-in zoom-in-95 duration-700">
                     <div className="bg-primary p-10 text-white text-center space-y-3">
                       <div className="flex items-center justify-center gap-3 mb-2">
                         <Library className="h-5 w-5 text-accent" />
@@ -251,7 +251,7 @@ export default function ProfilePage() {
                     </div>
                     
                     <div className="p-10 space-y-8 flex flex-col items-center">
-                       <div className="h-32 w-32 bg-slate-50 rounded-[2rem] flex items-center justify-center border border-slate-100 mb-2 shadow-inner">
+                       <div className="h-32 w-32 bg-slate-50 rounded-lg flex items-center justify-center border border-slate-100 mb-2 shadow-inner">
                          <QrCode className="h-24 w-24 text-slate-800" />
                        </div>
                        
@@ -271,7 +271,7 @@ export default function ProfilePage() {
                          </div>
                        </div>
 
-                       <div className="bg-slate-50 w-full p-4 rounded-[1.5rem] flex items-center justify-center gap-3 border border-slate-100">
+                       <div className="bg-slate-50 w-full p-4 rounded-lg flex items-center justify-center gap-3 border border-slate-100">
                          <ShieldCheck className="h-4 w-4 text-green-600" />
                          <span className="text-[9px] font-bold text-slate-500 uppercase tracking-widest">Verified Institutional Node</span>
                        </div>
@@ -282,7 +282,7 @@ export default function ProfilePage() {
                   <p className="text-[11px] text-slate-400 font-medium italic max-w-[240px] text-center md:text-left leading-relaxed">
                     "Present this digital ID for verification at any institutional terminal."
                   </p>
-                  <Button variant="outline" className="gap-3 font-bold text-[11px] uppercase tracking-widest rounded-[2rem] h-14 px-8 border-slate-200 bg-white">
+                  <Button variant="outline" className="gap-3 font-bold text-[11px] uppercase tracking-widest rounded-lg h-14 px-8 border-slate-200 bg-white">
                     <Printer className="h-5 w-5" /> Print Physical
                   </Button>
                 </CardFooter>
@@ -291,7 +291,7 @@ export default function ProfilePage() {
 
             <TabsContent value="security">
               <form onSubmit={handleUpdatePassword}>
-                <Card className="border-none shadow-2xl shadow-slate-200/50 bg-white rounded-[2.5rem]">
+                <Card className="border-none shadow-2xl shadow-slate-200/50 bg-white rounded-lg">
                   <CardHeader className="px-10 pt-10">
                     <CardTitle className="text-2xl font-bold tracking-tight text-primary">Credential Management</CardTitle>
                     <CardDescription className="text-sm font-medium mt-1">Update your institutional login password.</CardDescription>
@@ -303,7 +303,7 @@ export default function ProfilePage() {
                         <KeyRound className="absolute left-5 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-300" />
                         <Input 
                           type={showPass ? "text" : "password"}
-                          className="pl-14 pr-14 h-16 bg-slate-50 border-none rounded-[1.5rem] text-base focus:ring-primary/20"
+                          className="pl-14 pr-14 h-16 bg-slate-50 border-none rounded-lg text-base focus:ring-primary/20"
                           value={passwordForm.newPassword}
                           onChange={(e) => setPasswordForm({...passwordForm, newPassword: e.target.value})}
                           required
@@ -319,7 +319,7 @@ export default function ProfilePage() {
                         <KeyRound className="absolute left-5 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-300" />
                         <Input 
                           type={showPass ? "text" : "password"}
-                          className="pl-14 pr-14 h-16 bg-slate-50 border-none rounded-[1.5rem] text-base focus:ring-primary/20"
+                          className="pl-14 pr-14 h-16 bg-slate-50 border-none rounded-lg text-base focus:ring-primary/20"
                           value={passwordForm.confirmPassword}
                           onChange={(e) => setPasswordForm({...passwordForm, confirmPassword: e.target.value})}
                           required
@@ -328,7 +328,7 @@ export default function ProfilePage() {
                     </div>
                   </CardContent>
                   <CardFooter className="border-t border-slate-50 p-10 flex justify-end bg-slate-50/20">
-                    <Button type="submit" disabled={isUpdatingPassword} className="h-16 px-12 font-bold shadow-2xl shadow-primary/20 bg-primary rounded-[2rem] text-[12px] uppercase tracking-widest">
+                    <Button type="submit" disabled={isUpdatingPassword} className="h-16 px-12 font-bold shadow-2xl shadow-primary/20 bg-primary rounded-lg text-[12px] uppercase tracking-widest">
                       {isUpdatingPassword ? <Loader2 className="h-5 w-5 animate-spin" /> : "Secure Account"}
                     </Button>
                   </CardFooter>
