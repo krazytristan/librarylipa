@@ -6,9 +6,9 @@ import { Firestore } from 'firebase/firestore';
 import { Auth } from 'firebase/auth';
 
 interface FirebaseContextType {
-  firebaseApp: FirebaseApp;
-  firestore: Firestore;
-  auth: Auth;
+  firebaseApp: FirebaseApp | null;
+  firestore: Firestore | null;
+  auth: Auth | null;
 }
 
 const FirebaseContext = createContext<FirebaseContextType | undefined>(undefined);
@@ -20,9 +20,9 @@ export function FirebaseProvider({
   auth,
 }: {
   children: React.ReactNode;
-  firebaseApp: FirebaseApp;
-  firestore: Firestore;
-  auth: Auth;
+  firebaseApp: FirebaseApp | null;
+  firestore: Firestore | null;
+  auth: Auth | null;
 }) {
   return (
     <FirebaseContext.Provider value={{ firebaseApp, firestore, auth }}>
@@ -44,9 +44,19 @@ export function useFirebaseApp() {
 }
 
 export function useFirestore() {
-  return useFirebase().firestore;
+  const db = useFirebase().firestore;
+  if (!db) {
+    // In a real app, you might throw or handle this globally. 
+    // For prototyping, we return null and handle it in components.
+    return null as any;
+  }
+  return db;
 }
 
 export function useAuth() {
-  return useFirebase().auth;
+  const auth = useFirebase().auth;
+  if (!auth) {
+    return null as any;
+  }
+  return auth;
 }

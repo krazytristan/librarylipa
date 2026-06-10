@@ -1,9 +1,8 @@
-
 'use client';
 
-import { initializeApp, getApps, getApp } from 'firebase/app';
-import { getFirestore } from 'firebase/firestore';
-import { getAuth } from 'firebase/auth';
+import { initializeApp, getApps, getApp, FirebaseApp } from 'firebase/app';
+import { getFirestore, Firestore } from 'firebase/firestore';
+import { getAuth, Auth } from 'firebase/auth';
 import { firebaseConfig } from './config';
 
 export function initializeFirebase() {
@@ -11,12 +10,21 @@ export function initializeFirebase() {
     return { firebaseApp: null as any, firestore: null as any, auth: null as any };
   }
 
-  // initializeApp is idempotent in this environment
-  const firebaseApp = getApps().length === 0 ? initializeApp(firebaseConfig) : getApp();
-  const firestore = getFirestore(firebaseApp);
-  const auth = getAuth(firebaseApp);
+  // Check if API key exists to prevent initialization errors
+  if (!firebaseConfig.apiKey || firebaseConfig.apiKey === '') {
+    console.warn("Firebase API Key is missing. Please add it to your environment variables.");
+    return { firebaseApp: null as any, firestore: null as any, auth: null as any };
+  }
 
-  return { firebaseApp, firestore, auth };
+  try {
+    const firebaseApp = getApps().length === 0 ? initializeApp(firebaseConfig) : getApp();
+    const firestore = getFirestore(firebaseApp);
+    const auth = getAuth(firebaseApp);
+    return { firebaseApp, firestore, auth };
+  } catch (error) {
+    console.error("Firebase initialization failed:", error);
+    return { firebaseApp: null as any, firestore: null as any, auth: null as any };
+  }
 }
 
 export * from './provider';
