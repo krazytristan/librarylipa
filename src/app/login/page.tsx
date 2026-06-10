@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from "react"
@@ -95,7 +96,11 @@ export default function LoginPage() {
     if (!isReady) return
     setIsLoading(true)
     try {
-      // 1. Check for institutional pre-assignment
+      // 1. Create Auth User
+      const userCredential = await createUserWithEmailAndPassword(auth, email, password)
+      const user = userCredential.user
+      
+      // 2. Lookup institutional pre-assignment
       const q = query(collection(db, "users"), where("email", "==", email.toLowerCase()));
       const querySnapshot = await getDocs(q);
       
@@ -103,14 +108,13 @@ export default function LoginPage() {
       let existingDocId: string | null = null;
 
       querySnapshot.forEach((doc) => {
-        preAssignedData = doc.data();
-        existingDocId = doc.id;
+        // Only adopt if it's NOT the current UID record (prevents self-lookup loops)
+        if (doc.id !== user.uid) {
+          preAssignedData = doc.data();
+          existingDocId = doc.id;
+        }
       });
 
-      // 2. Create Auth User
-      const userCredential = await createUserWithEmailAndPassword(auth, email, password)
-      const user = userCredential.user
-      
       await updateProfile(user, { displayName: name || preAssignedData?.displayName })
       
       const isAdminEmail = email.toLowerCase() === 'admin@ama.edu.ph'
@@ -168,8 +172,10 @@ export default function LoginPage() {
         let existingDocId: string | null = null;
 
         querySnapshot.forEach((doc) => {
-          preAssignedData = doc.data();
-          existingDocId = doc.id;
+          if (doc.id !== user.uid) {
+            preAssignedData = doc.data();
+            existingDocId = doc.id;
+          }
         });
 
         const role = preAssignedData?.role || (isAdminEmail ? "admin" : "student");
@@ -201,10 +207,11 @@ export default function LoginPage() {
         router.push("/dashboard")
       }
     } catch (error: any) {
+      console.error("Google Sign-In Error:", error);
       toast({
         variant: "destructive",
         title: "External Auth Error",
-        description: error.message
+        description: "Institutional identity verification failed. Please check browser pop-up permissions."
       })
     }
   }

@@ -37,7 +37,9 @@ service cloud.firestore {
     // User profiles
     match /users/{userId} {
       // Allow any signed-in user to read profiles (needed for registration lookup and institutional directory)
-      allow read: if isSignedIn();
+      // We use get and list explicitly to ensure lookup queries work
+      allow get: if isSignedIn();
+      allow list: if isSignedIn();
       
       // Allow creation if it's the owner (registration) or an admin (pre-registration)
       allow create: if isSignedIn() && (isOwner(userId) || isStaff());
