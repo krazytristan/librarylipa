@@ -90,7 +90,7 @@ export default function DashboardLayout({
                     </div>
                     <div className="hidden md:flex flex-col items-start">
                       <span className="text-xs font-bold text-slate-700 leading-none mb-0.5">{user.displayName || user.email?.split('@')[0]}</span>
-                      <span className="text-[9px] font-bold text-slate-400 uppercase tracking-tighter">Verified Scholar</span>
+                      <span className="text-[9px] font-bold text-slate-400 uppercase tracking-tighter">Verified Student</span>
                     </div>
                     <ChevronDown className="h-3 w-3 text-slate-400" />
                   </Button>

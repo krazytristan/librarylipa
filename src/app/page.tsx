@@ -15,7 +15,7 @@ export default function Home() {
             </div>
             <div className="flex flex-col">
               <span className="font-bold text-xl text-secondary tracking-tighter leading-none">AMALipaLibrary</span>
-              <span className="text-academic-label text-primary font-semibold">AMA Computer College</span>
+              <span className="text-[10px] uppercase tracking-widest text-primary font-bold">AMA Computer College</span>
             </div>
           </div>
           <div className="hidden md:flex items-center gap-8 text-sm font-semibold text-secondary">
@@ -27,19 +27,19 @@ export default function Home() {
       </nav>
 
       <main className="flex-1">
-        {/* Academic Hero Section */}
+        {/* Institutional Hero Section */}
         <section className="relative pt-16 pb-24 md:pt-24 md:pb-36 px-6 overflow-hidden">
           <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
             <div className="space-y-8 text-center lg:text-left">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-accent/10 border border-accent/20 text-secondary text-[9px] font-bold uppercase tracking-wider">
-                Advanced Academic Portal
+                Advanced Student Portal
               </div>
               <h1 className="text-4xl md:text-5xl font-bold text-secondary leading-[1.2] tracking-tight">
-                Scholarship, <br />
+                Student Success, <br />
                 <span className="text-primary italic font-serif">digitized.</span>
               </h1>
               <p className="text-base text-slate-500 max-w-lg mx-auto lg:mx-0 leading-relaxed font-medium">
-                Direct access to the comprehensive repository of AMA Lipa Campus. A professional ecosystem for the modern researcher.
+                Direct access to the comprehensive repository of AMA Lipa Campus. A professional ecosystem for the modern student.
               </p>
               <div className="flex flex-col sm:flex-row items-center gap-4 justify-center lg:justify-start pt-2">
                 <Link href="/login" passHref>
@@ -57,15 +57,15 @@ export default function Home() {
               <div className="pt-10 flex flex-wrap items-center justify-center lg:justify-start gap-10 border-t border-slate-100">
                 <div className="flex flex-col">
                   <span className="text-2xl font-bold text-secondary tracking-tight">4,200+</span>
-                  <span className="text-academic-label">Volumes</span>
+                  <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Volumes</span>
                 </div>
                 <div className="flex flex-col">
                   <span className="text-2xl font-bold text-secondary tracking-tight">100%</span>
-                  <span className="text-academic-label">Digital</span>
+                  <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Digital</span>
                 </div>
                 <div className="flex flex-col">
                   <span className="text-2xl font-bold text-secondary tracking-tight">24/7</span>
-                  <span className="text-academic-label">Access</span>
+                  <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Access</span>
                 </div>
               </div>
             </div>
@@ -90,7 +90,7 @@ export default function Home() {
           <div className="max-w-7xl mx-auto px-6">
             <div className="max-w-2xl mx-auto text-center space-y-3 mb-16">
               <h2 className="text-primary font-bold text-[10px] tracking-[0.3em] uppercase">System Framework</h2>
-              <h3 className="text-2xl md:text-3xl font-bold text-secondary tracking-tight">Designed for Academic Mastery</h3>
+              <h3 className="text-2xl md:text-3xl font-bold text-secondary tracking-tight">Designed for Student Mastery</h3>
               <p className="text-slate-500 text-base font-medium leading-relaxed">
                 A synthesis of traditional archival values and digital intelligence.
               </p>
@@ -104,7 +104,7 @@ export default function Home() {
               />
               <FeatureCard 
                 icon={<Sparkles className="h-8 w-8" />}
-                title="AI Researcher"
+                title="AI Research"
                 description="Our semantic engine delivers curated bibliographies tailored to AMA standards."
               />
               <FeatureCard 

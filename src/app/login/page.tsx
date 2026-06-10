@@ -1,5 +1,4 @@
-
-"use client"
+'use client';
 
 import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
@@ -34,7 +33,6 @@ export default function LoginPage() {
   const router = useRouter()
   const { toast } = useToast()
 
-  // Prevent hydration mismatch by only checking readiness after mount
   useEffect(() => {
     setMounted(true)
   }, [])
@@ -163,7 +161,7 @@ export default function LoginPage() {
           
           <div className="space-y-10 max-w-md">
             <h2 className="text-5xl font-bold leading-tight tracking-tight">
-              Scholarly <br />
+              Student <br />
               <span className="text-accent italic font-serif">access.</span>
             </h2>
             <div className="space-y-6 pt-6 border-t border-white/10">

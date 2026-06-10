@@ -1,5 +1,4 @@
-
-"use client"
+'use client';
 
 import { useMemo } from "react"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
@@ -31,7 +30,7 @@ export default function ReservationsPage() {
     <div className="space-y-8">
       <div>
         <h1 className="text-3xl font-bold text-primary tracking-tight">Reservations & Circulation</h1>
-        <p className="text-muted-foreground font-medium">Manage your active resource holds and scholarly loans.</p>
+        <p className="text-muted-foreground font-medium">Manage your active resource holds and student loans.</p>
       </div>
 
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-8">
@@ -83,7 +82,7 @@ export default function ReservationsPage() {
           <CardHeader>
             <div className="flex items-center gap-2">
               <Clock className="h-5 w-5 text-accent" />
-              <CardTitle className="font-bold text-primary">Scholarly Loans</CardTitle>
+              <CardTitle className="font-bold text-primary">Student Loans</CardTitle>
             </div>
             <CardDescription className="font-medium">Items currently in your possession.</CardDescription>
           </CardHeader>

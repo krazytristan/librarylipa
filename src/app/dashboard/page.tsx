@@ -38,10 +38,10 @@ export default function DashboardPage() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div className="space-y-1">
           <h1 className="text-3xl font-bold text-slate-900 tracking-tight">
-            Scholarly Feed
+            Student Feed
           </h1>
           <p className="text-slate-500 font-medium text-sm">
-            Welcome back, <span className="text-primary font-bold">{user?.displayName?.split(' ')[0] || "Scholar"}</span>. Here is your academic status.
+            Welcome back, <span className="text-primary font-bold">{user?.displayName?.split(' ')[0] || "Student"}</span>. Here is your academic status.
           </p>
         </div>
         <div className="flex gap-3">
