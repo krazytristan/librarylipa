@@ -18,6 +18,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { Badge } from "@/components/ui/badge"
 import { 
   Library, 
   Loader2, 
@@ -94,6 +95,7 @@ export default function LoginPage() {
     if (!isReady) return
     setIsLoading(true)
     try {
+      // 1. Check for institutional pre-assignment
       const q = query(collection(db, "users"), where("email", "==", email.toLowerCase()));
       const querySnapshot = await getDocs(q);
       
@@ -105,18 +107,20 @@ export default function LoginPage() {
         existingDocId = doc.id;
       });
 
+      // 2. Create Auth User
       const userCredential = await createUserWithEmailAndPassword(auth, email, password)
       const user = userCredential.user
       
-      await updateProfile(user, { displayName: name })
+      await updateProfile(user, { displayName: name || preAssignedData?.displayName })
       
       const isAdminEmail = email.toLowerCase() === 'admin@ama.edu.ph'
       const finalRole = preAssignedData?.role || (isAdminEmail ? "admin" : "student");
       
+      // 3. Create/Update Profile with adopted role
       await setDoc(doc(db, "users", user.uid), {
         uid: user.uid,
         email: user.email?.toLowerCase(),
-        displayName: name || preAssignedData?.displayName,
+        displayName: name || preAssignedData?.displayName || "Member",
         role: finalRole,
         studentId: preAssignedData?.studentId || "",
         course: preAssignedData?.course || "",
@@ -124,6 +128,7 @@ export default function LoginPage() {
         lastLogin: serverTimestamp()
       })
 
+      // 4. Cleanup old reference if it was a different document ID
       if (existingDocId && existingDocId !== user.uid) {
         await deleteDoc(doc(db, "users", existingDocId));
       }
@@ -401,7 +406,7 @@ export default function LoginPage() {
                     className="h-14 bg-white rounded-xl border-slate-200 shadow-sm"
                     required 
                     value={name}
-                    onChange={(setName)}
+                    onChange={(e) => setName(e.target.value)}
                   />
                 </div>
                 <div className="space-y-2">
@@ -478,5 +483,5 @@ function StatItem({ label, value }: { label: string, value: string }) {
       <span className="text-xl font-bold text-white tracking-tighter">{value}</span>
       <span className="text-[9px] font-bold uppercase tracking-widest text-accent opacity-70">{label}</span>
     </div>
-  )
+  );
 }
