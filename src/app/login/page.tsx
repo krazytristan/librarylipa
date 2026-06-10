@@ -1,6 +1,7 @@
+
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
 import Image from "next/image"
 import Link from "next/link"
@@ -18,11 +19,13 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Library, Loader2, Mail, Lock, ShieldCheck, Sparkles } from "lucide-react"
+import { Library, Loader2, Mail, Lock, ShieldCheck, Sparkles, AlertCircle } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 
 export default function LoginPage() {
   const [isLoading, setIsLoading] = useState(false)
+  const [mounted, setMounted] = useState(false)
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [name, setName] = useState("")
@@ -31,8 +34,12 @@ export default function LoginPage() {
   const router = useRouter()
   const { toast } = useToast()
 
-  // auth and db will be defined now that config is set
-  const isReady = !!auth && !!db
+  // Prevent hydration mismatch by only checking readiness after mount
+  useEffect(() => {
+    setMounted(true)
+  }, [])
+
+  const isReady = mounted && !!auth && !!db
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -185,6 +192,16 @@ export default function LoginPage() {
             <h1 className="text-3xl font-bold text-secondary tracking-tight">System Access</h1>
             <p className="text-slate-500 text-sm font-medium">Verify your identity to enter the archives.</p>
           </div>
+
+          {!isReady && mounted && (
+            <Alert variant="destructive" className="bg-destructive/5 border-destructive/20">
+              <AlertCircle className="h-4 w-4" />
+              <AlertTitle className="font-bold">Configuration Required</AlertTitle>
+              <AlertDescription className="text-xs">
+                Firebase API keys are missing. Please add them in the Project Settings sidebar to enable authentication.
+              </AlertDescription>
+            </Alert>
+          )}
 
           <Tabs defaultValue="login" className="w-full">
             <TabsList className="grid w-full grid-cols-2 mb-8 h-12 p-1 bg-slate-200 rounded-xl">
