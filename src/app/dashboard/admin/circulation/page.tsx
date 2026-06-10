@@ -16,7 +16,8 @@ import {
   Lock,
   ArrowRight,
   BookOpen,
-  CalendarDays
+  CalendarDays,
+  X
 } from "lucide-react";
 import { useFirestore, useCollection, useUser, useDoc } from "@/firebase";
 import { collection, query, doc, deleteDoc, updateDoc, setDoc, serverTimestamp } from "firebase/firestore";
@@ -65,7 +66,28 @@ export default function CirculationManagement() {
 
       toast({ title: "Loan Approved", description: `Circulation started for ${hold.userName}.` });
     } catch (err) {
-      toast({ variant: "destructive", title: "Error", description: "Authorization failure." });
+      toast({ variant: "destructive", title: "Error", description: "Authorization failure during approval." });
+    }
+  };
+
+  const handleDisapproveHold = async (hold: any) => {
+    if (!db) return;
+
+    try {
+      // 1. Remove from central holds
+      await deleteDoc(doc(db, "holds", hold.id));
+      // 2. Remove from user's reservations
+      await deleteDoc(doc(db, "users", hold.userId, "reservations", hold.id));
+      // 3. Revert catalog status to available
+      await updateDoc(doc(db, "catalog", hold.bookId), { status: 'available' });
+
+      toast({ 
+        variant: "destructive", 
+        title: "Hold Disapproved", 
+        description: `Request for ${hold.title} has been rejected and item released.` 
+      });
+    } catch (err) {
+      toast({ variant: "destructive", title: "Error", description: "Failed to process disapproval." });
     }
   };
 
@@ -127,7 +149,7 @@ export default function CirculationManagement() {
                     <TableHead className="font-bold text-[10px] uppercase tracking-widest pl-6">Student Information</TableHead>
                     <TableHead className="font-bold text-[10px] uppercase tracking-widest">Requested Resource</TableHead>
                     <TableHead className="font-bold text-[10px] uppercase tracking-widest text-center">Scheduled Pickup</TableHead>
-                    <TableHead className="text-right pr-6 font-bold text-[10px] uppercase tracking-widest">Verification</TableHead>
+                    <TableHead className="text-right pr-6 font-bold text-[10px] uppercase tracking-widest">Decision</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -156,9 +178,23 @@ export default function CirculationManagement() {
                          </div>
                       </TableCell>
                       <TableCell className="text-right pr-6">
-                        <Button size="sm" onClick={() => handleApproveHold(hold)} className="gap-2 font-bold text-[10px] uppercase tracking-widest h-9 bg-green-600 rounded-lg shadow-sm">
-                          <CheckCircle2 className="h-3 w-3" /> Approve
-                        </Button>
+                        <div className="flex items-center justify-end gap-2">
+                          <Button 
+                            size="sm" 
+                            variant="outline"
+                            onClick={() => handleDisapproveHold(hold)} 
+                            className="gap-2 font-bold text-[10px] uppercase tracking-widest h-9 border-destructive text-destructive hover:bg-destructive hover:text-white rounded-lg transition-all"
+                          >
+                            <XCircle className="h-3 w-3" /> Disapprove
+                          </Button>
+                          <Button 
+                            size="sm" 
+                            onClick={() => handleApproveHold(hold)} 
+                            className="gap-2 font-bold text-[10px] uppercase tracking-widest h-9 bg-green-600 hover:bg-green-700 rounded-lg shadow-sm transition-all"
+                          >
+                            <CheckCircle2 className="h-3 w-3" /> Approve
+                          </Button>
+                        </div>
                       </TableCell>
                     </TableRow>
                   ))}
