@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from "react"
@@ -53,14 +54,14 @@ export default function LoginPage() {
       const userData = userSnap.data()
 
       const isAdminEmail = email.toLowerCase() === 'admin@ama.edu.ph'
-      const isAdminRole = userData?.role === 'admin'
+      const isStaffRole = userData?.role === 'admin' || userData?.role === 'librarian'
 
-      // Fix missing role for admin email
+      // Ensure root admin email always has admin role
       if (isAdminEmail && userData && userData.role !== 'admin') {
         await updateDoc(userRef, { role: 'admin' })
       }
 
-      if (isAdminEmail || isAdminRole) {
+      if (isAdminEmail || isStaffRole) {
         router.push("/dashboard/admin")
       } else {
         router.push("/dashboard")
@@ -146,7 +147,7 @@ export default function LoginPage() {
         await updateDoc(userRef, { lastLogin: serverTimestamp() })
       }
 
-      if (role === 'admin') {
+      if (role === 'admin' || role === 'librarian') {
         router.push("/dashboard/admin")
       } else {
         router.push("/dashboard")
