@@ -48,22 +48,31 @@
   html, body {
     scrollbar-width: none; /* Firefox */
     -ms-overflow-style: none; /* IE/Edge */
-    overflow: -moz-scrollbars-none;
-    font-family: Arial, Helvetica, sans-serif;
+    font-family: Arial, Helvetica, sans-serif !important;
   }
   body {
     @apply bg-background text-foreground;
   }
-  /* Chrome, Safari, Opera */
-  *::-webkit-scrollbar {
+  /* Global Scrollbar Hide */
+  ::-webkit-scrollbar {
     display: none !important;
     width: 0 !important;
     height: 0 !important;
+  }
+  * {
+    -ms-overflow-style: none !important;
+    scrollbar-width: none !important;
   }
 }
 
 @layer utilities {
   .text-academic-label {
     @apply text-[10px] font-bold text-muted-foreground uppercase tracking-widest;
+  }
+  .font-headline {
+    font-family: Arial, Helvetica, sans-serif !important;
+  }
+  .font-body {
+    font-family: Arial, Helvetica, sans-serif !important;
   }
 }
