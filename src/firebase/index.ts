@@ -17,7 +17,7 @@ export function initializeFirebase() {
   const isConfigValid = firebaseConfig.apiKey && firebaseConfig.apiKey !== '' && firebaseConfig.apiKey !== 'undefined';
 
   if (!isConfigValid) {
-    console.warn("AMALipaLibrary: Firebase configuration is incomplete. Please check your environment variables.");
+    console.warn("AMALipaLibrary: Firebase configuration is incomplete. Please check your environment variables in Project Settings.");
     return { firebaseApp: null as any, firestore: null as any, auth: null as any };
   }
 

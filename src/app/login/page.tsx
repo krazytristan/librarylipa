@@ -35,8 +35,8 @@ export default function LoginPage() {
     if (!auth || !db) {
       toast({ 
         variant: "destructive", 
-        title: "Connection Error", 
-        description: "Firebase is not connected. Please add your API keys to Project Settings." 
+        title: "Connection Pending", 
+        description: "Please add your Firebase API keys to Project Settings to enable login." 
       })
       return false
     }
@@ -143,6 +143,7 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-screen flex bg-white font-sans overflow-hidden">
+      {/* Left Pane: Institutional Branding */}
       <div className="hidden lg:flex lg:w-1/2 relative bg-secondary overflow-hidden">
         <Image 
           src="https://picsum.photos/seed/library1/800/1200"
@@ -184,6 +185,7 @@ export default function LoginPage() {
         <div className="absolute inset-0 bg-gradient-to-br from-secondary via-secondary to-primary/40" />
       </div>
 
+      {/* Right Pane: Authentication Forms */}
       <div className="w-full lg:w-1/2 flex items-center justify-center p-6 md:p-16 bg-slate-50">
         <div className="w-full max-w-[420px] space-y-8">
           <div className="lg:hidden flex flex-col items-center mb-4">
