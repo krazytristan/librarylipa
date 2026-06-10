@@ -1,4 +1,3 @@
-
 "use client"
 
 import { useState } from "react"
@@ -96,17 +95,17 @@ export default function BibliographyPage() {
       </div>
 
       <Tabs defaultValue="citation" className="w-full">
-        <TabsList className="grid w-full grid-cols-2 h-14 bg-slate-100 p-1.5 rounded-2xl">
-          <TabsTrigger value="citation" className="font-bold text-xs uppercase tracking-widest data-[state=active]:bg-white data-[state=active]:text-primary rounded-xl shadow-sm">
+        <TabsList className="grid w-full grid-cols-2 h-14 bg-slate-100 p-1.5 rounded-lg">
+          <TabsTrigger value="citation" className="font-bold text-xs uppercase tracking-widest data-[state=active]:bg-white data-[state=active]:text-primary rounded-lg shadow-sm">
             <Quote className="h-4 w-4 mr-2" /> Citation Builder
           </TabsTrigger>
-          <TabsTrigger value="summary" className="font-bold text-xs uppercase tracking-widest data-[state=active]:bg-white data-[state=active]:text-primary rounded-xl shadow-sm">
+          <TabsTrigger value="summary" className="font-bold text-xs uppercase tracking-widest data-[state=active]:bg-white data-[state=active]:text-primary rounded-lg shadow-sm">
             <FileText className="h-4 w-4 mr-2" /> Content Summarizer
           </TabsTrigger>
         </TabsList>
 
         <TabsContent value="citation" className="mt-8 space-y-6">
-          <Card className="border-none shadow-xl bg-white rounded-2xl overflow-hidden">
+          <Card className="border-none shadow-xl bg-white rounded-lg overflow-hidden">
             <CardHeader>
               <CardTitle className="text-lg font-bold">Citation Metadata</CardTitle>
               <CardDescription className="text-xs font-medium">Specify the resource details for accurate formatting.</CardDescription>
@@ -116,7 +115,7 @@ export default function BibliographyPage() {
                 <label className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Resource Title</label>
                 <Input 
                   placeholder="e.g., Clean Architecture" 
-                  className="h-12 bg-slate-50 border-none rounded-xl"
+                  className="h-12 bg-slate-50 border-none rounded-lg"
                   value={citationForm.title}
                   onChange={(e) => setCitationForm({ ...citationForm, title: e.target.value })}
                 />
@@ -125,7 +124,7 @@ export default function BibliographyPage() {
                 <label className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Authors (Comma Separated)</label>
                 <Input 
                   placeholder="e.g., Robert C. Martin, John Doe" 
-                  className="h-12 bg-slate-50 border-none rounded-xl"
+                  className="h-12 bg-slate-50 border-none rounded-lg"
                   value={citationForm.authors}
                   onChange={(e) => setCitationForm({ ...citationForm, authors: e.target.value })}
                 />
@@ -135,7 +134,7 @@ export default function BibliographyPage() {
                 <Input 
                   placeholder="2024" 
                   type="number"
-                  className="h-12 bg-slate-50 border-none rounded-xl"
+                  className="h-12 bg-slate-50 border-none rounded-lg"
                   value={citationForm.year}
                   onChange={(e) => setCitationForm({ ...citationForm, year: e.target.value })}
                 />
@@ -143,7 +142,7 @@ export default function BibliographyPage() {
               <div className="space-y-2">
                 <label className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Institutional Style</label>
                 <Select value={citationForm.style} onValueChange={(v) => setCitationForm({ ...citationForm, style: v })}>
-                  <SelectTrigger className="h-12 bg-slate-50 border-none rounded-xl">
+                  <SelectTrigger className="h-12 bg-slate-50 border-none rounded-lg">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -159,7 +158,7 @@ export default function BibliographyPage() {
               <Button 
                 onClick={handleGenerateCitation} 
                 disabled={isGeneratingCitation || !citationForm.title}
-                className="gap-2 h-12 px-8 font-bold text-[11px] uppercase tracking-widest bg-primary shadow-lg shadow-primary/20 rounded-xl"
+                className="gap-2 h-12 px-8 font-bold text-[11px] uppercase tracking-widest bg-primary shadow-lg shadow-primary/20 rounded-lg"
               >
                 {isGeneratingCitation ? <Loader2 className="h-4 w-4 animate-spin" /> : <Quote className="h-4 w-4" />}
                 Generate Citation
@@ -168,7 +167,7 @@ export default function BibliographyPage() {
           </Card>
 
           {citationResult && (
-            <Card className="bg-slate-50 border-none rounded-2xl shadow-lg animate-in fade-in zoom-in-95">
+            <Card className="bg-slate-50 border-none rounded-lg shadow-lg animate-in fade-in zoom-in-95">
               <CardHeader className="flex flex-row items-center justify-between pb-2">
                 <CardTitle className="text-[10px] font-bold uppercase tracking-widest text-primary">Formatted Result ({citationResult.citationStyleUsed})</CardTitle>
                 <Button variant="ghost" size="icon" className="hover:bg-primary/5 text-primary" onClick={() => copyToClipboard(citationResult.citation)}>
@@ -176,7 +175,7 @@ export default function BibliographyPage() {
                 </Button>
               </CardHeader>
               <CardContent>
-                <p className="text-base font-medium leading-relaxed border-l-4 border-primary pl-4 py-3 italic bg-white rounded-r-xl shadow-sm">
+                <p className="text-base font-medium leading-relaxed border-l-4 border-primary pl-4 py-3 italic bg-white rounded-r-lg shadow-sm">
                   {citationResult.citation}
                 </p>
               </CardContent>
@@ -185,7 +184,7 @@ export default function BibliographyPage() {
         </TabsContent>
 
         <TabsContent value="summary" className="mt-8 space-y-6">
-          <Card className="border-none shadow-xl bg-white rounded-2xl overflow-hidden">
+          <Card className="border-none shadow-xl bg-white rounded-lg overflow-hidden">
             <CardHeader>
               <CardTitle className="text-lg font-bold">Academic Content Input</CardTitle>
               <CardDescription className="text-xs font-medium">Paste text from abstract, chapters, or papers for AI distillation.</CardDescription>
@@ -193,7 +192,7 @@ export default function BibliographyPage() {
             <CardContent>
               <Textarea 
                 placeholder="Paste content here..." 
-                className="min-h-[300px] text-base bg-slate-50 border-none rounded-xl"
+                className="min-h-[300px] text-base bg-slate-50 border-none rounded-lg"
                 value={content}
                 onChange={(e) => setContent(e.target.value)}
               />
@@ -202,7 +201,7 @@ export default function BibliographyPage() {
               <Button 
                 onClick={handleSummarize} 
                 disabled={isSummarizing || !content}
-                className="gap-2 h-12 px-8 font-bold text-[11px] uppercase tracking-widest bg-primary shadow-lg shadow-primary/20 rounded-xl"
+                className="gap-2 h-12 px-8 font-bold text-[11px] uppercase tracking-widest bg-primary shadow-lg shadow-primary/20 rounded-lg"
               >
                 {isSummarizing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
                 Summarize Content
@@ -211,7 +210,7 @@ export default function BibliographyPage() {
           </Card>
 
           {summaryResult && (
-            <Card className="bg-primary text-white border-none rounded-2xl shadow-xl animate-in fade-in slide-in-from-bottom-4">
+            <Card className="bg-primary text-white border-none rounded-lg shadow-xl animate-in fade-in slide-in-from-bottom-4">
               <CardHeader className="flex flex-row items-center justify-between pb-2">
                 <CardTitle className="text-[10px] font-bold uppercase tracking-widest opacity-80">AI Synthesis</CardTitle>
                 <Button variant="ghost" size="icon" className="text-white hover:bg-white/10" onClick={() => copyToClipboard(summaryResult.summary)}>

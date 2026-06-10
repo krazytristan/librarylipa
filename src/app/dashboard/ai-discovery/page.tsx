@@ -1,4 +1,3 @@
-
 "use client"
 
 import { useState } from "react"
@@ -58,7 +57,7 @@ export default function AiDiscoveryPage() {
         </p>
       </div>
 
-      <Card className="border-none shadow-xl shadow-slate-200/50 overflow-hidden rounded-2xl bg-white">
+      <Card className="border-none shadow-xl shadow-slate-200/50 overflow-hidden rounded-lg bg-white">
         <div className="bg-slate-50/50 p-6 border-b border-slate-100">
           <h2 className="font-bold text-lg text-primary uppercase tracking-widest text-xs">Discovery Console</h2>
         </div>
@@ -67,7 +66,7 @@ export default function AiDiscoveryPage() {
             <label className="text-xs font-bold uppercase tracking-widest text-slate-400">What are you researching?</label>
             <Textarea 
               placeholder="e.g., The impact of machine learning on sustainable agriculture in the Philippines..."
-              className="min-h-[120px] bg-slate-50 border-none text-base rounded-xl"
+              className="min-h-[120px] bg-slate-50 border-none text-base rounded-lg"
               value={topic}
               onChange={(e) => setTopic(e.target.value)}
             />
@@ -76,7 +75,7 @@ export default function AiDiscoveryPage() {
             <label className="text-xs font-bold uppercase tracking-widest text-slate-400">Academic Context (Optional)</label>
             <Input 
               placeholder="e.g., 3rd Year BSCS student, previously studied Java and Data Science"
-              className="bg-slate-50 border-none h-12 rounded-xl"
+              className="bg-slate-50 border-none h-12 rounded-lg"
               value={history}
               onChange={(e) => setHistory(e.target.value)}
             />
@@ -85,7 +84,7 @@ export default function AiDiscoveryPage() {
         <CardFooter className="bg-slate-50/30 p-6 flex justify-end">
           <Button 
             size="lg" 
-            className="px-10 gap-2 h-14 text-sm font-bold shadow-lg shadow-primary/20 bg-primary rounded-xl"
+            className="px-10 gap-2 h-14 text-sm font-bold shadow-lg shadow-primary/20 bg-primary rounded-lg"
             disabled={isLoading || !topic}
             onClick={handleDiscovery}
           >
@@ -105,7 +104,7 @@ export default function AiDiscoveryPage() {
 
       {result && (
         <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
-          <Card className="bg-primary text-white border-none rounded-2xl shadow-xl">
+          <Card className="bg-primary text-white border-none rounded-lg shadow-xl">
             <CardHeader>
               <CardTitle className="text-lg font-bold">Researcher's Summary</CardTitle>
             </CardHeader>
@@ -118,7 +117,7 @@ export default function AiDiscoveryPage() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {result.recommendations.map((rec, idx) => (
-              <Card key={idx} className="hover:shadow-xl transition-all border-none bg-white rounded-2xl shadow-lg">
+              <Card key={idx} className="hover:shadow-xl transition-all border-none bg-white rounded-lg shadow-lg">
                 <CardHeader>
                   <div className="flex justify-between items-start mb-2">
                     <Badge variant="outline" className="capitalize text-[8px] font-bold tracking-widest border-slate-200">
@@ -136,7 +135,7 @@ export default function AiDiscoveryPage() {
                   <p className="text-xs text-slate-500 leading-relaxed font-medium line-clamp-3">
                     {rec.description}
                   </p>
-                  <div className="p-3 bg-slate-50 rounded-xl border border-slate-100 flex items-center justify-between">
+                  <div className="p-3 bg-slate-50 rounded-lg border border-slate-100 flex items-center justify-between">
                     <div className="flex flex-col">
                       <span className="text-[8px] uppercase font-bold text-slate-400 tracking-widest">Call Number / ISBN</span>
                       <span className="text-[10px] font-mono font-bold text-primary">{rec.call_number_isbn}</span>
