@@ -13,7 +13,7 @@ import {
   GoogleAuthProvider,
   sendPasswordResetEmail
 } from "firebase/auth"
-import { doc, setDoc, serverTimestamp, getDoc } from "firebase/firestore"
+import { doc, setDoc, serverTimestamp, getDoc, updateDoc } from "firebase/firestore"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -52,8 +52,15 @@ export default function LoginPage() {
       const userSnap = await getDoc(userRef)
       const userData = userSnap.data()
 
-      // Institutional Redirection Logic
-      if (userData?.role === 'admin' || email.toLowerCase() === 'admin@ama.edu.ph') {
+      const isAdminEmail = email.toLowerCase() === 'admin@ama.edu.ph'
+      const isAdminRole = userData?.role === 'admin'
+
+      // If it's the admin email but role is missing in DB, fix it
+      if (isAdminEmail && userData && userData.role !== 'admin') {
+        await updateDoc(userRef, { role: 'admin' })
+      }
+
+      if (isAdminEmail || isAdminRole) {
         router.push("/dashboard/admin")
       } else {
         router.push("/dashboard")
@@ -115,11 +122,10 @@ export default function LoginPage() {
       const userRef = doc(db, "users", user.uid);
       const userSnap = await getDoc(userRef);
       
-      let role = "student"
+      const isAdminEmail = user.email?.toLowerCase() === 'admin@ama.edu.ph'
+      let role = isAdminEmail ? "admin" : "student"
+
       if (!userSnap.exists()) {
-        const isAdmin = user.email?.toLowerCase() === 'admin@ama.edu.ph'
-        role = isAdmin ? "admin" : "student"
-        
         await setDoc(userRef, {
           uid: user.uid,
           email: user.email,
@@ -129,8 +135,16 @@ export default function LoginPage() {
           lastLogin: serverTimestamp()
         })
       } else {
-        role = userSnap.data()?.role || "student"
-        await setDoc(userRef, { lastLogin: serverTimestamp() }, { merge: true })
+        const existingData = userSnap.data()
+        role = existingData?.role || (isAdminEmail ? "admin" : "student")
+        
+        // Ensure admin@ gets updated role if it was somehow set to student
+        if (isAdminEmail && existingData?.role !== 'admin') {
+          await updateDoc(userRef, { role: 'admin' })
+          role = 'admin'
+        }
+
+        await updateDoc(userRef, { lastLogin: serverTimestamp() })
       }
 
       if (role === 'admin') {

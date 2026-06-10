@@ -21,12 +21,14 @@ export default function DashboardPage() {
 
   const { data: profile, loading: profileLoading } = useDoc<any>(userRef);
 
-  // Auto-Redirection for Admins landing on student dashboard
+  // Proactive redirection for Admins
   useEffect(() => {
-    if (!profileLoading && profile?.role === 'admin') {
-      router.push('/dashboard/admin');
+    if (!profileLoading && profile) {
+      if (profile.role === 'admin' || user?.email?.toLowerCase() === 'admin@ama.edu.ph') {
+        router.push('/dashboard/admin');
+      }
     }
-  }, [profile, profileLoading, router]);
+  }, [profile, profileLoading, user, router]);
 
   const borrowedQuery = useMemo(() => {
     if (!db || !user) return null;
@@ -42,6 +44,15 @@ export default function DashboardPage() {
   const { data: reservations, loading: reservationsLoading } = useCollection<any>(reservationsQuery);
 
   if (userLoading || profileLoading) {
+    return (
+      <div className="flex h-full items-center justify-center py-20">
+        <Loader2 className="h-8 w-8 animate-spin text-primary/20" />
+      </div>
+    );
+  }
+
+  // Prevent flash of content if admin
+  if (profile?.role === 'admin' || user?.email?.toLowerCase() === 'admin@ama.edu.ph') {
     return (
       <div className="flex h-full items-center justify-center py-20">
         <Loader2 className="h-8 w-8 animate-spin text-primary/20" />
