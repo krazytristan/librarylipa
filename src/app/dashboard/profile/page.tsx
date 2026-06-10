@@ -22,10 +22,12 @@ import {
   QrCode,
   Printer,
   Library,
-  Fingerprint
+  Fingerprint,
+  Award,
+  History
 } from "lucide-react";
-import { useUser, useFirestore, useDoc, useAuth } from "@/firebase";
-import { doc, updateDoc, serverTimestamp } from "firebase/firestore";
+import { useUser, useFirestore, useDoc, useAuth, useCollection } from "@/firebase";
+import { doc, updateDoc, serverTimestamp, collection, query } from "firebase/firestore";
 import { updatePassword } from "firebase/auth";
 import { useToast } from "@/hooks/use-toast";
 import { errorEmitter } from '@/firebase/error-emitter';
@@ -48,6 +50,13 @@ export default function ProfilePage() {
   }, [db, user]);
 
   const { data: profile, loading: profileLoading } = useDoc<any>(userRef);
+
+  // Stats queries for a richer profile view
+  const borrowedQuery = useMemo(() => (db && user ? query(collection(db, "users", user.uid, "borrowed")) : null), [db, user]);
+  const historyQuery = useMemo(() => (db && user ? query(collection(db, "users", user.uid, "history")) : null), [db, user]);
+  
+  const { data: borrowed } = useCollection<any>(borrowedQuery);
+  const { data: loansHistory } = useCollection<any>(historyQuery);
 
   // Form States
   const [formData, setFormData] = useState({
@@ -120,220 +129,244 @@ export default function ProfilePage() {
   const fullName = profile?.displayName || user?.displayName || "Institutional Member";
 
   return (
-    <div className="max-w-5xl mx-auto space-y-12 animate-in fade-in duration-700 font-sans">
+    <div className="max-w-6xl mx-auto space-y-10 font-sans animate-in fade-in duration-700">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-        <div>
-          <h1 className="text-4xl font-bold text-primary tracking-tight">Institutional Profile</h1>
-          <p className="text-slate-500 font-medium text-lg mt-1">Manage your academic identity and security credentials.</p>
+        <div className="space-y-1">
+          <h1 className="text-3xl font-bold text-slate-900 tracking-tight">Institutional Profile</h1>
+          <p className="text-slate-500 font-medium text-sm">Review and manage your academic identity and security protocols.</p>
         </div>
-        <div className="flex items-center gap-3 px-6 py-3 bg-slate-100 rounded-lg border border-slate-200 shadow-sm">
-          <Fingerprint className="h-5 w-5 text-slate-400" />
-          <span className="text-[11px] font-bold uppercase text-slate-500 tracking-widest">Biometric Sync Active</span>
+        <div className="flex items-center gap-3 px-4 py-2 bg-white border border-slate-200 rounded-lg shadow-sm">
+          <ShieldCheck className="h-4 w-4 text-green-600" />
+          <span className="text-[10px] font-bold uppercase text-slate-500 tracking-widest">Verified Session</span>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
-        {/* Profile Snapshot */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        {/* Left Column: Snapshot & Stats */}
         <div className="space-y-8">
-          <Card className="border-none shadow-2xl shadow-slate-200/50 bg-white overflow-hidden rounded-lg">
-            <CardHeader className="bg-primary text-white pb-14 pt-12">
-              <div className="h-28 w-28 rounded-lg bg-white/20 backdrop-blur-md flex items-center justify-center border border-white/30 mx-auto mb-6 shadow-xl">
-                <User className="h-14 w-14 text-white" />
-              </div>
-              <CardTitle className="text-center text-2xl font-bold tracking-tight">{fullName}</CardTitle>
-              <div className="flex flex-col items-center gap-2 mt-4">
-                <Badge className="bg-accent text-secondary font-bold uppercase tracking-[0.2em] text-[10px] px-6 py-1.5 border-none shadow-xl rounded-full">
-                  {displayRole}
-                </Badge>
-              </div>
-            </CardHeader>
-            <CardContent className="pt-10 space-y-8 px-8 pb-10">
-              <div className="space-y-2">
-                <label className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em]">Institutional Email</label>
-                <div className="flex items-center gap-4 text-slate-700 font-medium p-4 bg-slate-50 rounded-lg border border-slate-100">
-                  <Mail className="h-5 w-5 text-slate-300" />
-                  <span className="text-sm truncate">{user?.email}</span>
+          <Card className="border-none shadow-xl bg-white rounded-lg overflow-hidden">
+            <div className="bg-primary h-24" />
+            <CardContent className="px-6 pb-8">
+              <div className="flex flex-col items-center -mt-12 space-y-4">
+                <div className="h-24 w-24 rounded-lg bg-white p-1 shadow-lg">
+                  <div className="h-full w-full rounded-lg bg-slate-50 flex items-center justify-center border border-slate-100">
+                    <User className="h-10 w-10 text-slate-300" />
+                  </div>
+                </div>
+                <div className="text-center">
+                  <h2 className="text-xl font-bold text-slate-900 leading-tight">{fullName}</h2>
+                  <p className="text-xs font-bold text-primary uppercase tracking-widest mt-1">{displayRole}</p>
                 </div>
               </div>
-              <div className="space-y-2">
-                <label className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em]">Access Level</label>
-                <div className="flex items-center gap-4 text-primary font-bold p-4 bg-primary/5 rounded-lg border border-primary/10">
-                  <Lock className="h-5 w-5 text-primary/30" />
-                  <span className="text-sm uppercase tracking-widest">{displayRole}</span>
+
+              <div className="mt-8 space-y-4 pt-8 border-t border-slate-50">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2 text-slate-400">
+                    <Library className="h-4 w-4" />
+                    <span className="text-[10px] font-bold uppercase tracking-widest">Active Loans</span>
+                  </div>
+                  <span className="text-sm font-bold text-slate-900">{borrowed?.length || 0}</span>
                 </div>
-              </div>
-              <div className="pt-6 border-t border-slate-100">
-                <div className="flex items-center justify-center gap-3 text-green-600 bg-green-50/50 py-3 rounded-full border border-green-100">
-                  <ShieldCheck className="h-5 w-5" />
-                  <span className="text-[10px] font-bold uppercase tracking-widest">Verified Identity</span>
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2 text-slate-400">
+                    <History className="h-4 w-4" />
+                    <span className="text-[10px] font-bold uppercase tracking-widest">Total History</span>
+                  </div>
+                  <span className="text-sm font-bold text-slate-900">{loansHistory?.length || 0}</span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2 text-slate-400">
+                    <Award className="h-4 w-4" />
+                    <span className="text-[10px] font-bold uppercase tracking-widest">Member Points</span>
+                  </div>
+                  <span className="text-sm font-bold text-primary">120</span>
                 </div>
               </div>
             </CardContent>
           </Card>
+
+          <Card className="border-none shadow-lg bg-secondary text-white rounded-lg p-6">
+            <div className="space-y-4">
+              <div className="flex items-center gap-3">
+                <div className="p-2 bg-white/10 rounded-lg">
+                  <Fingerprint className="h-5 w-5 text-accent" />
+                </div>
+                <h3 className="font-bold text-sm uppercase tracking-widest">Security Status</h3>
+              </div>
+              <p className="text-[10px] font-medium text-slate-300 leading-relaxed">
+                Institutional policies require periodic password updates for continued access to the digital archives.
+              </p>
+            </div>
+          </Card>
         </div>
 
-        {/* Edit & ID Tabs */}
+        {/* Right Column: Tabs */}
         <div className="lg:col-span-2">
-          <Tabs defaultValue="metadata" className="w-full">
-            <TabsList className="grid w-full grid-cols-3 mb-10 h-16 bg-slate-100 p-2 rounded-lg">
-              <TabsTrigger value="metadata" className="font-bold text-[11px] uppercase tracking-widest rounded-md data-[state=active]:shadow-lg">Metadata</TabsTrigger>
-              <TabsTrigger value="identity" className="font-bold text-[11px] uppercase tracking-widest rounded-md data-[state=active]:shadow-lg">Identity</TabsTrigger>
-              <TabsTrigger value="security" className="font-bold text-[11px] uppercase tracking-widest rounded-md data-[state=active]:shadow-lg">Security</TabsTrigger>
+          <Tabs defaultValue="identity" className="w-full">
+            <TabsList className="grid w-full grid-cols-3 h-12 bg-slate-100 p-1 rounded-lg">
+              <TabsTrigger value="identity" className="font-bold text-[10px] uppercase tracking-widest data-[state=active]:shadow-md rounded-md">ID Card</TabsTrigger>
+              <TabsTrigger value="metadata" className="font-bold text-[10px] uppercase tracking-widest data-[state=active]:shadow-md rounded-md">Metadata</TabsTrigger>
+              <TabsTrigger value="security" className="font-bold text-[10px] uppercase tracking-widest data-[state=active]:shadow-md rounded-md">Security</TabsTrigger>
             </TabsList>
             
-            <TabsContent value="metadata">
-              <form onSubmit={handleUpdateProfile}>
-                <Card className="border-none shadow-2xl shadow-slate-200/50 bg-white rounded-lg">
-                  <CardHeader className="px-10 pt-10">
-                    <CardTitle className="text-2xl font-bold tracking-tight text-primary">Academic Identity</CardTitle>
-                    <CardDescription className="text-sm font-medium mt-1">Update your display name and campus details.</CardDescription>
-                  </CardHeader>
-                  <CardContent className="space-y-8 px-10 py-8">
-                    <div className="space-y-3">
-                      <Label className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400">Full Name</Label>
-                      <div className="relative">
-                        <User className="absolute left-5 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-300" />
-                        <Input 
-                          className="pl-14 h-16 bg-slate-50 border-none rounded-lg text-base focus:ring-primary/20"
-                          value={formData.displayName}
-                          onChange={(e) => setFormData({...formData, displayName: e.target.value})}
-                          placeholder=" Juan Dela Cruz"
-                        />
+            <TabsContent value="identity" className="mt-6">
+              <Card className="border-none shadow-xl bg-white rounded-lg overflow-hidden">
+                <div className="p-8 md:p-12 bg-slate-50 flex flex-col items-center">
+                  {/* Institutional ID Card Redesign */}
+                  <div className="w-full max-w-[340px] bg-white rounded-lg shadow-2xl border border-slate-100 flex flex-col overflow-hidden animate-in zoom-in-95 duration-500">
+                    <div className="bg-primary px-8 py-6 text-white text-center">
+                      <div className="flex items-center justify-center gap-2 mb-1">
+                        <Library className="h-4 w-4 text-accent" />
+                        <span className="text-[8px] font-bold uppercase tracking-[0.3em]">AMA Lipa Campus</span>
                       </div>
-                    </div>
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                      <div className="space-y-3">
-                        <Label className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400">Institutional ID</Label>
-                        <div className="relative">
-                          <IdCard className="absolute left-5 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-300" />
-                          <Input 
-                            className="pl-14 h-16 bg-slate-50 border-none rounded-lg text-base focus:ring-primary/20"
-                            value={formData.studentId}
-                            onChange={(e) => setFormData({...formData, studentId: e.target.value})}
-                          />
-                        </div>
-                      </div>
-                      <div className="space-y-3">
-                        <Label className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400">Department</Label>
-                        <div className="relative">
-                          <GraduationCap className="absolute left-5 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-300" />
-                          <Input 
-                            className="pl-14 h-16 bg-slate-50 border-none rounded-lg text-base focus:ring-primary/20"
-                            value={formData.course}
-                            onChange={(e) => setFormData({...formData, course: e.target.value})}
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  </CardContent>
-                  <CardFooter className="border-t border-slate-50 p-10 flex justify-end bg-slate-50/20">
-                    <Button type="submit" disabled={isSaving} className="h-16 px-12 font-bold shadow-2xl shadow-primary/20 bg-primary rounded-lg text-[12px] uppercase tracking-widest">
-                      {isSaving ? <Loader2 className="h-5 w-5 animate-spin" /> : <Save className="h-5 w-5" />}
-                      Sync Profile
-                    </Button>
-                  </CardFooter>
-                </Card>
-              </form>
-            </TabsContent>
-
-            <TabsContent value="identity">
-              <Card className="border-none shadow-2xl shadow-slate-200/50 bg-white rounded-lg overflow-hidden">
-                <div className="bg-slate-50 p-12 flex flex-col items-center">
-                  {/* Digital ID Card Preview */}
-                  <div className="w-full max-w-[360px] bg-white rounded-lg shadow-2xl overflow-hidden border border-slate-100 flex flex-col animate-in zoom-in-95 duration-700">
-                    <div className="bg-primary p-10 text-white text-center space-y-3">
-                      <div className="flex items-center justify-center gap-3 mb-2">
-                        <Library className="h-5 w-5 text-accent" />
-                        <span className="text-[10px] font-bold uppercase tracking-[0.4em]">AMA Lipa Campus</span>
-                      </div>
-                      <h3 className="font-bold text-xl tracking-tight leading-none">Institutional Library ID</h3>
+                      <h3 className="font-bold text-lg tracking-tight">Institutional Library ID</h3>
                     </div>
                     
-                    <div className="p-10 space-y-8 flex flex-col items-center">
-                       <div className="h-32 w-32 bg-slate-50 rounded-lg flex items-center justify-center border border-slate-100 mb-2 shadow-inner">
-                         <QrCode className="h-24 w-24 text-slate-800" />
-                       </div>
-                       
-                       <div className="text-center space-y-2">
-                         <p className="font-bold text-primary text-2xl tracking-tight">{fullName}</p>
-                         <p className="text-[11px] font-bold text-slate-400 uppercase tracking-[0.3em]">{displayRole}</p>
-                       </div>
+                    <div className="p-8 space-y-6 flex flex-col items-center">
+                      <div className="h-28 w-28 bg-slate-50 rounded-lg flex items-center justify-center border border-slate-100 shadow-inner">
+                        <QrCode className="h-20 w-20 text-slate-800" />
+                      </div>
+                      
+                      <div className="text-center">
+                        <p className="font-bold text-primary text-xl tracking-tight leading-tight mb-1">{fullName}</p>
+                        <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">{displayRole}</p>
+                      </div>
 
-                       <div className="w-full grid grid-cols-2 gap-6 pt-6 border-t border-dashed border-slate-100">
-                         <div className="text-center">
-                           <p className="text-[9px] font-bold text-slate-300 uppercase tracking-[0.2em]">Student ID</p>
-                           <p className="text-[12px] font-bold text-slate-700 mt-1">{profile?.studentId || "PENDING"}</p>
-                         </div>
-                         <div className="text-center">
-                           <p className="text-[9px] font-bold text-slate-300 uppercase tracking-[0.2em]">Valid Thru</p>
-                           <p className="text-[12px] font-bold text-slate-700 mt-1">2025-2026</p>
-                         </div>
-                       </div>
-
-                       <div className="bg-slate-50 w-full p-4 rounded-lg flex items-center justify-center gap-3 border border-slate-100">
-                         <ShieldCheck className="h-4 w-4 text-green-600" />
-                         <span className="text-[9px] font-bold text-slate-500 uppercase tracking-widest">Verified Institutional Node</span>
-                       </div>
+                      <div className="w-full grid grid-cols-2 gap-4 pt-4 border-t border-dashed border-slate-100">
+                        <div className="text-center">
+                          <p className="text-[8px] font-bold text-slate-300 uppercase tracking-widest">Institutional ID</p>
+                          <p className="text-xs font-bold text-slate-700 mt-1">{profile?.studentId || "PENDING"}</p>
+                        </div>
+                        <div className="text-center">
+                          <p className="text-[8px] font-bold text-slate-300 uppercase tracking-widest">Validation</p>
+                          <p className="text-xs font-bold text-slate-700 mt-1">2025-2026</p>
+                        </div>
+                      </div>
+                    </div>
+                    
+                    <div className="bg-slate-50 px-6 py-4 flex items-center justify-center gap-2 border-t border-slate-100">
+                      <ShieldCheck className="h-3 w-3 text-green-600" />
+                      <span className="text-[8px] font-bold text-slate-500 uppercase tracking-widest">Verified Institutional Node</span>
                     </div>
                   </div>
                 </div>
-                <CardFooter className="p-8 bg-slate-50/50 border-t border-slate-100 flex flex-col md:flex-row justify-between items-center gap-6">
-                  <p className="text-[11px] text-slate-400 font-medium italic max-w-[240px] text-center md:text-left leading-relaxed">
-                    "Present this digital ID for verification at any institutional terminal."
+                <CardFooter className="p-6 bg-white border-t border-slate-50 flex flex-col sm:flex-row justify-between items-center gap-4">
+                  <p className="text-[10px] text-slate-400 font-medium italic">
+                    "Present this digital credential for campus circulation services."
                   </p>
-                  <Button variant="outline" className="gap-3 font-bold text-[11px] uppercase tracking-widest rounded-lg h-14 px-8 border-slate-200 bg-white">
-                    <Printer className="h-5 w-5" /> Print Physical
+                  <Button variant="outline" size="sm" className="font-bold text-[10px] uppercase tracking-widest h-10 px-6 rounded-lg border-slate-200">
+                    <Printer className="h-4 w-4 mr-2" /> Print Physical
                   </Button>
                 </CardFooter>
               </Card>
             </TabsContent>
 
-            <TabsContent value="security">
-              <form onSubmit={handleUpdatePassword}>
-                <Card className="border-none shadow-2xl shadow-slate-200/50 bg-white rounded-lg">
-                  <CardHeader className="px-10 pt-10">
-                    <CardTitle className="text-2xl font-bold tracking-tight text-primary">Credential Management</CardTitle>
-                    <CardDescription className="text-sm font-medium mt-1">Update your institutional login password.</CardDescription>
-                  </CardHeader>
-                  <CardContent className="space-y-8 px-10 py-8">
-                    <div className="space-y-3">
-                      <Label className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400">New Password</Label>
+            <TabsContent value="metadata" className="mt-6">
+              <Card className="border-none shadow-xl bg-white rounded-lg">
+                <CardHeader className="p-8">
+                  <CardTitle className="text-xl font-bold text-primary">Account Details</CardTitle>
+                  <CardDescription className="text-xs font-medium">Manage your campus identity records.</CardDescription>
+                </CardHeader>
+                <CardContent className="px-8 pb-8 space-y-6">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div className="space-y-2">
+                      <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Full Name</Label>
                       <div className="relative">
-                        <KeyRound className="absolute left-5 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-300" />
+                        <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-300" />
+                        <Input 
+                          className="pl-10 h-12 bg-slate-50 border-none rounded-lg"
+                          value={formData.displayName}
+                          onChange={(e) => setFormData({...formData, displayName: e.target.value})}
+                          placeholder="Institutional Name"
+                        />
+                      </div>
+                    </div>
+                    <div className="space-y-2">
+                      <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Student/Employee ID</Label>
+                      <div className="relative">
+                        <IdCard className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-300" />
+                        <Input 
+                          className="pl-10 h-12 bg-slate-50 border-none rounded-lg"
+                          value={formData.studentId}
+                          onChange={(e) => setFormData({...formData, studentId: e.target.value})}
+                          placeholder="e.g. 2021-00123"
+                        />
+                      </div>
+                    </div>
+                    <div className="space-y-2 md:col-span-2">
+                      <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Academic Department / Course</Label>
+                      <div className="relative">
+                        <GraduationCap className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-300" />
+                        <Input 
+                          className="pl-10 h-12 bg-slate-50 border-none rounded-lg"
+                          value={formData.course}
+                          onChange={(e) => setFormData({...formData, course: e.target.value})}
+                          placeholder="e.g. BS Computer Science"
+                        />
+                      </div>
+                    </div>
+                    <div className="space-y-2 md:col-span-2">
+                      <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Institutional Email</Label>
+                      <div className="flex items-center gap-3 h-12 px-4 bg-slate-50 rounded-lg text-slate-500 text-sm font-medium">
+                        <Mail className="h-4 w-4 text-slate-300" />
+                        {user?.email}
+                      </div>
+                    </div>
+                  </div>
+                </CardContent>
+                <CardFooter className="p-8 bg-slate-50/30 border-t border-slate-50 flex justify-end">
+                  <Button onClick={handleUpdateProfile} disabled={isSaving} className="font-bold text-[10px] uppercase tracking-widest h-12 px-8 rounded-lg shadow-lg shadow-primary/20">
+                    {isSaving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4 mr-2" />}
+                    Sync Records
+                  </Button>
+                </CardFooter>
+              </Card>
+            </TabsContent>
+
+            <TabsContent value="security" className="mt-6">
+              <Card className="border-none shadow-xl bg-white rounded-lg">
+                <CardHeader className="p-8">
+                  <CardTitle className="text-xl font-bold text-primary">Credential Management</CardTitle>
+                  <CardDescription className="text-xs font-medium">Update your login credentials to maintain security.</CardDescription>
+                </CardHeader>
+                <CardContent className="px-8 pb-8 space-y-6">
+                  <div className="space-y-4 max-w-md">
+                    <div className="space-y-2">
+                      <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-400">New Secure Password</Label>
+                      <div className="relative">
+                        <KeyRound className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-300" />
                         <Input 
                           type={showPass ? "text" : "password"}
-                          className="pl-14 pr-14 h-16 bg-slate-50 border-none rounded-lg text-base focus:ring-primary/20"
+                          className="pl-10 h-12 bg-slate-50 border-none rounded-lg"
                           value={passwordForm.newPassword}
                           onChange={(e) => setPasswordForm({...passwordForm, newPassword: e.target.value})}
-                          required
                         />
-                        <button type="button" onClick={() => setShowPass(!showPass)} className="absolute right-5 top-1/2 -translate-y-1/2 text-slate-300 hover:text-primary transition-colors">
-                          {showPass ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+                        <button type="button" onClick={() => setShowPass(!showPass)} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-300 hover:text-primary">
+                          {showPass ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                         </button>
                       </div>
                     </div>
-                    <div className="space-y-3">
-                      <Label className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400">Confirm Password</Label>
+                    <div className="space-y-2">
+                      <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Confirm Selection</Label>
                       <div className="relative">
-                        <KeyRound className="absolute left-5 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-300" />
+                        <KeyRound className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-300" />
                         <Input 
                           type={showPass ? "text" : "password"}
-                          className="pl-14 pr-14 h-16 bg-slate-50 border-none rounded-lg text-base focus:ring-primary/20"
+                          className="pl-10 h-12 bg-slate-50 border-none rounded-lg"
                           value={passwordForm.confirmPassword}
                           onChange={(e) => setPasswordForm({...passwordForm, confirmPassword: e.target.value})}
-                          required
                         />
                       </div>
                     </div>
-                  </CardContent>
-                  <CardFooter className="border-t border-slate-50 p-10 flex justify-end bg-slate-50/20">
-                    <Button type="submit" disabled={isUpdatingPassword} className="h-16 px-12 font-bold shadow-2xl shadow-primary/20 bg-primary rounded-lg text-[12px] uppercase tracking-widest">
-                      {isUpdatingPassword ? <Loader2 className="h-5 w-5 animate-spin" /> : "Secure Account"}
-                    </Button>
-                  </CardFooter>
-                </Card>
-              </form>
+                  </div>
+                </CardContent>
+                <CardFooter className="p-8 bg-slate-50/30 border-t border-slate-50 flex justify-end">
+                  <Button onClick={handleUpdatePassword} disabled={isUpdatingPassword} className="font-bold text-[10px] uppercase tracking-widest h-12 px-8 rounded-lg shadow-lg shadow-primary/20">
+                    {isUpdatingPassword ? <Loader2 className="h-4 w-4 animate-spin" /> : <Lock className="h-4 w-4 mr-2" />}
+                    Update Credentials
+                  </Button>
+                </CardFooter>
+              </Card>
             </TabsContent>
           </Tabs>
         </div>
