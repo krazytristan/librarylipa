@@ -29,18 +29,31 @@ import {
   Loader2,
   Lock,
   UserPlus,
-  UserMinus,
+  Trash2,
   Mail,
-  UserCheck
+  UserCheck,
+  UserMinus,
+  AlertCircle
 } from "lucide-react";
+import { 
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { useFirestore, useCollection, useUser, useDoc } from "@/firebase";
-import { collection, updateDoc, doc, query, orderBy, addDoc, serverTimestamp } from "firebase/firestore";
+import { collection, updateDoc, doc, query, orderBy, addDoc, serverTimestamp, deleteDoc } from "firebase/firestore";
 import { useToast } from "@/hooks/use-toast";
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
 
 export default function UserManagementPage() {
-  const { user } = useUser();
+  const { user: currentUser } = useUser();
   const db = useFirestore();
   const { toast } = useToast();
   const [searchTerm, setSearchTerm] = useState("");
@@ -59,9 +72,9 @@ export default function UserManagementPage() {
 
   // User Role Check (Admin only)
   const userRef = useMemo(() => {
-    if (!db || !user) return null;
-    return doc(db, "users", user.uid);
-  }, [db, user]);
+    if (!db || !currentUser) return null;
+    return doc(db, "users", currentUser.uid);
+  }, [db, currentUser]);
 
   const { data: profile, loading: profileLoading } = useDoc<any>(userRef);
 
@@ -73,41 +86,17 @@ export default function UserManagementPage() {
 
   const { data: allUsers, loading: usersLoading } = useCollection<any>(usersQuery);
 
-  const handleToggleRole = async (targetUserId: string, currentRole: string) => {
-    if (!db || !isSuperAdmin) return;
-    
-    setIsUpdating(targetUserId);
-    const newRole = currentRole === 'librarian' ? 'student' : 'librarian';
-    const targetRef = doc(db, "users", targetUserId);
-
-    updateDoc(targetRef, { role: newRole })
-      .then(() => {
-        toast({ 
-          title: "Role Synchronized", 
-          description: `Member status updated to ${newRole}.` 
-        });
-      })
-      .catch(async (err) => {
-        const permsError = new FirestorePermissionError({
-          path: `users/${targetUserId}`,
-          operation: 'update',
-          requestResourceData: { role: newRole }
-        });
-        errorEmitter.emit('permission-error', permsError);
-      })
-      .finally(() => setIsUpdating(null));
-  };
-
+  // CREATE: Add new user with duplication check
   const handleAddUser = async () => {
     if (!db || !newUser.email || !newUser.displayName) return;
     
-    // Duplication Check
+    // Duplication Check (Strict)
     const exists = allUsers?.some(u => u.email?.toLowerCase() === newUser.email.toLowerCase());
     if (exists) {
       toast({
         variant: "destructive",
         title: "Registration Failed",
-        description: "This email is already registered in the institutional records."
+        description: "This email is already associated with an institutional record."
       });
       return;
     }
@@ -119,11 +108,11 @@ export default function UserManagementPage() {
       email: newUser.email.toLowerCase()
     })
       .then(() => {
-        toast({ title: "Member Registered", description: `${newUser.displayName} has been added to the system.` });
+        toast({ title: "Member Registered", description: `${newUser.displayName} is now active in the system.` });
         setNewUser({ displayName: "", email: "", studentId: "", role: "student", course: "" });
         setIsDialogOpen(false);
       })
-      .catch(async (err) => {
+      .catch(async () => {
         const permsError = new FirestorePermissionError({
           path: 'users',
           operation: 'create',
@@ -134,11 +123,58 @@ export default function UserManagementPage() {
       .finally(() => setIsAdding(false));
   };
 
+  // UPDATE: Change member role
+  const handleToggleRole = async (targetUserId: string, currentRole: string) => {
+    if (!db) return;
+    
+    setIsUpdating(targetUserId);
+    const newRole = currentRole === 'librarian' ? 'student' : 'librarian';
+    const targetRef = doc(db, "users", targetUserId);
+
+    updateDoc(targetRef, { role: newRole })
+      .then(() => {
+        toast({ 
+          title: "Role Synchronized", 
+          description: `Member permissions updated to ${newRole}.` 
+        });
+      })
+      .catch(async () => {
+        const permsError = new FirestorePermissionError({
+          path: `users/${targetUserId}`,
+          operation: 'update',
+          requestResourceData: { role: newRole }
+        });
+        errorEmitter.emit('permission-error', permsError);
+      })
+      .finally(() => setIsUpdating(null));
+  };
+
+  // DELETE: Remove member record
+  const handleDeleteUser = async (targetUserId: string, name: string) => {
+    if (!db) return;
+    
+    deleteDoc(doc(db, "users", targetUserId))
+      .then(() => {
+        toast({ 
+          title: "Member Purged", 
+          description: `${name} has been removed from institutional records.` 
+        });
+      })
+      .catch(async () => {
+        const permsError = new FirestorePermissionError({
+          path: `users/${targetUserId}`,
+          operation: 'delete'
+        });
+        errorEmitter.emit('permission-error', permsError);
+      });
+  };
+
   const filteredUsers = useMemo(() => {
     if (!allUsers) return [];
     return allUsers.filter(u => 
       u.email?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      u.displayName?.toLowerCase().includes(searchTerm.toLowerCase())
+      u.displayName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      u.studentId?.toLowerCase().includes(searchTerm.toLowerCase())
     );
   }, [allUsers, searchTerm]);
 
@@ -151,7 +187,7 @@ export default function UserManagementPage() {
   }
 
   // Super Admin Security Gate
-  const isSuperAdmin = profile?.role === 'admin' || user?.email?.toLowerCase() === 'admin@ama.edu.ph';
+  const isSuperAdmin = profile?.role === 'admin' || currentUser?.email?.toLowerCase() === 'admin@ama.edu.ph';
 
   if (!isSuperAdmin) {
     return (
@@ -160,10 +196,10 @@ export default function UserManagementPage() {
           <Lock className="h-12 w-12 text-primary opacity-20" />
         </div>
         <h2 className="text-2xl font-bold text-primary tracking-tight">Access Restricted</h2>
-        <p className="text-slate-400 text-sm font-medium max-w-sm">User management is exclusively reserved for institutional administrators.</p>
+        <p className="text-slate-400 text-sm font-medium max-w-sm">User Management CRUD operations are exclusively reserved for root administrators.</p>
         <div className="pt-4">
           <Badge variant="outline" className="text-[10px] font-bold text-slate-300 uppercase tracking-widest px-4 py-1.5 border-slate-200">
-            Auth: {user?.email}
+            Auth: {currentUser?.email}
           </Badge>
         </div>
       </div>
@@ -175,7 +211,7 @@ export default function UserManagementPage() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold text-primary tracking-tight">User Management</h1>
-          <p className="text-muted-foreground font-medium">Register and manage institutional roles and permissions.</p>
+          <p className="text-muted-foreground font-medium">Full CRUD control over institutional accounts and roles.</p>
         </div>
         
         <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
@@ -186,27 +222,27 @@ export default function UserManagementPage() {
           </DialogTrigger>
           <DialogContent className="sm:max-w-[450px]">
             <DialogHeader>
-              <DialogTitle className="text-primary font-bold">New Member Registration</DialogTitle>
-              <DialogDescription>Create a new profile in the AMALipa database.</DialogDescription>
+              <DialogTitle className="text-primary font-bold text-xl">Member Registration</DialogTitle>
+              <DialogDescription>Create a new profile with strict duplication prevention.</DialogDescription>
             </DialogHeader>
             <div className="grid gap-4 py-4">
               <div className="space-y-1">
-                <label className="text-[10px] font-bold uppercase text-slate-400">Full Name</label>
-                <Input value={newUser.displayName} onChange={e => setNewUser({...newUser, displayName: e.target.value})} placeholder="e.g. Juan Dela Cruz" />
+                <label className="text-[10px] font-bold uppercase text-slate-400 tracking-widest">Full Name</label>
+                <Input value={newUser.displayName} onChange={e => setNewUser({...newUser, displayName: e.target.value})} placeholder="e.g. Juan Dela Cruz" className="h-11" />
               </div>
               <div className="space-y-1">
-                <label className="text-[10px] font-bold uppercase text-slate-400">Institutional Email</label>
-                <Input type="email" value={newUser.email} onChange={e => setNewUser({...newUser, email: e.target.value})} placeholder="institutional@ama.edu.ph" />
+                <label className="text-[10px] font-bold uppercase text-slate-400 tracking-widest">Institutional Email</label>
+                <Input type="email" value={newUser.email} onChange={e => setNewUser({...newUser, email: e.target.value})} placeholder="institutional@ama.edu.ph" className="h-11" />
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-1">
-                  <label className="text-[10px] font-bold uppercase text-slate-400">Student ID (Optional)</label>
-                  <Input value={newUser.studentId} onChange={e => setNewUser({...newUser, studentId: e.target.value})} placeholder="2024-XXXXX" />
+                  <label className="text-[10px] font-bold uppercase text-slate-400 tracking-widest">Student ID</label>
+                  <Input value={newUser.studentId} onChange={e => setNewUser({...newUser, studentId: e.target.value})} placeholder="2024-XXXXX" className="h-11" />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-[10px] font-bold uppercase text-slate-400">Initial Role</label>
+                  <label className="text-[10px] font-bold uppercase text-slate-400 tracking-widest">Initial Role</label>
                   <Select value={newUser.role} onValueChange={v => setNewUser({...newUser, role: v})}>
-                    <SelectTrigger>
+                    <SelectTrigger className="h-11">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -219,7 +255,7 @@ export default function UserManagementPage() {
               </div>
             </div>
             <DialogFooter>
-              <Button onClick={handleAddUser} disabled={isAdding || !newUser.email || !newUser.displayName} className="w-full h-12">
+              <Button onClick={handleAddUser} disabled={isAdding || !newUser.email || !newUser.displayName} className="w-full h-12 font-bold uppercase tracking-widest text-xs">
                 {isAdding ? <Loader2 className="animate-spin h-4 w-4" /> : "Complete Registration"}
               </Button>
             </DialogFooter>
@@ -230,14 +266,14 @@ export default function UserManagementPage() {
       <Card className="border-none shadow-xl shadow-slate-200/50 overflow-hidden">
         <CardHeader className="flex flex-col md:flex-row md:items-center justify-between bg-white border-b border-slate-50 px-6 py-5 gap-4">
           <div>
-            <CardTitle className="text-xl font-bold">Member Directory</CardTitle>
-            <CardDescription className="font-medium">Direct control over institutional permissions.</CardDescription>
+            <CardTitle className="text-xl font-bold">Institutional Registry</CardTitle>
+            <CardDescription className="font-medium text-xs">Search and manage all active members.</CardDescription>
           </div>
           <div className="relative w-full md:w-80">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input 
-              placeholder="Search by email or name..." 
-              className="pl-10 h-11 bg-slate-50 border-none rounded-xl" 
+              placeholder="Search registry..." 
+              className="pl-10 h-11 bg-slate-50 border-none rounded-xl font-medium" 
               value={searchTerm}
               onChange={e => setSearchTerm(e.target.value)}
             />
@@ -247,10 +283,10 @@ export default function UserManagementPage() {
           <Table>
             <TableHeader className="bg-slate-50/50">
               <TableRow>
-                <TableHead className="font-bold text-xs uppercase tracking-widest pl-6">Information</TableHead>
-                <TableHead className="font-bold text-xs uppercase tracking-widest">Role</TableHead>
-                <TableHead className="font-bold text-xs uppercase tracking-widest">Institutional Email</TableHead>
-                <TableHead className="text-right pr-6 font-bold text-xs uppercase tracking-widest">Control</TableHead>
+                <TableHead className="font-bold text-[10px] uppercase tracking-widest pl-6">Member Identity</TableHead>
+                <TableHead className="font-bold text-[10px] uppercase tracking-widest">Permissions</TableHead>
+                <TableHead className="font-bold text-[10px] uppercase tracking-widest">Contact Info</TableHead>
+                <TableHead className="text-right pr-6 font-bold text-[10px] uppercase tracking-widest">Controls</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -262,10 +298,10 @@ export default function UserManagementPage() {
                 </TableRow>
               ) : filteredUsers.length > 0 ? (
                 filteredUsers.map((member) => (
-                  <TableRow key={member.id} className="hover:bg-slate-50/50 transition-colors">
+                  <TableRow key={member.id} className="hover:bg-slate-50/50 transition-colors border-slate-50">
                     <TableCell className="pl-6 py-4">
                       <div className="flex flex-col">
-                        <span className="font-bold text-primary">{member.displayName || "Unspecified Name"}</span>
+                        <span className="font-bold text-primary leading-tight">{member.displayName || "Member"}</span>
                         <span className="text-[10px] font-mono font-bold text-slate-400 uppercase tracking-tighter">ID: {member.studentId || "NO-ID"}</span>
                       </div>
                     </TableCell>
@@ -281,32 +317,49 @@ export default function UserManagementPage() {
                       </div>
                     </TableCell>
                     <TableCell className="text-right pr-6">
-                      {member.role !== 'admin' && member.email?.toLowerCase() !== 'admin@ama.edu.ph' ? (
-                        <Button 
-                          variant={member.role === 'librarian' ? "outline" : "default"}
-                          size="sm" 
-                          className={`font-bold text-[10px] uppercase tracking-widest h-9 px-4 rounded-lg transition-all ${member.role === 'librarian' ? 'border-destructive text-destructive hover:bg-destructive/5' : 'bg-primary shadow-md shadow-primary/10'}`}
-                          onClick={() => handleToggleRole(member.id, member.role)}
-                          disabled={isUpdating === member.id}
-                        >
-                          {isUpdating === member.id ? (
-                            <Loader2 className="h-3 w-3 animate-spin" />
-                          ) : member.role === 'librarian' ? (
-                            <><UserMinus className="h-3.5 w-3.5 mr-2" /> Revoke Staff</>
-                          ) : (
-                            <><UserCheck className="h-3.5 w-3.5 mr-2" /> Appoint Librarian</>
-                          )}
-                        </Button>
+                      {member.uid !== currentUser?.uid && member.email?.toLowerCase() !== 'admin@ama.edu.ph' ? (
+                        <div className="flex items-center justify-end gap-2">
+                          <Button 
+                            variant="ghost"
+                            size="sm" 
+                            className={`font-bold text-[9px] uppercase tracking-widest h-9 px-3 rounded-lg ${member.role === 'librarian' ? 'text-destructive hover:bg-destructive/5' : 'text-primary hover:bg-primary/5'}`}
+                            onClick={() => handleToggleRole(member.id, member.role)}
+                            disabled={isUpdating === member.id}
+                          >
+                            {isUpdating === member.id ? <Loader2 className="h-3 w-3 animate-spin" /> : member.role === 'librarian' ? <><UserMinus className="h-3.5 w-3.5 mr-1" /> Revoke</> : <><UserCheck className="h-3.5 w-3.5 mr-1" /> Promote</>}
+                          </Button>
+
+                          <AlertDialog>
+                            <AlertDialogTrigger asChild>
+                              <Button variant="ghost" size="icon" className="h-9 w-9 text-slate-300 hover:text-destructive hover:bg-destructive/5 transition-all">
+                                <Trash2 className="h-4 w-4" />
+                              </Button>
+                            </AlertDialogTrigger>
+                            <AlertDialogContent>
+                              <AlertDialogHeader>
+                                <AlertDialogTitle className="text-primary font-bold">Purge Member Record?</AlertDialogTitle>
+                                <AlertDialogDescription>
+                                  This will permanently remove <span className="font-bold text-slate-900">{member.displayName}</span> from the institutional database. This action is irreversible.
+                                </AlertDialogDescription>
+                              </AlertDialogHeader>
+                              <AlertDialogFooter>
+                                <AlertDialogCancel className="font-bold uppercase tracking-widest text-[10px]">Abort</AlertDialogCancel>
+                                <AlertDialogAction onClick={() => handleDeleteUser(member.id, member.displayName)} className="bg-destructive hover:bg-destructive/90 font-bold uppercase tracking-widest text-[10px]">Confirm Purge</AlertDialogAction>
+                              </AlertDialogFooter>
+                            </AlertDialogContent>
+                          </AlertDialog>
+                        </div>
                       ) : (
-                        <span className="text-[9px] font-bold text-slate-300 uppercase tracking-widest italic pr-4">Root Access</span>
+                        <Badge variant="outline" className="text-[8px] font-bold text-slate-300 uppercase tracking-[0.2em] px-3 py-1 bg-slate-50">System Reserved</Badge>
                       )}
                     </TableCell>
                   </TableRow>
                 ))
               ) : (
                 <TableRow>
-                  <TableCell colSpan={4} className="text-center py-20 text-slate-400 font-bold uppercase tracking-widest text-[10px] italic">
-                    No matching institutional members found.
+                  <TableCell colSpan={4} className="text-center py-20">
+                    <AlertCircle className="h-10 w-10 text-slate-100 mx-auto mb-4" />
+                    <p className="text-slate-400 font-bold uppercase tracking-widest text-[10px] italic">No institutional members match your query.</p>
                   </TableCell>
                 </TableRow>
               )}

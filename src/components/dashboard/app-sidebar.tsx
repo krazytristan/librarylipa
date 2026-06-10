@@ -33,7 +33,7 @@ import {
 const NAV_ITEMS = [
   { title: 'Student Feed', icon: LayoutDashboard, href: '/dashboard', roles: ['student'] },
   { title: 'Admin Overview', icon: BarChart3, href: '/dashboard/admin', roles: ['admin', 'librarian'] },
-  { title: 'Inventory Management', icon: Package, href: '/dashboard/admin/inventory', roles: ['admin', 'librarian'] },
+  { title: 'Inventory Control', icon: Package, href: '/dashboard/admin/inventory', roles: ['admin', 'librarian'] },
   { title: 'User Management', icon: UsersRound, href: '/dashboard/admin/staff', roles: ['admin'] },
   { title: 'Global Catalog', icon: Search, href: '/dashboard/catalog', roles: ['student', 'librarian', 'admin'] },
   { title: 'AI Discovery', icon: Sparkles, href: '/dashboard/ai-discovery', roles: ['student', 'librarian', 'admin'] },
@@ -56,7 +56,6 @@ export function AppSidebar() {
 
   const filteredItems = React.useMemo(() => {
     if (profileLoading) return [];
-    // Super admin override via email or role
     const userRole = (user?.email?.toLowerCase() === 'admin@ama.edu.ph') ? 'admin' : (profile?.role || 'student');
     return NAV_ITEMS.filter(item => item.roles.includes(userRole));
   }, [profile, profileLoading, user]);
