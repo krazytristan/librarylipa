@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useMemo, useState } from "react";
@@ -262,6 +263,10 @@ export default function ReservationsPage() {
       {/* Institutional Slip Dialog */}
       <Dialog open={isSlipOpen} onOpenChange={setIsSlipOpen}>
         <DialogContent className="max-w-[400px] p-0 overflow-hidden border-none rounded-lg shadow-2xl">
+          <DialogHeader className="sr-only">
+            <DialogTitle>Institutional Borrow Slip</DialogTitle>
+            <DialogDescription>Verification details for your academic resource hold or loan.</DialogDescription>
+          </DialogHeader>
           {selectedSlip && (
             <div className="bg-white font-sans">
               <div className="bg-primary p-6 text-white text-center space-y-2">
