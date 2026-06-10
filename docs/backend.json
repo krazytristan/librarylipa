@@ -1,0 +1,48 @@
+
+{
+  "entities": {
+    "User": {
+      "title": "User Profile",
+      "description": "Information about students and library staff.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "The unique Firebase Auth UID." },
+        "email": { "type": "string", "format": "email" },
+        "displayName": { "type": "string" },
+        "role": { "type": "string", "enum": ["student", "admin"], "description": "User permissions level." },
+        "studentId": { "type": "string", "description": "AMA Student ID number." },
+        "course": { "type": "string" }
+      },
+      "required": ["uid", "email", "role"]
+    },
+    "Book": {
+      "title": "Library Resource",
+      "description": "An item in the library collection.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "author": { "type": "string" },
+        "isbn": { "type": "string" },
+        "type": { "type": "string", "enum": ["book", "periodical", "academic paper"] },
+        "callNumber": { "type": "string" },
+        "location": { "type": "string" },
+        "status": { "type": "string", "enum": ["available", "borrowed", "reserved"] },
+        "summary": { "type": "string" }
+      },
+      "required": ["title", "author", "type", "status"]
+    }
+  },
+  "auth": {
+    "providers": ["password", "google"]
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User profile data."
+    },
+    "/catalog/{bookId}": {
+      "schema": "Book",
+      "description": "Library catalog items."
+    }
+  }
+}
