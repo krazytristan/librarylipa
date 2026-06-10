@@ -31,7 +31,8 @@ import {
   UserCheck,
   UserMinus,
   Pencil,
-  Mail
+  Mail,
+  ShieldAlert
 } from "lucide-react";
 import { 
   AlertDialog,
@@ -72,7 +73,8 @@ export default function UserManagementPage() {
   const [editFormData, setEditFormData] = useState({
     displayName: "",
     studentId: "",
-    course: ""
+    course: "",
+    role: "student"
   });
 
   const userRef = useMemo(() => {
@@ -144,18 +146,6 @@ export default function UserManagementPage() {
       .finally(() => setIsUpdating(null));
   };
 
-  const handleToggleRole = async (targetUserId: string, currentRole: string) => {
-    if (!db) return;
-    setIsUpdating(targetUserId);
-    const newRole = currentRole === 'librarian' ? 'student' : 'librarian';
-    updateDoc(doc(db, "users", targetUserId), { role: newRole })
-      .then(() => toast({ title: "Role Updated", description: `Member is now a ${newRole}.` }))
-      .catch(async () => {
-        errorEmitter.emit('permission-error', new FirestorePermissionError({ path: `users/${targetUserId}`, operation: 'update', requestResourceData: { role: newRole } }));
-      })
-      .finally(() => setIsUpdating(null));
-  };
-
   const handleDeleteUser = async (targetUserId: string) => {
     if (!db) return;
     deleteDoc(doc(db, "users", targetUserId))
@@ -167,7 +157,12 @@ export default function UserManagementPage() {
 
   const openEdit = (user: any) => {
     setEditingUser(user);
-    setEditFormData({ displayName: user.displayName || "", studentId: user.studentId || "", course: user.course || "" });
+    setEditFormData({ 
+      displayName: user.displayName || "", 
+      studentId: user.studentId || "", 
+      course: user.course || "",
+      role: user.role || "student"
+    });
     setIsEditOpen(true);
   };
 
@@ -192,29 +187,30 @@ export default function UserManagementPage() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold text-primary tracking-tight">User Management</h1>
-          <p className="text-muted-foreground font-medium">Create, update, and manage institutional accounts.</p>
+          <p className="text-muted-foreground font-medium text-sm">Create, update, and manage institutional member accounts.</p>
         </div>
         
         <Dialog open={isAddOpen} onOpenChange={setIsAddOpen}>
           <DialogTrigger asChild>
             <Button className="gap-2 h-12 px-6 font-bold shadow-lg shadow-primary/20 bg-primary">
-              <UserPlus className="h-5 w-5" /> Add Member
+              <UserPlus className="h-5 w-5" /> Register Member
             </Button>
           </DialogTrigger>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>Member Registration</DialogTitle>
+              <DialogTitle>Institutional Registration</DialogTitle>
+              <DialogDescription>Add a new member to the campus library database.</DialogDescription>
             </DialogHeader>
             <div className="grid gap-4 py-4">
               <Input placeholder="Full Name" value={newUser.displayName} onChange={e => setNewUser({...newUser, displayName: e.target.value})} />
               <Input placeholder="Institutional Email" value={newUser.email} onChange={e => setNewUser({...newUser, email: e.target.value})} />
-              <Input placeholder="Student ID" value={newUser.studentId} onChange={e => setNewUser({...newUser, studentId: e.target.value})} />
+              <Input placeholder="Student/Employee ID" value={newUser.studentId} onChange={e => setNewUser({...newUser, studentId: e.target.value})} />
               <Select value={newUser.role} onValueChange={v => setNewUser({...newUser, role: v})}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="student">Student</SelectItem>
                   <SelectItem value="librarian">Librarian</SelectItem>
-                  <SelectItem value="admin">Admin</SelectItem>
+                  <SelectItem value="admin">Administrator</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -232,12 +228,23 @@ export default function UserManagementPage() {
           <DialogHeader><DialogTitle>Edit Member Profile</DialogTitle></DialogHeader>
           <div className="grid gap-4 py-4">
             <div className="space-y-1">
-              <label className="text-[10px] font-bold uppercase text-slate-400">Full Name</label>
+              <label className="text-[10px] font-bold uppercase text-slate-400">Display Name</label>
               <Input value={editFormData.displayName} onChange={e => setEditFormData({...editFormData, displayName: e.target.value})} />
             </div>
             <div className="space-y-1">
-              <label className="text-[10px] font-bold uppercase text-slate-400">Student ID</label>
+              <label className="text-[10px] font-bold uppercase text-slate-400">Institutional ID</label>
               <Input value={editFormData.studentId} onChange={e => setEditFormData({...editFormData, studentId: e.target.value})} />
+            </div>
+            <div className="space-y-1">
+              <label className="text-[10px] font-bold uppercase text-slate-400">Institutional Role</label>
+              <Select value={editFormData.role} onValueChange={v => setEditFormData({...editFormData, role: v})}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="student">Student</SelectItem>
+                  <SelectItem value="librarian">Librarian</SelectItem>
+                  <SelectItem value="admin">Administrator</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
           </div>
           <DialogFooter>
@@ -252,7 +259,7 @@ export default function UserManagementPage() {
         <CardHeader className="flex flex-col md:flex-row md:items-center justify-between bg-white border-b border-slate-50 px-6 py-5 gap-4">
           <div className="relative w-full md:w-80">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            <Input placeholder="Search registry..." className="pl-10 h-11 bg-slate-50 border-none" value={searchTerm} onChange={e => setSearchTerm(e.target.value)} />
+            <Input placeholder="Search member registry..." className="pl-10 h-11 bg-slate-50 border-none" value={searchTerm} onChange={e => setSearchTerm(e.target.value)} />
           </div>
         </CardHeader>
         <CardContent className="p-0">
@@ -286,18 +293,18 @@ export default function UserManagementPage() {
                         <Button variant="ghost" size="icon" className="h-9 w-9 text-slate-300 hover:text-primary" onClick={() => openEdit(member)}>
                           <Pencil className="h-4 w-4" />
                         </Button>
-                        <Button variant="ghost" size="icon" className="h-9 w-9 text-slate-300 hover:text-primary" onClick={() => handleToggleRole(member.id, member.role)}>
-                          {member.role === 'librarian' ? <UserMinus className="h-4 w-4" /> : <UserCheck className="h-4 w-4" />}
-                        </Button>
                         <AlertDialog>
                           <AlertDialogTrigger asChild>
                             <Button variant="ghost" size="icon" className="h-9 w-9 text-slate-300 hover:text-destructive"><Trash2 className="h-4 w-4" /></Button>
                           </AlertDialogTrigger>
                           <AlertDialogContent>
-                            <AlertDialogHeader><AlertDialogTitle>Confirm Purge</AlertDialogTitle><AlertDialogDescription>Delete {member.displayName} permanently?</AlertDialogDescription></AlertDialogHeader>
+                            <AlertDialogHeader>
+                              <AlertDialogTitle className="flex items-center gap-2"><ShieldAlert className="h-5 w-5 text-destructive" /> Confirm Deletion</AlertDialogTitle>
+                              <AlertDialogDescription>Permanently remove {member.displayName} and all associated records from the institution?</AlertDialogDescription>
+                            </AlertDialogHeader>
                             <AlertDialogFooter>
                               <AlertDialogCancel>Abort</AlertDialogCancel>
-                              <AlertDialogAction onClick={() => handleDeleteUser(member.id)} className="bg-destructive">Confirm</AlertDialogAction>
+                              <AlertDialogAction onClick={() => handleDeleteUser(member.id)} className="bg-destructive hover:bg-destructive/90">Permanently Delete</AlertDialogAction>
                             </AlertDialogFooter>
                           </AlertDialogContent>
                         </AlertDialog>
@@ -306,6 +313,11 @@ export default function UserManagementPage() {
                   </TableCell>
                 </TableRow>
               ))}
+              {filteredUsers.length === 0 && !usersLoading && (
+                <TableRow>
+                  <TableCell colSpan={3} className="text-center py-12 text-slate-400 font-bold uppercase tracking-widest text-[10px]">No matching records found.</TableCell>
+                </TableRow>
+              )}
             </TableBody>
           </Table>
         </CardContent>

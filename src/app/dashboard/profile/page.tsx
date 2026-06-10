@@ -90,13 +90,13 @@ export default function ProfilePage() {
     );
   }
 
-  const isStudent = profile?.role === 'student';
+  const displayRole = profile?.role || (user?.email === 'admin@ama.edu.ph' ? 'admin' : 'student');
 
   return (
     <div className="max-w-4xl mx-auto space-y-8 animate-in fade-in duration-500 font-sans">
       <div>
-        <h1 className="text-3xl font-bold text-primary tracking-tight">Profile Settings</h1>
-        <p className="text-muted-foreground font-medium">Manage your institutional identity and academic information.</p>
+        <h1 className="text-3xl font-bold text-primary tracking-tight">Institutional Profile</h1>
+        <p className="text-muted-foreground font-medium text-sm">Manage your campus identity and academic credentials.</p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -110,28 +110,29 @@ export default function ProfilePage() {
               <CardTitle className="text-center text-xl font-bold">{profile?.displayName || "Member"}</CardTitle>
               <div className="flex flex-col items-center gap-2 mt-3">
                 <Badge className="bg-accent text-secondary font-bold uppercase tracking-widest text-[10px] px-4 py-1">
-                  {profile?.role || "Student"}
+                  {displayRole}
                 </Badge>
-                <span className="text-xs text-white/70 font-mono tracking-tight">{profile?.email}</span>
               </div>
             </CardHeader>
             <CardContent className="pt-6 space-y-4">
-              <div className="flex items-center gap-3 text-slate-500">
-                <Mail className="h-4 w-4" />
-                <span className="text-sm font-medium">{profile?.email}</span>
+              <div className="space-y-1">
+                <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Institutional Email</label>
+                <div className="flex items-center gap-3 text-slate-700 font-medium">
+                  <Mail className="h-4 w-4 text-slate-300" />
+                  <span className="text-sm truncate">{user?.email}</span>
+                </div>
               </div>
-              <div className="flex items-center gap-3 text-slate-500">
-                <Lock className="h-4 w-4" />
-                <span className="text-sm font-bold uppercase tracking-tighter text-primary">Role: {profile?.role}</span>
-              </div>
-              <div className="flex items-center gap-3 text-slate-500">
-                <Calendar className="h-4 w-4" />
-                <span className="text-sm font-medium">Joined {profile?.createdAt ? new Date(profile.createdAt.seconds * 1000).toLocaleDateString() : 'N/A'}</span>
+              <div className="space-y-1">
+                <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Access Level</label>
+                <div className="flex items-center gap-3 text-primary font-bold">
+                  <Lock className="h-4 w-4 text-primary/30" />
+                  <span className="text-sm uppercase tracking-tighter">{displayRole}</span>
+                </div>
               </div>
               <div className="pt-4 border-t border-slate-50">
                 <div className="flex items-center gap-2 text-green-600">
                   <ShieldCheck className="h-4 w-4" />
-                  <span className="text-[10px] font-bold uppercase tracking-widest">Institutional Verified</span>
+                  <span className="text-[10px] font-bold uppercase tracking-widest">Verified Identity</span>
                 </div>
               </div>
             </CardContent>
@@ -143,7 +144,7 @@ export default function ProfilePage() {
           <form onSubmit={handleUpdateProfile}>
             <Card className="border-none shadow-xl shadow-slate-200/50 bg-white rounded-2xl">
               <CardHeader>
-                <CardTitle className="text-lg font-bold">Personal Information</CardTitle>
+                <CardTitle className="text-lg font-bold">Personal Metadata</CardTitle>
                 <CardDescription className="text-xs font-medium">Update your display name and academic details.</CardDescription>
               </CardHeader>
               <CardContent className="space-y-6">
@@ -155,14 +156,14 @@ export default function ProfilePage() {
                       className="pl-10 h-12 bg-slate-50 border-none rounded-xl"
                       value={formData.displayName}
                       onChange={(e) => setFormData({...formData, displayName: e.target.value})}
-                      placeholder="Juan Dela Cruz"
+                      placeholder="e.g. Juan Dela Cruz"
                     />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div className="space-y-2">
-                    <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Student ID / Institutional ID</Label>
+                    <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Institutional ID</Label>
                     <div className="relative">
                       <IdCard className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-300" />
                       <Input 
@@ -174,7 +175,7 @@ export default function ProfilePage() {
                     </div>
                   </div>
                   <div className="space-y-2">
-                    <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Academic Course / Department</Label>
+                    <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Department/Course</Label>
                     <div className="relative">
                       <GraduationCap className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-300" />
                       <Input 
@@ -194,7 +195,7 @@ export default function ProfilePage() {
                   className="h-12 px-8 gap-2 font-bold shadow-lg shadow-primary/20 bg-primary"
                 >
                   {isSaving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
-                  Save Changes
+                  Synchronize Profile
                 </Button>
               </CardFooter>
             </Card>

@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { useUser, useAuth, useFirestore, useDoc } from '@/firebase';
 import { SidebarProvider, SidebarInset, SidebarTrigger } from '@/components/ui/sidebar';
 import { AppSidebar } from '@/components/dashboard/app-sidebar';
-import { Bell, User, Loader2, ShieldCheck, LogOut, ChevronDown } from 'lucide-react';
+import { Bell, User, Loader2, ShieldCheck, LogOut, ChevronDown, Mail } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { signOut } from 'firebase/auth';
 import { doc } from 'firebase/firestore';
@@ -64,6 +64,8 @@ export default function DashboardLayout({
 
   if (!user) return null;
 
+  const displayRole = profileLoading ? 'Loading...' : (profile?.role || (user.email === 'admin@ama.edu.ph' ? 'admin' : 'student'));
+
   return (
     <SidebarProvider>
       <div className="flex h-screen w-full overflow-hidden bg-slate-50 font-sans">
@@ -97,24 +99,25 @@ export default function DashboardLayout({
                     </div>
                     <div className="hidden md:flex flex-col items-start">
                       <span className="text-[10px] font-bold text-slate-700 leading-none mb-0.5">{user.email}</span>
-                      <span className="text-[9px] font-bold text-slate-400 uppercase tracking-tighter">
-                        {profileLoading ? 'Loading...' : (profile?.role || 'Member')}
+                      <span className="text-[9px] font-bold text-primary uppercase tracking-tighter">
+                        {displayRole}
                       </span>
                     </div>
                     <ChevronDown className="h-3 w-3 text-slate-400" />
                   </Button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-56 mt-1 rounded-xl shadow-xl border-slate-100">
-                  <DropdownMenuLabel className="font-bold text-xs uppercase tracking-widest text-slate-400">My Account</DropdownMenuLabel>
+                <DropdownMenuContent align="end" className="w-64 mt-1 rounded-xl shadow-xl border-slate-100">
+                  <DropdownMenuLabel className="font-bold text-xs uppercase tracking-widest text-slate-400 p-4">Member Account</DropdownMenuLabel>
+                  <div className="px-4 pb-4">
+                    <p className="text-sm font-bold text-slate-900 truncate">{user.email}</p>
+                    <p className="text-[10px] font-bold text-primary uppercase tracking-widest mt-1">{displayRole}</p>
+                  </div>
                   <DropdownMenuSeparator />
                   <Link href="/dashboard/profile" className="w-full">
                     <DropdownMenuItem className="cursor-pointer font-medium text-sm py-2.5 rounded-lg focus:bg-slate-50">
-                      <User className="mr-2 h-4 w-4 text-slate-400" /> Profile Settings
+                      <User className="mr-2 h-4 w-4 text-slate-400" /> My Profile
                     </DropdownMenuItem>
                   </Link>
-                  <DropdownMenuItem className="cursor-pointer font-medium text-sm py-2.5 rounded-lg focus:bg-slate-50">
-                    <ShieldCheck className="mr-2 h-4 w-4 text-slate-400" /> Security
-                  </DropdownMenuItem>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem 
                     onClick={handleSignOut}

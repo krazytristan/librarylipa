@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useMemo } from 'react';
@@ -75,11 +74,6 @@ export default function AdminDashboard() {
         </div>
         <h2 className="text-2xl font-bold text-primary tracking-tight">Institutional Access Denied</h2>
         <p className="text-slate-400 text-sm font-medium max-w-sm">Administrative dashboards are restricted to authorized personnel.</p>
-        <div className="pt-4">
-          <Badge variant="outline" className="text-[10px] font-bold text-slate-300 uppercase tracking-widest px-4 py-1.5 border-slate-200">
-            Auth: {user?.email}
-          </Badge>
-        </div>
       </div>
     );
   }
@@ -89,7 +83,7 @@ export default function AdminDashboard() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold text-primary tracking-tight">Institutional Overview</h1>
-          <p className="text-muted-foreground font-medium">Real-time metrics and library health indicators.</p>
+          <p className="text-muted-foreground font-medium text-sm">Real-time metrics and library circulation health indicators.</p>
         </div>
         <div className="flex items-center gap-2 px-4 py-2 bg-green-50 rounded-xl border border-green-100">
           <ShieldCheck className="h-4 w-4 text-green-600" />
@@ -153,11 +147,11 @@ export default function AdminDashboard() {
         </Card>
 
         <div className="space-y-6">
-          <Card className="border-none shadow-xl shadow-slate-200/50 bg-secondary text-white rounded-2xl p-6">
+          <Card className="border-none shadow-xl shadow-slate-200/50 bg-primary text-white rounded-2xl p-6">
             <CardHeader className="p-0 mb-6">
               <CardTitle className="text-base font-bold flex items-center gap-2">
                 <TrendingUp className="h-4 w-4 text-accent" />
-                Academic Growth
+                System Health
               </CardTitle>
             </CardHeader>
             <CardContent className="p-0 space-y-6">
@@ -184,13 +178,13 @@ export default function AdminDashboard() {
 
           <Card className="border-none shadow-xl shadow-slate-200/50 bg-white rounded-2xl">
             <CardHeader>
-              <CardTitle className="text-base font-bold">System Health</CardTitle>
-              <CardDescription className="text-[10px] font-bold uppercase tracking-widest text-primary/60">Institutional Logs</CardDescription>
+              <CardTitle className="text-base font-bold">Institutional Status</CardTitle>
+              <CardDescription className="text-[10px] font-bold uppercase tracking-widest text-primary/60">System Logs</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              <ActivityItem label="Authentication" desc="Security certificates valid" time="Now" />
-              <ActivityItem label="Database" desc="Cloud sync synchronized" time="Live" />
-              <ActivityItem label="Storage" desc="Resource assets verified" time="Stable" />
+              <ActivityItem label="Authentication" desc="All sessions encrypted" time="Now" />
+              <ActivityItem label="Database" desc="Cloud Firestore synced" time="Live" />
+              <ActivityItem label="Storage" desc="Assets verified" time="Stable" />
             </CardContent>
           </Card>
         </div>
