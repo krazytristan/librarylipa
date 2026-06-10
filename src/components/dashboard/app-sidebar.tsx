@@ -50,9 +50,10 @@ export function AppSidebar() {
 
   const filteredItems = React.useMemo(() => {
     if (profileLoading) return [];
-    const role = profile?.role || 'student';
+    // Special case for admin@ama.edu.ph or based on Firestore role
+    const role = (user?.email?.toLowerCase() === 'admin@ama.edu.ph') ? 'admin' : (profile?.role || 'student');
     return NAV_ITEMS.filter(item => item.roles.includes(role));
-  }, [profile, profileLoading]);
+  }, [profile, profileLoading, user]);
 
   return (
     <Sidebar variant="sidebar" collapsible="icon" className="border-r border-slate-200">

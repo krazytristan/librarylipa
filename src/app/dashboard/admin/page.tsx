@@ -119,15 +119,20 @@ export default function AdminPage() {
     );
   }
 
-  if (profile?.role !== 'admin') {
+  // Security Gate
+  if (profile?.role !== 'admin' && user?.email?.toLowerCase() !== 'admin@ama.edu.ph') {
     return (
-      <div className="flex flex-col items-center justify-center h-[80vh] space-y-4 font-sans">
-        <div className="bg-primary/5 p-6 rounded-3xl">
+      <div className="flex flex-col items-center justify-center h-[80vh] space-y-4 font-sans text-center px-6">
+        <div className="bg-primary/5 p-6 rounded-3xl mb-4">
           <Lock className="h-12 w-12 text-primary opacity-20" />
         </div>
         <h2 className="text-2xl font-bold text-primary tracking-tight">Institutional Access Denied</h2>
-        <p className="text-slate-400 text-sm font-medium">Inventory controls are restricted to verified librarians and admin staff.</p>
-        <p className="text-[10px] font-bold text-slate-300 uppercase tracking-widest">Auth: {user?.email}</p>
+        <p className="text-slate-400 text-sm font-medium max-w-sm">Inventory controls are restricted to verified librarians and administrative staff.</p>
+        <div className="pt-4">
+          <Badge variant="outline" className="text-[10px] font-bold text-slate-300 uppercase tracking-widest px-4 py-1.5 border-slate-200">
+            Auth: {user?.email}
+          </Badge>
+        </div>
       </div>
     );
   }

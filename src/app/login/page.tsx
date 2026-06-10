@@ -55,7 +55,7 @@ export default function LoginPage() {
       const isAdminEmail = email.toLowerCase() === 'admin@ama.edu.ph'
       const isAdminRole = userData?.role === 'admin'
 
-      // If it's the admin email but role is missing in DB, fix it
+      // Fix missing role for admin email
       if (isAdminEmail && userData && userData.role !== 'admin') {
         await updateDoc(userRef, { role: 'admin' })
       }
@@ -138,7 +138,6 @@ export default function LoginPage() {
         const existingData = userSnap.data()
         role = existingData?.role || (isAdminEmail ? "admin" : "student")
         
-        // Ensure admin@ gets updated role if it was somehow set to student
         if (isAdminEmail && existingData?.role !== 'admin') {
           await updateDoc(userRef, { role: 'admin' })
           role = 'admin'

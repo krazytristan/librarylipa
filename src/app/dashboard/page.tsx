@@ -51,7 +51,7 @@ export default function DashboardPage() {
     );
   }
 
-  // Prevent flash of content if admin
+  // Prevent flash of content if user is an admin
   if (profile?.role === 'admin' || user?.email?.toLowerCase() === 'admin@ama.edu.ph') {
     return (
       <div className="flex h-full items-center justify-center py-20">
