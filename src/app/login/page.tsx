@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useEffect } from "react"
@@ -266,7 +265,7 @@ export default function LoginPage() {
         />
         <div className="relative z-10 w-full flex flex-col justify-between p-16 text-white overflow-y-auto scrollbar-hide">
           <Link href="/" className="flex items-center gap-4 group">
-            <div className="bg-primary rounded-2xl p-3 shadow-2xl group-hover:scale-110 transition-transform">
+            <div className="bg-primary rounded-[1.5rem] p-3 shadow-2xl group-hover:scale-110 transition-transform">
               <Library className="h-7 w-7 text-white" />
             </div>
             <div className="flex flex-col">
@@ -326,7 +325,7 @@ export default function LoginPage() {
         <div className="w-full max-w-[420px] space-y-8 animate-in fade-in slide-in-from-right-4 duration-700">
           <div className="space-y-2 text-center lg:text-left">
             <div className="inline-flex lg:hidden mb-6 items-center gap-3">
-               <div className="bg-primary p-2 rounded-lg"><Library className="h-5 w-5 text-white" /></div>
+               <div className="bg-primary p-2 rounded-[1rem]"><Library className="h-5 w-5 text-white" /></div>
                <span className="font-bold text-primary tracking-tighter">AMALipaLibrary</span>
             </div>
             <h1 className="text-4xl font-bold text-secondary tracking-tight">System Gateway</h1>
@@ -334,9 +333,9 @@ export default function LoginPage() {
           </div>
 
           <Tabs defaultValue="login" className="w-full">
-            <TabsList className="grid w-full grid-cols-2 mb-8 h-12 p-1.5 bg-slate-200/50 rounded-2xl">
-              <TabsTrigger value="login" className="font-bold text-sm rounded-xl data-[state=active]:shadow-lg">Sign In</TabsTrigger>
-              <TabsTrigger value="register" className="font-bold text-sm rounded-xl data-[state=active]:shadow-lg">Register</TabsTrigger>
+            <TabsList className="grid w-full grid-cols-2 mb-8 h-12 p-1.5 bg-slate-200/50 rounded-[2rem]">
+              <TabsTrigger value="login" className="font-bold text-sm rounded-[1.8rem] data-[state=active]:shadow-lg">Sign In</TabsTrigger>
+              <TabsTrigger value="register" className="font-bold text-sm rounded-[1.8rem] data-[state=active]:shadow-lg">Register</TabsTrigger>
             </TabsList>
             
             <TabsContent value="login" className="space-y-6 animate-in fade-in zoom-in-95 duration-300">
@@ -348,7 +347,7 @@ export default function LoginPage() {
                     <Input 
                       type="email" 
                       placeholder="name@ama.edu.ph" 
-                      className="h-14 pl-12 bg-white rounded-xl border-slate-200 focus:ring-primary/20 shadow-sm"
+                      className="h-14 pl-12 bg-white rounded-[1.5rem] border-slate-200 focus:ring-primary/20 shadow-sm"
                       required 
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
@@ -365,7 +364,7 @@ export default function LoginPage() {
                     <Input 
                       type={showPassword ? "text" : "password"} 
                       placeholder="••••••••"
-                      className="h-14 pl-12 pr-12 bg-white rounded-xl border-slate-200 focus:ring-primary/20 shadow-sm"
+                      className="h-14 pl-12 pr-12 bg-white rounded-[1.5rem] border-slate-200 focus:ring-primary/20 shadow-sm"
                       required 
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
@@ -381,7 +380,7 @@ export default function LoginPage() {
                 </div>
                 <Button 
                   type="submit" 
-                  className="w-full h-14 text-base font-bold rounded-2xl shadow-xl shadow-primary/20 bg-primary hover:bg-primary/90 transition-all active:scale-[0.98]" 
+                  className="w-full h-14 text-base font-bold rounded-[2rem] shadow-xl shadow-primary/20 bg-primary hover:bg-primary/90 transition-all active:scale-[0.98]" 
                   disabled={isLoading}
                 >
                   {isLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : "Access System"}
@@ -395,7 +394,7 @@ export default function LoginPage() {
                 </div>
               </div>
 
-              <Button type="button" variant="outline" className="w-full h-14 font-bold rounded-2xl bg-white border-slate-200 hover:bg-slate-50 gap-3 shadow-sm" onClick={handleGoogleSignIn}>
+              <Button type="button" variant="outline" className="w-full h-14 font-bold rounded-[2rem] bg-white border-slate-200 hover:bg-slate-50 gap-3 shadow-sm" onClick={handleGoogleSignIn}>
                 <svg className="h-5 w-5" viewBox="0 0 24 24">
                   <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
                   <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
@@ -407,8 +406,8 @@ export default function LoginPage() {
             </TabsContent>
 
             <TabsContent value="register" className="space-y-6 animate-in fade-in zoom-in-95 duration-300">
-              <div className="bg-primary/5 p-5 rounded-2xl border border-primary/10 flex gap-4 items-start mb-2">
-                <div className="bg-primary/10 p-2 rounded-lg">
+              <div className="bg-primary/5 p-5 rounded-[2rem] border border-primary/10 flex gap-4 items-start mb-2">
+                <div className="bg-primary/10 p-2 rounded-[1rem]">
                   <CheckCircle2 className="h-4 w-4 text-primary shrink-0" />
                 </div>
                 <p className="text-[11px] text-slate-600 font-medium leading-relaxed">
@@ -420,7 +419,7 @@ export default function LoginPage() {
                   <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Full Name</Label>
                   <Input 
                     placeholder="Juan Dela Cruz" 
-                    className="h-14 bg-white rounded-xl border-slate-200 shadow-sm"
+                    className="h-14 bg-white rounded-[1.5rem] border-slate-200 shadow-sm"
                     required 
                     value={name}
                     onChange={(e) => setName(e.target.value)}
@@ -431,7 +430,7 @@ export default function LoginPage() {
                   <Input 
                     type="email" 
                     placeholder="institutional@ama.edu.ph" 
-                    className="h-14 bg-white rounded-xl border-slate-200 shadow-sm"
+                    className="h-14 bg-white rounded-[1.5rem] border-slate-200 shadow-sm"
                     required 
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
@@ -443,7 +442,7 @@ export default function LoginPage() {
                     <Input 
                       type={showPassword ? "text" : "password"} 
                       placeholder="••••••••"
-                      className="h-14 pr-12 bg-white rounded-xl border-slate-200 shadow-sm"
+                      className="h-14 pr-12 bg-white rounded-[1.5rem] border-slate-200 shadow-sm"
                       required 
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
@@ -457,7 +456,7 @@ export default function LoginPage() {
                     </button>
                   </div>
                 </div>
-                <Button type="submit" className="w-full h-14 text-base font-bold rounded-2xl shadow-xl shadow-primary/20 bg-primary hover:bg-primary/90 mt-2 transition-all active:scale-[0.98]" disabled={isLoading}>
+                <Button type="submit" className="w-full h-14 text-base font-bold rounded-[2rem] shadow-xl shadow-primary/20 bg-primary hover:bg-primary/90 mt-2 transition-all active:scale-[0.98]" disabled={isLoading}>
                   {isLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : "Finalize Registration"}
                 </Button>
               </form>
@@ -483,7 +482,7 @@ export default function LoginPage() {
 function PillarItem({ icon, title, desc }: { icon: React.ReactNode, title: string, desc: string }) {
   return (
     <div className="flex items-start gap-4 group">
-      <div className="bg-white/5 p-2 rounded-lg group-hover:bg-accent/20 transition-colors">
+      <div className="bg-white/5 p-2 rounded-[1rem] group-hover:bg-accent/20 transition-colors">
         {icon}
       </div>
       <div className="space-y-0.5">
