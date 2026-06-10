@@ -1,16 +1,32 @@
+
 'use client';
 
-import { useMemo } from 'react';
+import { useMemo, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Search, Sparkles, BookOpen, Clock, Calendar, Bell, ShieldCheck, Loader2, ArrowRight } from "lucide-react";
 import Link from "next/link";
-import { useUser, useFirestore, useCollection } from "@/firebase";
-import { collection, query, orderBy, limit } from "firebase/firestore";
+import { useUser, useFirestore, useCollection, useDoc } from "@/firebase";
+import { collection, query, doc } from "firebase/firestore";
 
 export default function DashboardPage() {
   const { user, loading: userLoading } = useUser();
   const db = useFirestore();
+  const router = useRouter();
+
+  const userRef = useMemo(() => {
+    if (!db || !user) return null;
+    return doc(db, 'users', user.uid);
+  }, [db, user]);
+
+  const { data: profile, loading: profileLoading } = useDoc<any>(userRef);
+
+  useEffect(() => {
+    if (!profileLoading && profile?.role === 'admin') {
+      router.push('/dashboard/admin');
+    }
+  }, [profile, profileLoading, router]);
 
   const borrowedQuery = useMemo(() => {
     if (!db || !user) return null;
@@ -25,7 +41,7 @@ export default function DashboardPage() {
   const { data: borrowedItems, loading: borrowedLoading } = useCollection<any>(borrowedQuery);
   const { data: reservations, loading: reservationsLoading } = useCollection<any>(reservationsQuery);
 
-  if (userLoading) {
+  if (userLoading || profileLoading) {
     return (
       <div className="flex h-full items-center justify-center py-20">
         <Loader2 className="h-8 w-8 animate-spin text-primary/20" />
@@ -34,7 +50,7 @@ export default function DashboardPage() {
   }
 
   return (
-    <div className="space-y-10 animate-in fade-in duration-500">
+    <div className="space-y-10 animate-in fade-in duration-500 font-sans">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div className="space-y-1">
           <h1 className="text-3xl font-bold text-slate-900 tracking-tight">

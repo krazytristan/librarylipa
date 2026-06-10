@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from "react"
@@ -18,9 +19,8 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Library, Loader2, Mail, Lock, ShieldCheck, Sparkles, AlertCircle, Eye, EyeOff } from "lucide-react"
+import { Library, Loader2, Mail, Lock, ShieldCheck, Sparkles, Eye, EyeOff } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 
 export default function LoginPage() {
   const [isLoading, setIsLoading] = useState(false)
@@ -49,7 +49,6 @@ export default function LoginPage() {
       const userCredential = await signInWithEmailAndPassword(auth, email, password)
       const user = userCredential.user
       
-      // Fetch user profile to check role for redirection
       const userRef = doc(db, "users", user.uid)
       const userSnap = await getDoc(userRef)
       const userData = userSnap.data()
@@ -80,7 +79,6 @@ export default function LoginPage() {
       
       await updateProfile(user, { displayName: name })
       
-      // Special case for admin email
       const isAdmin = email.toLowerCase() === 'admin@ama.edu.ph'
       
       await setDoc(doc(db, "users", user.uid), {
@@ -119,7 +117,6 @@ export default function LoginPage() {
       
       let role = "student"
       if (!userSnap.exists()) {
-        // Special case for admin email during Google Sign In
         const isAdmin = user.email?.toLowerCase() === 'admin@ama.edu.ph'
         role = isAdmin ? "admin" : "student"
         
@@ -175,9 +172,10 @@ export default function LoginPage() {
     }
   }
 
+  if (!mounted) return null;
+
   return (
     <div className="min-h-screen flex bg-white overflow-hidden font-sans">
-      {/* Visual Pane */}
       <div className="hidden lg:flex lg:w-1/2 relative bg-secondary overflow-hidden">
         <Image 
           src="https://picsum.photos/seed/ama-library-v2/800/1200"
@@ -221,7 +219,6 @@ export default function LoginPage() {
         <div className="absolute inset-0 bg-gradient-to-tr from-secondary via-secondary to-primary/20" />
       </div>
 
-      {/* Auth Pane */}
       <div className="w-full lg:w-1/2 flex items-center justify-center p-8 bg-slate-50">
         <div className="w-full max-w-[400px] space-y-8">
           <div className="space-y-1 text-center lg:text-left">
@@ -278,7 +275,7 @@ export default function LoginPage() {
                 <Button 
                   type="submit" 
                   className="w-full h-14 text-base font-bold rounded-xl shadow-lg shadow-primary/10 bg-primary hover:bg-primary/90 transition-all" 
-                  disabled={isLoading || !mounted}
+                  disabled={isLoading}
                 >
                   {isLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : "Sign In"}
                 </Button>
@@ -291,7 +288,7 @@ export default function LoginPage() {
                 </div>
               </div>
 
-              <Button type="button" variant="outline" className="w-full h-14 font-bold rounded-xl bg-white border-slate-200 hover:bg-slate-50 gap-3" onClick={handleGoogleSignIn} disabled={!mounted}>
+              <Button type="button" variant="outline" className="w-full h-14 font-bold rounded-xl bg-white border-slate-200 hover:bg-slate-50 gap-3" onClick={handleGoogleSignIn}>
                 <svg className="h-5 w-5" viewBox="0 0 24 24">
                   <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
                   <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
@@ -345,7 +342,7 @@ export default function LoginPage() {
                     </button>
                   </div>
                 </div>
-                <Button type="submit" className="w-full h-14 text-base font-bold rounded-xl shadow-lg shadow-primary/10 bg-primary hover:bg-primary/90 mt-2" disabled={isLoading || !mounted}>
+                <Button type="submit" className="w-full h-14 text-base font-bold rounded-xl shadow-lg shadow-primary/10 bg-primary hover:bg-primary/90 mt-2" disabled={isLoading}>
                   {isLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : "Create Account"}
                 </Button>
               </form>
