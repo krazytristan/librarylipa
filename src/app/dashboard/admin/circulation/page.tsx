@@ -17,7 +17,9 @@ import {
   ArrowRight,
   BookOpen,
   CalendarDays,
-  X
+  X,
+  RefreshCcw,
+  RotateCcw
 } from "lucide-react";
 import { useFirestore, useCollection, useUser, useDoc } from "@/firebase";
 import { collection, query, doc, deleteDoc, updateDoc, setDoc, serverTimestamp } from "firebase/firestore";
@@ -95,13 +97,23 @@ export default function CirculationManagement() {
     if (!db) return;
 
     try {
+      // 1. Remove from central circulation registry
       await deleteDoc(doc(db, "circulation", loan.id));
+      // 2. Remove from student's personal borrowed sub-collection
       await deleteDoc(doc(db, "users", loan.userId, "borrowed", loan.id));
+      // 3. Revert book status in the catalog to available
       await updateDoc(doc(db, "catalog", loan.bookId), { status: 'available' });
 
-      toast({ title: "Return Processed", description: "Resource is now available in the general stacks." });
+      toast({ 
+        title: "Return Verified", 
+        description: "Resource has been successfully returned to the institutional stacks." 
+      });
     } catch (err) {
-      toast({ variant: "destructive", title: "Error", description: "Failed to sync return." });
+      toast({ 
+        variant: "destructive", 
+        title: "Return Error", 
+        description: "Failed to sync return with the institutional database." 
+      });
     }
   };
 
@@ -218,7 +230,7 @@ export default function CirculationManagement() {
                     <TableHead className="font-bold text-[10px] uppercase tracking-widest pl-6">Student</TableHead>
                     <TableHead className="font-bold text-[10px] uppercase tracking-widest">Resource</TableHead>
                     <TableHead className="font-bold text-[10px] uppercase tracking-widest text-center">Due Date</TableHead>
-                    <TableHead className="text-right pr-6 font-bold text-[10px] uppercase tracking-widest">Sync</TableHead>
+                    <TableHead className="text-right pr-6 font-bold text-[10px] uppercase tracking-widest">Processing</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -246,8 +258,13 @@ export default function CirculationManagement() {
                         </Badge>
                       </TableCell>
                       <TableCell className="text-right pr-6">
-                        <Button variant="outline" size="sm" onClick={() => handleReturn(loan)} className="font-bold text-[10px] uppercase tracking-widest border-primary text-primary hover:bg-primary hover:text-white rounded-lg">
-                          Mark Returned
+                        <Button 
+                          variant="outline" 
+                          size="sm" 
+                          onClick={() => handleReturn(loan)} 
+                          className="gap-2 font-bold text-[10px] uppercase tracking-widest h-9 border-primary text-primary hover:bg-primary hover:text-white rounded-lg transition-all"
+                        >
+                          <RotateCcw className="h-3 w-3" /> Mark Returned
                         </Button>
                       </TableCell>
                     </TableRow>

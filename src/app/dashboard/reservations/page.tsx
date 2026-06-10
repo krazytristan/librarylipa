@@ -5,7 +5,16 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { CalendarCheck, Clock, CheckCircle2, AlertCircle, Loader2 } from "lucide-react";
+import { 
+  CalendarCheck, 
+  Clock, 
+  CheckCircle2, 
+  AlertCircle, 
+  Loader2, 
+  RotateCcw, 
+  MapPin, 
+  ShieldCheck 
+} from "lucide-react";
 import { useUser, useFirestore, useCollection } from "@/firebase";
 import { collection, query, doc, deleteDoc, updateDoc } from "firebase/firestore";
 import { useToast } from "@/hooks/use-toast";
@@ -154,29 +163,52 @@ export default function ReservationsPage() {
         </Card>
       </div>
 
-      <Card className="border-none shadow-xl bg-white rounded-2xl overflow-hidden p-8">
-        <CardHeader className="p-0 mb-8">
-          <CardTitle className="font-bold text-primary text-xl tracking-tight">Institutional Circulation Policies</CardTitle>
-          <CardDescription className="text-sm font-medium">Standard guidelines for academic resource management.</CardDescription>
-        </CardHeader>
-        <CardContent className="p-0 grid grid-cols-1 md:grid-cols-3 gap-8">
-          <HoldRule 
-            icon={<CheckCircle2 className="h-6 w-6 text-green-500" />}
-            title="Max Borrow Capacity"
-            desc="Students can borrow up to 5 items simultaneously for 14 academic days."
-          />
-          <HoldRule 
-            icon={<AlertCircle className="h-6 w-6 text-amber-500" />}
-            title="Overdue Policy"
-            desc="Late returns incur a fine of ₱20 per day. Access may be restricted for overdue items."
-          />
-           <HoldRule 
-            icon={<CalendarCheck className="h-6 w-6 text-primary" />}
-            title="Pickup Window"
-            desc="Items held in queue must be claimed within 48 hours of institutional notification."
-          />
-        </CardContent>
-      </Card>
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <Card className="lg:col-span-2 border-none shadow-xl bg-white rounded-2xl overflow-hidden p-8">
+          <CardHeader className="p-0 mb-8">
+            <CardTitle className="font-bold text-primary text-xl tracking-tight">Institutional Return Protocol</CardTitle>
+            <CardDescription className="text-sm font-medium">Standard guidelines for academic resource management.</CardDescription>
+          </CardHeader>
+          <CardContent className="p-0 grid grid-cols-1 md:grid-cols-3 gap-8">
+            <HoldRule 
+              icon={<MapPin className="h-6 w-6 text-primary" />}
+              title="Return Location"
+              desc="Resources must be returned to the Main Circulation Desk at the AMA Lipa Campus Library."
+            />
+            <HoldRule 
+              icon={<RotateCcw className="h-6 w-6 text-green-500" />}
+              title="Verify Return"
+              desc="Ensure the Librarian marks your item as 'Returned' to clear your institutional record immediately."
+            />
+             <HoldRule 
+              icon={<AlertCircle className="h-6 w-6 text-amber-500" />}
+              title="Damage Policy"
+              desc="Returned items must be in the same condition as when borrowed to avoid institutional fees."
+            />
+          </CardContent>
+        </Card>
+
+        <Card className="border-none shadow-xl bg-primary text-white rounded-2xl p-8 relative overflow-hidden">
+          <div className="relative z-10 space-y-6">
+            <div className="flex items-center gap-3">
+              <ShieldCheck className="h-6 w-6 text-accent" />
+              <h3 className="font-bold text-lg">Clearing Your Record</h3>
+            </div>
+            <p className="text-sm font-medium text-white/80 leading-relaxed">
+              Once you return your items, the Librarian will process them in the system. Your "Active Loans" list will update instantly, allowing you to borrow more academic materials.
+            </p>
+            <div className="pt-4 border-t border-white/10">
+              <div className="flex items-center gap-2">
+                <div className="h-2 w-2 rounded-full bg-green-400 animate-pulse" />
+                <span className="text-[10px] font-bold uppercase tracking-widest">Library Node Active</span>
+              </div>
+            </div>
+          </div>
+          <div className="absolute top-0 right-0 p-4 opacity-5">
+            <RotateCcw className="h-32 w-32" />
+          </div>
+        </Card>
+      </div>
     </div>
   );
 }
