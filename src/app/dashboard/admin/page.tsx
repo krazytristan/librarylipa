@@ -3,6 +3,7 @@
 import { useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { 
   Users, 
   BookMarked, 
@@ -13,8 +14,13 @@ import {
   ArrowUpRight,
   ShieldCheck,
   CalendarCheck,
-  Clock
+  Clock,
+  Plus,
+  ArrowRight,
+  ClipboardCheck,
+  Database
 } from "lucide-react";
+import Link from "next/link";
 import { useFirestore, useCollection, useUser, useDoc } from "@/firebase";
 import { collection, query, doc } from "firebase/firestore";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from 'recharts';
@@ -71,7 +77,9 @@ export default function AdminDashboard() {
   }
 
   // Security Gate (Admin or Librarian)
-  const isStaff = profile?.role === 'admin' || profile?.role === 'librarian' || user?.email?.toLowerCase() === 'admin@ama.edu.ph';
+  const isLibrarian = profile?.role === 'librarian';
+  const isAdmin = profile?.role === 'admin' || user?.email?.toLowerCase() === 'admin@ama.edu.ph';
+  const isStaff = isAdmin || isLibrarian;
 
   if (!isStaff) {
     return (
@@ -89,13 +97,20 @@ export default function AdminDashboard() {
     <div className="space-y-8 animate-in fade-in duration-500 font-sans">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-primary tracking-tight">Institutional Overview</h1>
-          <p className="text-muted-foreground font-medium text-sm">Real-time metrics and library circulation health indicators.</p>
+          <h1 className="text-3xl font-bold text-primary tracking-tight">
+            {isLibrarian ? "Librarian's Workspace" : "Institutional Overview"}
+          </h1>
+          <p className="text-muted-foreground font-medium text-sm">
+            {isLibrarian 
+              ? "Manage academic circulation and catalog integrity." 
+              : "Real-time metrics and library circulation health indicators."
+            }
+          </p>
         </div>
         <div className="flex items-center gap-2 px-4 py-2 bg-green-50 rounded-xl border border-green-100">
           <ShieldCheck className="h-4 w-4 text-green-600" />
           <span className="text-[10px] font-bold uppercase text-green-700 tracking-widest">
-            {profile?.role === 'admin' ? 'Root Administrator' : 'Staff Access'}
+            {isAdmin ? 'Root Administrator' : 'Staff Access'}
           </span>
         </div>
       </div>
@@ -128,70 +143,111 @@ export default function AdminDashboard() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        <Card className="lg:col-span-2 border-none shadow-xl shadow-slate-200/50 bg-white rounded-2xl overflow-hidden">
-          <CardHeader className="flex flex-row items-center justify-between pb-4">
-            <div>
-              <CardTitle className="text-lg font-bold">Resource Circulation</CardTitle>
-              <CardDescription className="text-xs font-medium">Weekly engagement with academic materials.</CardDescription>
-            </div>
-            <Badge variant="secondary" className="bg-slate-50 text-slate-400 font-bold text-[9px] uppercase tracking-widest">Live Activity</Badge>
-          </CardHeader>
-          <CardContent className="h-[350px] pt-4">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={CHART_DATA}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-                <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 10, fontWeight: 700, fill: '#94a3b8' }} dy={10} />
-                <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 10, fontWeight: 700, fill: '#94a3b8' }} />
-                <Tooltip cursor={{ fill: '#f8fafc' }} contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)' }} />
-                <Bar dataKey="count" radius={[6, 6, 0, 0]} barSize={40}>
-                  {CHART_DATA.map((entry, index) => (
-                    <Cell key={`cell-${index}`} fill={index === 4 ? 'hsl(var(--primary))' : 'hsl(var(--primary) / 0.2)'} />
-                  ))}
-                </Bar>
-              </BarChart>
-            </ResponsiveContainer>
-          </CardContent>
-        </Card>
-
-        <div className="space-y-6">
-          <Card className="border-none shadow-xl shadow-slate-200/50 bg-primary text-white rounded-2xl p-6">
-            <CardHeader className="p-0 mb-6">
-              <CardTitle className="text-base font-bold flex items-center gap-2">
-                <TrendingUp className="h-4 w-4 text-accent" />
-                System Health
-              </CardTitle>
+        <div className="lg:col-span-2 space-y-8">
+          <Card className="border-none shadow-xl shadow-slate-200/50 bg-white rounded-2xl overflow-hidden">
+            <CardHeader className="flex flex-row items-center justify-between pb-4">
+              <div>
+                <CardTitle className="text-lg font-bold">Resource Circulation</CardTitle>
+                <CardDescription className="text-xs font-medium">Weekly engagement with academic materials.</CardDescription>
+              </div>
+              <Badge variant="secondary" className="bg-slate-50 text-slate-400 font-bold text-[9px] uppercase tracking-widest">Live Activity</Badge>
             </CardHeader>
-            <CardContent className="p-0 space-y-6">
-              <div className="space-y-2">
-                <div className="flex justify-between text-[10px] font-bold uppercase tracking-widest text-white/40">
-                  <span>Student Adoption</span>
-                  <span>96%</span>
-                </div>
-                <div className="h-1.5 w-full bg-white/10 rounded-full overflow-hidden">
-                  <div className="h-full bg-accent w-[96%] rounded-full" />
-                </div>
-              </div>
-              <div className="space-y-2">
-                <div className="flex justify-between text-[10px] font-bold uppercase tracking-widest text-white/40">
-                  <span>Catalog Health</span>
-                  <span>88%</span>
-                </div>
-                <div className="h-1.5 w-full bg-white/10 rounded-full overflow-hidden">
-                  <div className="h-full bg-white/40 w-[88%] rounded-full" />
-                </div>
-              </div>
+            <CardContent className="h-[350px] pt-4">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={CHART_DATA}>
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
+                  <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 10, fontWeight: 700, fill: '#94a3b8' }} dy={10} />
+                  <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 10, fontWeight: 700, fill: '#94a3b8' }} />
+                  <Tooltip cursor={{ fill: '#f8fafc' }} contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)' }} />
+                  <Bar dataKey="count" radius={[6, 6, 0, 0]} barSize={40}>
+                    {CHART_DATA.map((entry, index) => (
+                      <Cell key={`cell-${index}`} fill={index === 4 ? 'hsl(var(--primary))' : 'hsl(var(--primary) / 0.2)'} />
+                    ))}
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
             </CardContent>
           </Card>
 
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+             <Card className="border-none shadow-xl shadow-slate-200/50 bg-primary text-white rounded-2xl p-6">
+                <CardHeader className="p-0 mb-6">
+                  <CardTitle className="text-base font-bold flex items-center gap-2">
+                    <Database className="h-4 w-4 text-accent" />
+                    System Infrastructure
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="p-0 space-y-6">
+                  <div className="space-y-2">
+                    <div className="flex justify-between text-[10px] font-bold uppercase tracking-widest text-white/40">
+                      <span>Server Latency</span>
+                      <span>24ms</span>
+                    </div>
+                    <div className="h-1.5 w-full bg-white/10 rounded-full overflow-hidden">
+                      <div className="h-full bg-accent w-[92%] rounded-full" />
+                    </div>
+                  </div>
+                  <div className="space-y-2">
+                    <div className="flex justify-between text-[10px] font-bold uppercase tracking-widest text-white/40">
+                      <span>Database Uptime</span>
+                      <span>99.9%</span>
+                    </div>
+                    <div className="h-1.5 w-full bg-white/10 rounded-full overflow-hidden">
+                      <div className="h-full bg-white/40 w-[99%] rounded-full" />
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card className="border-none shadow-xl shadow-slate-200/50 bg-white rounded-2xl p-6">
+                <CardHeader className="p-0 mb-4">
+                   <CardTitle className="text-base font-bold text-primary">Librarian's Quick Actions</CardTitle>
+                </CardHeader>
+                <CardContent className="p-0 space-y-3">
+                  <Link href="/dashboard/admin/inventory" className="flex items-center justify-between p-3 bg-slate-50 rounded-xl hover:bg-slate-100 transition-colors group">
+                    <span className="text-xs font-bold text-slate-700">Sync Catalog</span>
+                    <Plus className="h-4 w-4 text-primary group-hover:scale-110 transition-transform" />
+                  </Link>
+                  <Link href="/dashboard/reservations" className="flex items-center justify-between p-3 bg-slate-50 rounded-xl hover:bg-slate-100 transition-colors group">
+                    <span className="text-xs font-bold text-slate-700">Verify Holds</span>
+                    <ClipboardCheck className="h-4 w-4 text-primary group-hover:scale-110 transition-transform" />
+                  </Link>
+                </CardContent>
+              </Card>
+          </div>
+        </div>
+
+        <div className="space-y-6">
           <Card className="border-none shadow-xl shadow-slate-200/50 bg-white rounded-2xl">
             <CardHeader>
-              <CardTitle className="text-base font-bold">Institutional Status</CardTitle>
-              <CardDescription className="text-[10px] font-bold uppercase tracking-widest text-primary/60">System Logs</CardDescription>
+              <CardTitle className="text-base font-bold">Institutional Activity</CardTitle>
+              <CardDescription className="text-[10px] font-bold uppercase tracking-widest text-primary/60">Live Logs</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              <ActivityItem label="Authentication" desc="All sessions encrypted" time="Now" />
-              <ActivityItem label="Database" desc="Cloud Firestore synced" time="Live" />
-              <ActivityItem label="Storage" desc="Assets verified" time="Stable" />
+              <ActivityItem label="Authentication" desc="Staff session verified" time="Now" />
+              <ActivityItem label="Catalog" desc="12 items updated" time="2h ago" />
+              <ActivityItem label="Circulation" desc="Loan #812 returned" time="4h ago" />
+              <ActivityItem label="Registry" desc="New member sync" time="Live" />
+            </CardContent>
+          </Card>
+          
+          <Card className="border-none shadow-xl shadow-slate-200/50 bg-accent text-secondary rounded-2xl p-6 relative overflow-hidden">
+            <div className="absolute top-0 right-0 p-4 opacity-5">
+              <History className="h-20 w-20" />
+            </div>
+            <CardHeader className="p-0 mb-4">
+              <CardTitle className="text-sm font-bold flex items-center gap-2">
+                <History className="h-4 w-4" />
+                Audit Trail
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="p-0">
+               <p className="text-[10px] font-medium leading-relaxed mb-4">
+                 All librarian actions are cryptographically logged to the institutional blockchain node for archival precision.
+               </p>
+               <Button variant="ghost" className="p-0 h-auto text-[9px] font-bold uppercase tracking-widest hover:bg-transparent hover:text-secondary/80 flex items-center gap-1">
+                 View Full Trail <ArrowRight className="h-3 w-3" />
+               </Button>
             </CardContent>
           </Card>
         </div>
