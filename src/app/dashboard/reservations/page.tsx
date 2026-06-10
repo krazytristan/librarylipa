@@ -1,114 +1,150 @@
 
 "use client"
 
+import { useMemo } from "react"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { CalendarCheck, Clock, CheckCircle2, AlertCircle } from "lucide-react"
-import { MOCK_RESERVATIONS, MOCK_BORROWED_ITEMS } from "@/app/lib/mock-data"
+import { CalendarCheck, Clock, CheckCircle2, AlertCircle, Loader2 } from "lucide-react"
+import { useUser, useFirestore, useCollection } from "@/firebase"
+import { collection, query, orderBy } from "firebase/firestore"
 
 export default function ReservationsPage() {
+  const { user } = useUser()
+  const db = useFirestore()
+
+  const reservationsQuery = useMemo(() => {
+    if (!db || !user) return null
+    return query(collection(db, "users", user.uid, "reservations"))
+  }, [db, user])
+
+  const borrowedQuery = useMemo(() => {
+    if (!db || !user) return null
+    return query(collection(db, "users", user.uid, "borrowed"))
+  }, [db, user])
+
+  const { data: reservations, loading: resLoading } = useCollection<any>(reservationsQuery)
+  const { data: borrowed, loading: borrowLoading } = useCollection<any>(borrowedQuery)
+
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-3xl font-headline font-bold text-primary">Reservations & Circulation</h1>
-        <p className="text-muted-foreground">Manage your borrowed items and active resource holds.</p>
+        <h1 className="text-3xl font-bold text-primary tracking-tight">Reservations & Circulation</h1>
+        <p className="text-muted-foreground font-medium">Manage your active resource holds and scholarly loans.</p>
       </div>
 
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-8">
-        <Card>
+        <Card className="border-none shadow-lg">
           <CardHeader>
             <div className="flex items-center gap-2">
               <CalendarCheck className="h-5 w-5 text-accent" />
-              <CardTitle className="font-headline">Active Reservations</CardTitle>
+              <CardTitle className="font-bold text-primary">Active Holds</CardTitle>
             </div>
-            <CardDescription>Items you have reserved for upcoming pickup.</CardDescription>
+            <CardDescription className="font-medium">Items you have reserved for campus pickup.</CardDescription>
           </CardHeader>
           <CardContent>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Resource</TableHead>
-                  <TableHead>Reserved Date</TableHead>
-                  <TableHead>Queue Pos</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {MOCK_RESERVATIONS.map((res) => (
-                  <TableRow key={res.id}>
-                    <TableCell className="font-semibold">{res.title}</TableCell>
-                    <TableCell className="text-muted-foreground">{res.reservationDate}</TableCell>
-                    <TableCell>
-                      <Badge variant="secondary" className="font-bold">#{res.queuePosition}</Badge>
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <Button variant="ghost" size="sm" className="text-destructive">Cancel</Button>
-                    </TableCell>
+            {resLoading ? (
+              <div className="py-12 flex justify-center"><Loader2 className="h-6 w-6 animate-spin text-primary/10" /></div>
+            ) : reservations && reservations.length > 0 ? (
+              <Table>
+                <TableHeader>
+                  <TableRow className="bg-slate-50/50">
+                    <TableHead className="font-bold uppercase text-[10px] tracking-widest text-slate-400">Resource</TableHead>
+                    <TableHead className="font-bold uppercase text-[10px] tracking-widest text-slate-400">Date</TableHead>
+                    <TableHead className="font-bold uppercase text-[10px] tracking-widest text-slate-400">Pos</TableHead>
+                    <TableHead className="text-right font-bold uppercase text-[10px] tracking-widest text-slate-400">Action</TableHead>
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+                </TableHeader>
+                <TableBody>
+                  {reservations.map((res) => (
+                    <TableRow key={res.id} className="hover:bg-slate-50/50 transition-colors">
+                      <TableCell className="font-bold text-primary">{res.title}</TableCell>
+                      <TableCell className="text-slate-500 font-medium">{res.reservationDate}</TableCell>
+                      <TableCell>
+                        <Badge variant="secondary" className="font-bold text-[10px]">#{res.queuePosition || 1}</Badge>
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <Button variant="ghost" size="sm" className="text-destructive font-bold text-[10px] hover:bg-destructive/10">CANCEL</Button>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            ) : (
+              <div className="py-12 text-center text-slate-400 font-bold uppercase text-[10px] tracking-widest italic">
+                No active reservations found.
+              </div>
+            )}
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="border-none shadow-lg">
           <CardHeader>
             <div className="flex items-center gap-2">
               <Clock className="h-5 w-5 text-accent" />
-              <CardTitle className="font-headline">Currently Borrowed</CardTitle>
+              <CardTitle className="font-bold text-primary">Scholarly Loans</CardTitle>
             </div>
-            <CardDescription>Items currently in your possession.</CardDescription>
+            <CardDescription className="font-medium">Items currently in your possession.</CardDescription>
           </CardHeader>
           <CardContent>
-             <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Resource</TableHead>
-                  <TableHead>Due Date</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {MOCK_BORROWED_ITEMS.map((item) => (
-                  <TableRow key={item.id}>
-                    <TableCell className="font-semibold">{item.title}</TableCell>
-                    <TableCell className="text-muted-foreground font-mono">{item.dueDate}</TableCell>
-                    <TableCell>
-                      <Badge className="bg-accent text-white hover:bg-accent/90">Borrowed</Badge>
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <Button variant="outline" size="sm">Renew</Button>
-                    </TableCell>
+             {borrowLoading ? (
+               <div className="py-12 flex justify-center"><Loader2 className="h-6 w-6 animate-spin text-primary/10" /></div>
+             ) : borrowed && borrowed.length > 0 ? (
+               <Table>
+                <TableHeader>
+                  <TableRow className="bg-slate-50/50">
+                    <TableHead className="font-bold uppercase text-[10px] tracking-widest text-slate-400">Resource</TableHead>
+                    <TableHead className="font-bold uppercase text-[10px] tracking-widest text-slate-400">Due Date</TableHead>
+                    <TableHead className="font-bold uppercase text-[10px] tracking-widest text-slate-400">Status</TableHead>
+                    <TableHead className="text-right font-bold uppercase text-[10px] tracking-widest text-slate-400">Action</TableHead>
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+                </TableHeader>
+                <TableBody>
+                  {borrowed.map((item) => (
+                    <TableRow key={item.id} className="hover:bg-slate-50/50 transition-colors">
+                      <TableCell className="font-bold text-primary">{item.title}</TableCell>
+                      <TableCell className="text-slate-500 font-bold font-mono text-[11px]">{item.dueDate}</TableCell>
+                      <TableCell>
+                        <Badge className={`font-bold text-[9px] uppercase tracking-widest ${item.status === 'overdue' ? 'bg-destructive' : 'bg-green-600'}`}>
+                          {item.status || 'Active'}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <Button variant="outline" size="sm" className="font-bold text-[10px] border-slate-200">RENEW</Button>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+             ) : (
+               <div className="py-12 text-center text-slate-400 font-bold uppercase text-[10px] tracking-widest italic">
+                No active loans found.
+              </div>
+             )}
           </CardContent>
         </Card>
       </div>
 
-      <Card>
+      <Card className="border-none shadow-xl">
         <CardHeader>
-          <CardTitle className="font-headline">Campus Hold Rules</CardTitle>
+          <CardTitle className="font-bold text-primary">Institutional Hold Policies</CardTitle>
         </CardHeader>
         <CardContent className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <HoldRule 
             icon={<CheckCircle2 className="h-6 w-6 text-green-500" />}
             title="Max Borrow Capacity"
-            desc="Undergraduate students can borrow up to 5 items simultaneously for 14 days."
+            desc="Undergraduate students can borrow up to 5 items simultaneously for 14 academic days."
           />
           <HoldRule 
             icon={<AlertCircle className="h-6 w-6 text-amber-500" />}
             title="Overdue Policy"
-            desc="Fines of ₱20 per day are applied to overdue books after a 24-hour grace period."
+            desc="Late returns incur a fine of ₱20 per day. Access may be restricted for overdue items."
           />
            <HoldRule 
             icon={<CalendarCheck className="h-6 w-6 text-accent" />}
-            title="Reservation Pickup"
-            desc="Items held in the queue must be picked up within 48 hours of notification."
+            title="Pickup Window"
+            desc="Items held in queue must be claimed within 48 hours of institutional notification."
           />
         </CardContent>
       </Card>
@@ -118,12 +154,12 @@ export default function ReservationsPage() {
 
 function HoldRule({ icon, title, desc }: { icon: React.ReactNode, title: string, desc: string }) {
   return (
-    <div className="flex flex-col gap-3 p-4 bg-muted/30 rounded-lg border border-dashed">
-      <div className="flex items-center gap-2">
-        {icon}
-        <h3 className="font-bold text-sm text-primary">{title}</h3>
+    <div className="flex flex-col gap-3 p-6 bg-slate-50/50 rounded-2xl border border-slate-100 hover:border-primary/10 transition-all group">
+      <div className="flex items-center gap-3">
+        <div className="p-2 bg-white rounded-xl shadow-sm group-hover:scale-110 transition-transform">{icon}</div>
+        <h3 className="font-bold text-sm text-primary uppercase tracking-widest">{title}</h3>
       </div>
-      <p className="text-xs text-muted-foreground leading-relaxed">
+      <p className="text-xs text-slate-500 leading-relaxed font-medium">
         {desc}
       </p>
     </div>

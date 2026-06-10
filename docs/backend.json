@@ -30,6 +30,31 @@
         "summary": { "type": "string" }
       },
       "required": ["title", "author", "type", "status"]
+    },
+    "BorrowedItem": {
+      "title": "Borrowed Item",
+      "description": "A record of a book currently borrowed by a student.",
+      "type": "object",
+      "properties": {
+        "bookId": { "type": "string" },
+        "title": { "type": "string" },
+        "dueDate": { "type": "string", "format": "date" },
+        "borrowedDate": { "type": "string", "format": "date" },
+        "status": { "type": "string", "enum": ["borrowed", "overdue"] }
+      },
+      "required": ["bookId", "title", "dueDate", "status"]
+    },
+    "Reservation": {
+      "title": "Reservation",
+      "description": "A record of a book reserved by a student.",
+      "type": "object",
+      "properties": {
+        "bookId": { "type": "string" },
+        "title": { "type": "string" },
+        "reservationDate": { "type": "string", "format": "date" },
+        "queuePosition": { "type": "number" }
+      },
+      "required": ["bookId", "title", "reservationDate"]
     }
   },
   "auth": {
@@ -43,6 +68,14 @@
     "/catalog/{bookId}": {
       "schema": "Book",
       "description": "Library catalog items."
+    },
+    "/users/{userId}/borrowed/{itemId}": {
+      "schema": "BorrowedItem",
+      "description": "Books currently borrowed by the user."
+    },
+    "/users/{userId}/reservations/{resId}": {
+      "schema": "Reservation",
+      "description": "Active reservations for the user."
     }
   }
 }

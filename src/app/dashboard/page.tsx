@@ -1,14 +1,39 @@
+
 'use client';
 
+import { useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Search, Sparkles, BookOpen, Clock, Calendar, Bell, ArrowRight, ShieldCheck } from "lucide-react";
+import { Search, Sparkles, BookOpen, Clock, Calendar, Bell, ShieldCheck, Loader2 } from "lucide-react";
 import Link from "next/link";
-import { useUser } from "@/firebase";
-import { MOCK_BORROWED_ITEMS, MOCK_RESERVATIONS } from "@/app/lib/mock-data";
+import { useUser, useFirestore, useCollection } from "@/firebase";
+import { collection, query, orderBy, limit } from "firebase/firestore";
 
 export default function DashboardPage() {
-  const { user } = useUser();
+  const { user, loading: userLoading } = useUser();
+  const db = useFirestore();
+
+  // Queries for real data
+  const borrowedQuery = useMemo(() => {
+    if (!db || !user) return null;
+    return query(collection(db, "users", user.uid, "borrowed"));
+  }, [db, user]);
+
+  const reservationsQuery = useMemo(() => {
+    if (!db || !user) return null;
+    return query(collection(db, "users", user.uid, "reservations"));
+  }, [db, user]);
+
+  const { data: borrowedItems, loading: borrowedLoading } = useCollection<any>(borrowedQuery);
+  const { data: reservations, loading: reservationsLoading } = useCollection<any>(reservationsQuery);
+
+  if (userLoading) {
+    return (
+      <div className="flex h-[80vh] items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-primary/20" />
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-10">
@@ -26,7 +51,7 @@ export default function DashboardPage() {
         </div>
         <div className="flex gap-3">
           <Link href="/dashboard/catalog">
-            <Button className="h-12 px-8 gap-2 font-bold shadow-lg shadow-primary/20">
+            <Button className="h-12 px-8 gap-2 font-bold shadow-lg shadow-primary/20 bg-primary">
               <Search className="h-4 w-4" /> Explore Catalog
             </Button>
           </Link>
@@ -34,10 +59,10 @@ export default function DashboardPage() {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <StatCard title="Books Held" value={MOCK_BORROWED_ITEMS.length.toString()} icon={<Clock className="h-5 w-5" />} trend="Active Loans" />
-        <StatCard title="In Queue" value={MOCK_RESERVATIONS.length.toString()} icon={<Calendar className="h-5 w-5" />} trend="Next: OS Book" />
-        <StatCard title="Overdue" value="0" icon={<Clock className="h-5 w-5" />} trend="Clear Standing" isGood />
-        <StatCard title="Saved" value="12" icon={<BookOpen className="h-5 w-5" />} trend="Saved for later" />
+        <StatCard title="Books Held" value={borrowedItems?.length.toString() || "0"} icon={<Clock className="h-5 w-5" />} trend="Active Loans" />
+        <StatCard title="In Queue" value={reservations?.length.toString() || "0"} icon={<Calendar className="h-5 w-5" />} trend="Next Holds" />
+        <StatCard title="Status" value="Good" icon={<ShieldCheck className="h-5 w-5" />} trend="Institutional Standing" isGood />
+        <StatCard title="Points" value="120" icon={<Sparkles className="h-5 w-5" />} trend="Library Rewards" />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -45,17 +70,19 @@ export default function DashboardPage() {
           <Card className="border-none shadow-xl shadow-slate-200/50 bg-white overflow-hidden">
             <CardHeader className="flex flex-row items-center justify-between pb-6 border-b border-slate-50">
               <div>
-                <CardTitle className="text-xl font-bold tracking-tight">Current Loans</CardTitle>
-                <CardDescription className="font-medium">Track your active borrows and upcoming due dates.</CardDescription>
+                <CardTitle className="text-xl font-bold tracking-tight">Active Borrowings</CardTitle>
+                <CardDescription className="font-medium">Track your active loans and upcoming due dates.</CardDescription>
               </div>
               <div className="h-10 w-10 bg-slate-50 rounded-xl flex items-center justify-center">
                 <BookOpen className="h-5 w-5 text-slate-400" />
               </div>
             </CardHeader>
             <CardContent className="p-0">
-              {MOCK_BORROWED_ITEMS.length > 0 ? (
+              {borrowedLoading ? (
+                <div className="p-12 text-center"><Loader2 className="h-6 w-6 animate-spin mx-auto text-primary/10" /></div>
+              ) : borrowedItems && borrowedItems.length > 0 ? (
                 <div className="divide-y divide-slate-50">
-                  {MOCK_BORROWED_ITEMS.map(item => (
+                  {borrowedItems.map(item => (
                     <div key={item.id} className="flex items-center justify-between p-6 hover:bg-slate-50/50 transition-all group cursor-default">
                       <div className="flex items-center gap-5">
                         <div className="h-14 w-11 bg-primary/5 border border-primary/10 rounded-lg flex items-center justify-center shadow-sm">
@@ -65,7 +92,9 @@ export default function DashboardPage() {
                           <p className="font-bold text-slate-900 text-lg group-hover:text-primary transition-colors">{item.title}</p>
                           <div className="flex items-center gap-2 mt-1">
                              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest bg-slate-100 px-2 py-0.5 rounded">Due: {item.dueDate}</span>
-                             <span className="text-[10px] font-bold text-green-600 uppercase tracking-widest">Normal Return</span>
+                             <span className={`text-[10px] font-bold uppercase tracking-widest ${item.status === 'overdue' ? 'text-destructive' : 'text-green-600'}`}>
+                               {item.status || 'Normal'}
+                             </span>
                           </div>
                         </div>
                       </div>
@@ -74,7 +103,7 @@ export default function DashboardPage() {
                   ))}
                 </div>
               ) : (
-                <div className="text-center py-16 text-slate-400 font-bold uppercase tracking-widest text-sm">
+                <div className="text-center py-20 text-slate-400 font-bold uppercase tracking-widest text-sm italic">
                   No active loans found in your record.
                 </div>
               )}
@@ -89,7 +118,7 @@ export default function DashboardPage() {
                 </div>
                 <CardHeader>
                   <CardTitle className="font-bold text-primary group-hover:translate-x-1 transition-transform">Catalog Explorer</CardTitle>
-                  <CardDescription className="font-medium">Search the entire digitized collection of AMA Lipa.</CardDescription>
+                  <CardDescription className="font-medium text-slate-500">Search the entire digitized collection of AMA Lipa.</CardDescription>
                 </CardHeader>
               </Card>
             </Link>
@@ -116,21 +145,9 @@ export default function DashboardPage() {
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-6 pt-6">
-              <NotificationItem 
-                title="Due Date Notice" 
-                time="2h ago" 
-                description="'Design Patterns' is due in 3 days."
-              />
-              <NotificationItem 
-                title="Reservation Ready" 
-                time="5h ago" 
-                description="'Clean Architecture' is available at Stack A."
-              />
-              <NotificationItem 
-                title="Library Advisory" 
-                time="Yesterday" 
-                description="Finals week hours: 7AM - 9PM."
-              />
+              <NotificationItem title="Finals Schedule" time="2h ago" description="Library will be open 24/7 during final exams week." />
+              <NotificationItem title="New Arrivals" time="1d ago" description="15 new computer science textbooks have been added." />
+              <NotificationItem title="System Update" time="2d ago" description="AI Research engine version 2.5 is now live." />
             </CardContent>
           </Card>
           
@@ -139,9 +156,9 @@ export default function DashboardPage() {
               <div className="bg-accent h-10 w-10 rounded-xl flex items-center justify-center text-secondary">
                 <ShieldCheck className="h-6 w-6" />
               </div>
-              <h3 className="text-xl font-bold tracking-tight">System Security</h3>
+              <h3 className="text-xl font-bold tracking-tight">Session Secured</h3>
               <p className="text-white/60 text-sm font-medium leading-relaxed">
-                Your session is verified. Remember to return all borrowed items by their due dates to maintain your scholar standing.
+                Your scholarly session is encrypted and verified. Institutional policies apply to all borrowed materials.
               </p>
             </CardContent>
           </Card>
