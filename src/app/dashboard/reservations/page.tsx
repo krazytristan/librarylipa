@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useMemo, useState } from "react";
@@ -81,10 +80,10 @@ export default function ReservationsPage() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        <Card className="border-none shadow-xl bg-white rounded-2xl overflow-hidden">
+        <Card className="border-none shadow-xl bg-white rounded-lg overflow-hidden">
           <CardHeader className="bg-slate-50/50 border-b border-slate-100 p-6">
             <div className="flex items-center gap-3">
-              <div className="p-2 bg-primary rounded-xl text-white shadow-lg shadow-primary/20">
+              <div className="p-2 bg-primary rounded-md text-white shadow-lg">
                 <CalendarCheck className="h-5 w-5" />
               </div>
               <div>
@@ -111,13 +110,13 @@ export default function ReservationsPage() {
                       <TableCell className="pl-6 py-4">
                         <div className="flex flex-col">
                           <span className="font-bold text-primary text-sm">{res.title}</span>
-                          <span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Queue Position #1</span>
+                          <span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Hold ID: {res.id.split('_').pop()?.toUpperCase()}</span>
                         </div>
                       </TableCell>
                       <TableCell className="text-center">
                         <div className="flex flex-col items-center">
                           <span className="font-bold text-[10px] text-slate-600">{res.reservationDate}</span>
-                          <Badge variant="secondary" className="font-bold text-[8px] mt-1 bg-slate-100">{res.requestedPickupTime || "Anytime"}</Badge>
+                          <Badge variant="secondary" className="font-bold text-[8px] mt-1 bg-slate-100 rounded-sm">{res.requestedPickupTime || "Anytime"}</Badge>
                         </div>
                       </TableCell>
                       <TableCell className="text-right pr-6">
@@ -126,7 +125,7 @@ export default function ReservationsPage() {
                             variant="outline" 
                             size="sm" 
                             onClick={() => openSlip(res, 'hold')}
-                            className="font-bold text-[9px] uppercase tracking-widest border-primary text-primary h-8"
+                            className="font-bold text-[9px] uppercase tracking-widest border-primary text-primary h-8 rounded-md"
                           >
                             VIEW SLIP
                           </Button>
@@ -134,7 +133,7 @@ export default function ReservationsPage() {
                             variant="ghost" 
                             size="sm" 
                             onClick={() => handleCancelHold(res.id, res.bookId)} 
-                            className="text-destructive font-bold text-[9px] uppercase tracking-widest h-8"
+                            className="text-destructive font-bold text-[9px] uppercase tracking-widest h-8 rounded-md"
                           >
                             CANCEL
                           </Button>
@@ -152,10 +151,10 @@ export default function ReservationsPage() {
           </CardContent>
         </Card>
 
-        <Card className="border-none shadow-xl bg-white rounded-2xl overflow-hidden">
+        <Card className="border-none shadow-xl bg-white rounded-lg overflow-hidden">
           <CardHeader className="bg-slate-50/50 border-b border-slate-100 p-6">
             <div className="flex items-center gap-3">
-              <div className="p-2 bg-accent rounded-xl text-secondary shadow-lg shadow-accent/20">
+              <div className="p-2 bg-accent rounded-md text-secondary shadow-lg">
                 <Clock className="h-5 w-5" />
               </div>
               <div>
@@ -185,13 +184,17 @@ export default function ReservationsPage() {
                           <span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Borrowed: {item.borrowedDate}</span>
                         </div>
                       </TableCell>
-                      <TableCell className="text-center font-bold font-mono text-[10px] text-slate-600">{item.dueDate}</TableCell>
+                      <TableCell className="text-center">
+                        <Badge variant="outline" className="font-bold font-mono text-[10px] text-slate-600 rounded-sm">
+                          {item.dueDate}
+                        </Badge>
+                      </TableCell>
                       <TableCell className="text-right pr-6">
                         <Button 
                           variant="outline" 
                           size="sm" 
                           onClick={() => openSlip(item, 'loan')}
-                          className="font-bold text-[9px] uppercase tracking-widest border-slate-200 text-slate-500 h-8"
+                          className="font-bold text-[9px] uppercase tracking-widest border-slate-200 text-slate-500 h-8 rounded-md"
                         >
                           RECEIPT
                         </Button>
@@ -210,7 +213,7 @@ export default function ReservationsPage() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        <Card className="lg:col-span-2 border-none shadow-xl bg-white rounded-2xl overflow-hidden p-8">
+        <Card className="lg:col-span-2 border-none shadow-xl bg-white rounded-lg overflow-hidden p-8">
           <CardHeader className="p-0 mb-8">
             <CardTitle className="font-bold text-primary text-xl tracking-tight">Institutional Return Protocol</CardTitle>
             <CardDescription className="text-sm font-medium">Standard guidelines for academic resource management.</CardDescription>
@@ -234,7 +237,7 @@ export default function ReservationsPage() {
           </CardContent>
         </Card>
 
-        <Card className="border-none shadow-xl bg-primary text-white rounded-2xl p-8 relative overflow-hidden">
+        <Card className="border-none shadow-xl bg-primary text-white rounded-lg p-8 relative overflow-hidden">
           <div className="relative z-10 space-y-6">
             <div className="flex items-center gap-3">
               <ShieldCheck className="h-6 w-6 text-accent" />
@@ -258,11 +261,11 @@ export default function ReservationsPage() {
 
       {/* Institutional Slip Dialog */}
       <Dialog open={isSlipOpen} onOpenChange={setIsSlipOpen}>
-        <DialogContent className="max-w-[400px] p-0 overflow-hidden border-none rounded-3xl shadow-2xl">
+        <DialogContent className="max-w-[400px] p-0 overflow-hidden border-none rounded-lg shadow-2xl">
           {selectedSlip && (
             <div className="bg-white font-sans">
               <div className="bg-primary p-6 text-white text-center space-y-2">
-                <div className="bg-white/10 h-12 w-12 rounded-2xl mx-auto flex items-center justify-center border border-white/20">
+                <div className="bg-white/10 h-12 w-12 rounded-lg mx-auto flex items-center justify-center border border-white/20">
                   <Library className="h-6 w-6" />
                 </div>
                 <div>
@@ -277,24 +280,25 @@ export default function ReservationsPage() {
                 <div className="space-y-4">
                   <div className="flex items-start justify-between">
                     <div className="space-y-0.5">
-                      <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Student Name</p>
+                      <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Student Identity</p>
                       <p className="font-bold text-primary">{selectedSlip.userName}</p>
+                      <p className="text-[9px] font-mono text-slate-400">{selectedSlip.userEmail}</p>
                     </div>
-                    <div className="h-10 w-10 bg-slate-50 rounded-lg flex items-center justify-center border border-slate-100">
+                    <div className="h-10 w-10 bg-slate-50 rounded-md flex items-center justify-center border border-slate-100">
                       <User className="h-5 w-5 text-slate-300" />
                     </div>
                   </div>
 
-                  <div className="space-y-0.5">
-                    <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Requested Resource</p>
+                  <div className="space-y-0.5 pt-2 border-t border-slate-50">
+                    <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Academic Resource</p>
                     <p className="font-bold text-slate-800 leading-tight">{selectedSlip.title}</p>
-                    <p className="text-[9px] font-mono text-slate-400 mt-1">REF-ID: {selectedSlip.id.split('_').pop()?.toUpperCase()}</p>
+                    <p className="text-[9px] font-mono text-slate-400 mt-1 uppercase">Institutional ID: {selectedSlip.id.split('_').pop()?.substring(0, 10)}</p>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-4 pt-2">
+                  <div className="grid grid-cols-2 gap-4 pt-4 border-t border-slate-50">
                     <div className="space-y-0.5">
                       <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">
-                        {selectedSlip.slipType === 'hold' ? 'Pickup Date' : 'Due Date'}
+                        {selectedSlip.slipType === 'hold' ? 'Scheduled Pickup' : 'Maturity Date'}
                       </p>
                       <p className="font-bold text-slate-700">
                         {selectedSlip.slipType === 'hold' ? selectedSlip.reservationDate : selectedSlip.dueDate}
@@ -308,27 +312,32 @@ export default function ReservationsPage() {
                 </div>
 
                 <div className="border-t border-dashed border-slate-200 pt-6">
-                  <div className="bg-slate-50 p-6 rounded-2xl flex flex-col items-center justify-center space-y-4 border border-slate-100">
-                    <QrCode className="h-32 w-32 text-slate-800" />
-                    <p className="text-[8px] font-bold text-slate-400 uppercase tracking-[0.3em] text-center">
-                      Institutional Verification Hash: <br />
-                      <span className="text-primary mt-1 block">SHA-256: {selectedSlip.id.substring(0, 16)}...</span>
-                    </p>
+                  <div className="bg-slate-50 p-6 rounded-lg flex flex-col items-center justify-center space-y-4 border border-slate-100">
+                    <QrCode className="h-28 w-28 text-slate-800" />
+                    <div className="text-center space-y-1">
+                       <p className="text-[8px] font-bold text-slate-400 uppercase tracking-[0.2em]">Verification Signature</p>
+                       <span className="text-[8px] font-mono text-primary break-all opacity-60">
+                         {selectedSlip.id.toUpperCase()}
+                       </span>
+                    </div>
                   </div>
                 </div>
 
                 <div className="text-center space-y-3">
                   <p className="text-[9px] text-slate-400 font-medium leading-relaxed italic">
-                    "Present this digital slip to the Librarian at the Main Circulation Desk for verification and collection."
+                    "Present this digital slip to the Librarian at the Main Circulation Desk for verification and material collection."
                   </p>
-                  <Button className="w-full h-12 gap-2 font-bold text-[10px] uppercase tracking-widest bg-primary rounded-xl">
+                  <Button className="w-full h-12 gap-2 font-bold text-[10px] uppercase tracking-widest bg-primary rounded-lg shadow-lg shadow-primary/20">
                     <Printer className="h-3.5 w-3.5" /> Print Physical Copy
                   </Button>
                 </div>
               </div>
 
               <div className="bg-slate-50 p-4 border-t border-slate-100 text-center">
-                <span className="text-[9px] font-bold text-slate-300 uppercase tracking-widest">Verified Institutional Node 01-LIPA</span>
+                <div className="flex items-center justify-center gap-2">
+                   <ShieldCheck className="h-3 w-3 text-green-600" />
+                   <span className="text-[9px] font-bold text-slate-300 uppercase tracking-widest">Verified Institutional Record</span>
+                </div>
               </div>
             </div>
           )}
@@ -340,9 +349,9 @@ export default function ReservationsPage() {
 
 function HoldRule({ icon, title, desc }: { icon: React.ReactNode, title: string, desc: string }) {
   return (
-    <div className="flex flex-col gap-4 p-6 bg-slate-50/50 rounded-2xl border border-slate-100 hover:border-primary/10 transition-all group">
+    <div className="flex flex-col gap-4 p-6 bg-slate-50/50 rounded-lg border border-slate-100 hover:border-primary/10 transition-all group">
       <div className="flex items-center gap-3">
-        <div className="p-2.5 bg-white rounded-xl shadow-sm group-hover:scale-110 transition-transform">{icon}</div>
+        <div className="p-2.5 bg-white rounded-md shadow-sm group-hover:scale-110 transition-transform">{icon}</div>
         <h3 className="font-bold text-xs text-primary uppercase tracking-widest">{title}</h3>
       </div>
       <p className="text-xs text-slate-500 leading-relaxed font-medium">
