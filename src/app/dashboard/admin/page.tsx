@@ -13,7 +13,8 @@ import {
   Lock,
   ArrowUpRight,
   ShieldCheck,
-  CalendarCheck
+  CalendarCheck,
+  Clock
 } from "lucide-react";
 import { useFirestore, useCollection, useUser, useDoc } from "@/firebase";
 import { collection, query, doc } from "firebase/firestore";
@@ -45,6 +46,15 @@ export default function AdminDashboard() {
   
   const { data: users, loading: usersLoading } = useCollection<any>(usersQuery);
   const { data: catalog, loading: catalogLoading } = useCollection<any>(catalogQuery);
+
+  // Derived real-time metrics
+  const activeLoans = useMemo(() => {
+    return catalog?.filter(item => item.status === 'borrowed').length || 0;
+  }, [catalog]);
+
+  const activeReservations = useMemo(() => {
+    return catalog?.filter(item => item.status === 'reserved').length || 0;
+  }, [catalog]);
 
   if (profileLoading) {
     return (
@@ -94,25 +104,25 @@ export default function AdminDashboard() {
           title="Total Members" 
           value={usersLoading ? "..." : (users?.length || 0).toString()} 
           icon={<Users className="h-4 w-4" />} 
-          trend="+12% vs last month" 
+          trend="Live Registry" 
         />
         <MetricCard 
           title="Catalog Volume" 
           value={catalogLoading ? "..." : (catalog?.length || 0).toString()} 
           icon={<BookMarked className="h-4 w-4" />} 
-          trend="Inventory Live" 
+          trend="Sync Verified" 
         />
         <MetricCard 
           title="Active Loans" 
-          value="42" 
-          icon={<CalendarCheck className="h-4 w-4" />} 
-          trend="8 Pending Pickup" 
+          value={catalogLoading ? "..." : activeLoans.toString()} 
+          icon={<Clock className="h-4 w-4" />} 
+          trend="Current Circulation" 
         />
         <MetricCard 
-          title="Library Efficiency" 
-          value="94%" 
-          icon={<History className="h-4 w-4" />} 
-          trend="+5% Efficiency" 
+          title="Active Holds" 
+          value={catalogLoading ? "..." : activeReservations.toString()} 
+          icon={<CalendarCheck className="h-4 w-4" />} 
+          trend="Queue Priority" 
         />
       </div>
 
