@@ -1,3 +1,4 @@
+
 'use client';
 
 import * as React from 'react';
@@ -13,7 +14,8 @@ import {
   Package,
   User,
   ShieldCheck,
-  BarChart3
+  BarChart3,
+  UsersRound
 } from 'lucide-react';
 import { doc } from 'firebase/firestore';
 import { useUser, useFirestore, useDoc } from '@/firebase';
@@ -30,13 +32,14 @@ import {
 
 const NAV_ITEMS = [
   { title: 'Student Feed', icon: LayoutDashboard, href: '/dashboard', roles: ['student'] },
-  { title: 'Admin Overview', icon: BarChart3, href: '/dashboard/admin', roles: ['admin'] },
-  { title: 'Inventory', icon: Package, href: '/dashboard/admin/inventory', roles: ['admin'] },
-  { title: 'Global Catalog', icon: Search, href: '/dashboard/catalog', roles: ['student', 'admin'] },
-  { title: 'AI Discovery', icon: Sparkles, href: '/dashboard/ai-discovery', roles: ['student', 'admin'] },
-  { title: 'Bibliography', icon: BookOpen, href: '/dashboard/bibliography', roles: ['student', 'admin'] },
-  { title: 'Reservations', icon: CalendarCheck, href: '/dashboard/reservations', roles: ['student', 'admin'] },
-  { title: 'My Profile', icon: User, href: '/dashboard/profile', roles: ['student', 'admin'] },
+  { title: 'Admin Overview', icon: BarChart3, href: '/dashboard/admin', roles: ['admin', 'librarian'] },
+  { title: 'Inventory Management', icon: Package, href: '/dashboard/admin/inventory', roles: ['admin', 'librarian'] },
+  { title: 'Staff Management', icon: UsersRound, href: '/dashboard/admin/staff', roles: ['admin'] },
+  { title: 'Global Catalog', icon: Search, href: '/dashboard/catalog', roles: ['student', 'librarian', 'admin'] },
+  { title: 'AI Discovery', icon: Sparkles, href: '/dashboard/ai-discovery', roles: ['student', 'librarian', 'admin'] },
+  { title: 'Bibliography', icon: BookOpen, href: '/dashboard/bibliography', roles: ['student', 'librarian', 'admin'] },
+  { title: 'Reservations', icon: CalendarCheck, href: '/dashboard/reservations', roles: ['student', 'librarian', 'admin'] },
+  { title: 'My Profile', icon: User, href: '/dashboard/profile', roles: ['student', 'librarian', 'admin'] },
 ];
 
 export function AppSidebar() {
@@ -53,8 +56,8 @@ export function AppSidebar() {
 
   const filteredItems = React.useMemo(() => {
     if (profileLoading) return [];
-    const role = (user?.email?.toLowerCase() === 'admin@ama.edu.ph') ? 'admin' : (profile?.role || 'student');
-    return NAV_ITEMS.filter(item => item.roles.includes(role));
+    const userRole = (user?.email?.toLowerCase() === 'admin@ama.edu.ph') ? 'admin' : (profile?.role || 'student');
+    return NAV_ITEMS.filter(item => item.roles.includes(userRole));
   }, [profile, profileLoading, user]);
 
   return (

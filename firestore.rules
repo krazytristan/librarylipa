@@ -7,9 +7,18 @@ service cloud.firestore {
       return request.auth != null;
     }
 
-    // Helper to check if user is admin
+    // Helper to check if user is admin or specified admin email
     function isAdmin() {
-      return isSignedIn() && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+      return isSignedIn() && (
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin' ||
+        request.auth.token.email == 'admin@ama.edu.ph'
+      );
+    }
+
+    // Helper to check if user is librarian or admin
+    function isStaff() {
+      let role = get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role;
+      return isSignedIn() && (role == 'admin' || role == 'librarian' || request.auth.token.email == 'admin@ama.edu.ph');
     }
 
     // Helper to check if user is accessing their own data
@@ -19,24 +28,24 @@ service cloud.firestore {
 
     // User profiles
     match /users/{userId} {
-      allow read: if isSignedIn() && (isOwner(userId) || isAdmin());
+      allow read: if isSignedIn() && (isOwner(userId) || isStaff());
       allow create: if isSignedIn() && isOwner(userId);
-      allow update: if isSignedIn() && isOwner(userId);
+      allow update: if isSignedIn() && (isOwner(userId) || isAdmin());
       allow delete: if isAdmin();
 
       // Nested collections for borrowed items and reservations
       match /borrowed/{itemId} {
-        allow read, write: if isSignedIn() && (isOwner(userId) || isAdmin());
+        allow read, write: if isSignedIn() && (isOwner(userId) || isStaff());
       }
       match /reservations/{resId} {
-        allow read, write: if isSignedIn() && (isOwner(userId) || isAdmin());
+        allow read, write: if isSignedIn() && (isOwner(userId) || isStaff());
       }
     }
 
     // Catalog items
     match /catalog/{bookId} {
       allow read: if true; // Publicly searchable catalog
-      allow write: if isAdmin(); // Only admins can manage the catalog
+      allow write: if isStaff(); // Admins and Librarians can manage the catalog
     }
   }
 }

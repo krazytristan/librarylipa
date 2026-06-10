@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useMemo } from 'react';
@@ -53,8 +54,10 @@ export default function AdminDashboard() {
     );
   }
 
-  // Security Gate
-  if (profile?.role !== 'admin' && user?.email?.toLowerCase() !== 'admin@ama.edu.ph') {
+  // Security Gate (Admin or Librarian)
+  const isStaff = profile?.role === 'admin' || profile?.role === 'librarian' || user?.email?.toLowerCase() === 'admin@ama.edu.ph';
+
+  if (!isStaff) {
     return (
       <div className="flex flex-col items-center justify-center h-[80vh] space-y-4 font-sans text-center px-6">
         <div className="bg-primary/5 p-6 rounded-3xl mb-4">
@@ -75,12 +78,12 @@ export default function AdminDashboard() {
     <div className="space-y-8 animate-in fade-in duration-500 font-sans">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-primary tracking-tight">Admin Overview</h1>
+          <h1 className="text-3xl font-bold text-primary tracking-tight">Staff Overview</h1>
           <p className="text-muted-foreground font-medium">Real-time institutional metrics and library health.</p>
         </div>
         <div className="flex items-center gap-2 px-4 py-2 bg-green-50 rounded-xl border border-green-100">
           <ShieldCheck className="h-4 w-4 text-green-600" />
-          <span className="text-[10px] font-bold uppercase text-green-700 tracking-widest">System Health: Optimal</span>
+          <span className="text-[10px] font-bold uppercase text-green-700 tracking-widest">Status: {profile?.role?.toUpperCase() || "STAFF"}</span>
         </div>
       </div>
 
@@ -149,13 +152,13 @@ export default function AdminDashboard() {
 
           <Card className="border-none shadow-xl shadow-slate-200/50 bg-white rounded-2xl">
             <CardHeader>
-              <CardTitle className="text-base font-bold">Admin Activity</CardTitle>
-              <CardDescription className="text-[10px] font-bold uppercase tracking-widest">Recent Actions</CardDescription>
+              <CardTitle className="text-base font-bold">Recent Actions</CardTitle>
+              <CardDescription className="text-[10px] font-bold uppercase tracking-widest">System Activity</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              <ActivityItem label="Catalog Update" desc="New CS books added" time="2h ago" />
-              <ActivityItem label="User Sync" desc="Batch 2026 students imported" time="5h ago" />
-              <ActivityItem label="System Scan" desc="Inventory integrity verified" time="1d ago" />
+              <ActivityItem label="Catalog Sync" desc="New items indexed" time="2h ago" />
+              <ActivityItem label="Role Update" desc="Staff permissions modified" time="5h ago" />
+              <ActivityItem label="Security Scan" desc="Access logs verified" time="1d ago" />
             </CardContent>
           </Card>
         </div>

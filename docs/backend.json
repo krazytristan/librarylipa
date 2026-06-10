@@ -3,13 +3,13 @@
   "entities": {
     "User": {
       "title": "User Profile",
-      "description": "Information about students and library staff.",
+      "description": "Information about students, librarians, and administrative staff.",
       "type": "object",
       "properties": {
         "uid": { "type": "string", "description": "The unique Firebase Auth UID." },
         "email": { "type": "string", "format": "email" },
         "displayName": { "type": "string" },
-        "role": { "type": "string", "enum": ["student", "admin"], "description": "User permissions level." },
+        "role": { "type": "string", "enum": ["student", "librarian", "admin"], "description": "User permissions level." },
         "studentId": { "type": "string", "description": "AMA Student ID number." },
         "course": { "type": "string" },
         "createdAt": { "type": "string", "format": "date-time" },

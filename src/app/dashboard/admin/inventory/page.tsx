@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useMemo } from 'react';
@@ -118,8 +119,10 @@ export default function InventoryPage() {
     );
   }
 
-  // Security Gate
-  if (profile?.role !== 'admin' && user?.email?.toLowerCase() !== 'admin@ama.edu.ph') {
+  // Security Gate (Admin or Librarian)
+  const isStaff = profile?.role === 'admin' || profile?.role === 'librarian' || user?.email?.toLowerCase() === 'admin@ama.edu.ph';
+
+  if (!isStaff) {
     return (
       <div className="flex flex-col items-center justify-center h-[80vh] space-y-4 font-sans text-center px-6">
         <div className="bg-primary/5 p-6 rounded-3xl mb-4">

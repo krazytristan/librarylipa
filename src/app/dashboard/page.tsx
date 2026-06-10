@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useMemo, useEffect } from 'react';
@@ -21,10 +22,11 @@ export default function DashboardPage() {
 
   const { data: profile, loading: profileLoading } = useDoc<any>(userRef);
 
-  // Proactive redirection for Admins
+  // Proactive redirection for Staff (Admins and Librarians)
   useEffect(() => {
     if (!profileLoading && profile) {
-      if (profile.role === 'admin' || user?.email?.toLowerCase() === 'admin@ama.edu.ph') {
+      const isStaff = profile.role === 'admin' || profile.role === 'librarian' || user?.email?.toLowerCase() === 'admin@ama.edu.ph';
+      if (isStaff) {
         router.push('/dashboard/admin');
       }
     }
@@ -51,8 +53,9 @@ export default function DashboardPage() {
     );
   }
 
-  // Prevent flash of content if user is an admin
-  if (profile?.role === 'admin' || user?.email?.toLowerCase() === 'admin@ama.edu.ph') {
+  // Prevent flash of content if user is staff
+  const isStaff = profile?.role === 'admin' || profile?.role === 'librarian' || user?.email?.toLowerCase() === 'admin@ama.edu.ph';
+  if (isStaff) {
     return (
       <div className="flex h-full items-center justify-center py-20">
         <Loader2 className="h-8 w-8 animate-spin text-primary/20" />
