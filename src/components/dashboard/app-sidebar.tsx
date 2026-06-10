@@ -16,7 +16,8 @@ import {
   ShieldCheck,
   BarChart3,
   UsersRound,
-  RefreshCcw
+  RefreshCcw,
+  History as HistoryIcon
 } from 'lucide-react';
 import { doc } from 'firebase/firestore';
 import { useUser, useFirestore, useDoc } from '@/firebase';
@@ -41,6 +42,7 @@ const NAV_ITEMS = [
   { title: 'AI Discovery', icon: Sparkles, href: '/dashboard/ai-discovery', roles: ['student', 'librarian', 'admin'] },
   { title: 'Bibliography', icon: BookOpen, href: '/dashboard/bibliography', roles: ['student', 'librarian', 'admin'] },
   { title: 'Reservations', icon: CalendarCheck, href: '/dashboard/reservations', roles: ['student', 'librarian', 'admin'] },
+  { title: 'Loan History', icon: HistoryIcon, href: '/dashboard/history', roles: ['student', 'librarian', 'admin'] },
   { title: 'My Profile', icon: User, href: '/dashboard/profile', roles: ['student', 'librarian', 'admin'] },
 ];
 

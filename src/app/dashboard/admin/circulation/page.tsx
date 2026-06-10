@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useMemo, useState } from 'react';
@@ -19,10 +20,11 @@ import {
   CalendarDays,
   X,
   RefreshCcw,
-  RotateCcw
+  RotateCcw,
+  History as HistoryIcon
 } from "lucide-react";
 import { useFirestore, useCollection, useUser, useDoc } from "@/firebase";
-import { collection, query, doc, deleteDoc, updateDoc, setDoc, serverTimestamp } from "firebase/firestore";
+import { collection, query, doc, deleteDoc, updateDoc, setDoc, serverTimestamp, addDoc } from "firebase/firestore";
 import { useToast } from "@/hooks/use-toast";
 
 export default function CirculationManagement() {
@@ -55,15 +57,10 @@ export default function CirculationManagement() {
     };
 
     try {
-      // 1. Add to central circulation
       await setDoc(doc(db, "circulation", hold.id), loanData);
-      // 2. Add to user's borrowed items
       await setDoc(doc(db, "users", hold.userId, "borrowed", hold.id), loanData);
-      // 3. Remove from central holds
       await deleteDoc(doc(db, "holds", hold.id));
-      // 4. Remove from user's reservations
       await deleteDoc(doc(db, "users", hold.userId, "reservations", hold.id));
-      // 5. Update catalog status
       await updateDoc(doc(db, "catalog", hold.bookId), { status: 'borrowed' });
 
       toast({ title: "Loan Approved", description: `Circulation started for ${hold.userName}.` });
@@ -76,11 +73,8 @@ export default function CirculationManagement() {
     if (!db) return;
 
     try {
-      // 1. Remove from central holds
       await deleteDoc(doc(db, "holds", hold.id));
-      // 2. Remove from user's reservations
       await deleteDoc(doc(db, "users", hold.userId, "reservations", hold.id));
-      // 3. Revert catalog status to available
       await updateDoc(doc(db, "catalog", hold.bookId), { status: 'available' });
 
       toast({ 
@@ -97,22 +91,36 @@ export default function CirculationManagement() {
     if (!db) return;
 
     try {
-      // 1. Remove from central circulation registry
+      const historyData = {
+        bookId: loan.bookId,
+        title: loan.title,
+        userId: loan.userId,
+        userName: loan.userName,
+        borrowedDate: loan.borrowedDate,
+        returnedDate: new Date().toISOString(),
+        imageUrl: loan.imageUrl || ""
+      };
+
+      // 1. Create archival record in central history
+      await addDoc(collection(db, "history"), historyData);
+      // 2. Create archival record in user personal history
+      await addDoc(collection(db, "users", loan.userId, "history"), historyData);
+      // 3. Remove from central circulation registry
       await deleteDoc(doc(db, "circulation", loan.id));
-      // 2. Remove from student's personal borrowed sub-collection
+      // 4. Remove from student's personal borrowed sub-collection
       await deleteDoc(doc(db, "users", loan.userId, "borrowed", loan.id));
-      // 3. Revert book status in the catalog to available
+      // 5. Revert book status in the catalog to available
       await updateDoc(doc(db, "catalog", loan.bookId), { status: 'available' });
 
       toast({ 
         title: "Return Verified", 
-        description: "Resource has been successfully returned to the institutional stacks." 
+        description: "Resource has been archived and returned to the stacks." 
       });
     } catch (err) {
       toast({ 
         variant: "destructive", 
         title: "Return Error", 
-        description: "Failed to sync return with the institutional database." 
+        description: "Failed to archive and sync return." 
       });
     }
   };

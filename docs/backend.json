@@ -1,3 +1,4 @@
+
 {
   "entities": {
     "User": {
@@ -51,6 +52,21 @@
       },
       "required": ["bookId", "title", "dueDate", "status"]
     },
+    "LoanHistory": {
+      "title": "Loan History",
+      "description": "A record of a completed book loan.",
+      "type": "object",
+      "properties": {
+        "bookId": { "type": "string" },
+        "title": { "type": "string" },
+        "userId": { "type": "string" },
+        "userName": { "type": "string" },
+        "borrowedDate": { "type": "string", "format": "date" },
+        "returnedDate": { "type": "string", "format": "date-time" },
+        "imageUrl": { "type": "string" }
+      },
+      "required": ["bookId", "title", "userId", "borrowedDate", "returnedDate"]
+    },
     "Reservation": {
       "title": "Reservation",
       "description": "A record of a book reserved by a student.",
@@ -85,6 +101,10 @@
       "schema": "BorrowedItem",
       "description": "Books currently borrowed by the user."
     },
+    "/users/{userId}/history/{historyId}": {
+      "schema": "LoanHistory",
+      "description": "Historical record of user's past loans."
+    },
     "/users/{userId}/reservations/{resId}": {
       "schema": "Reservation",
       "description": "Active reservations for the user."
@@ -92,6 +112,10 @@
     "/circulation/{loanId}": {
       "schema": "BorrowedItem",
       "description": "Central registry for all active loans (Admin/Librarian view)."
+    },
+    "/history/{historyId}": {
+      "schema": "LoanHistory",
+      "description": "Central registry for all completed loans (Archival view)."
     },
     "/holds/{holdId}": {
       "schema": "Reservation",

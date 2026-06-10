@@ -47,12 +47,16 @@ service cloud.firestore {
       match /reservations/{resId} {
         allow read, write: if isSignedIn() && (isOwner(userId) || isStaff());
       }
+      match /history/{historyId} {
+        allow read: if isSignedIn() && (isOwner(userId) || isStaff());
+        allow write: if isStaff();
+      }
     }
 
     // Catalog items
     match /catalog/{bookId} {
       allow read: if true;
-      allow write: if isStaff() || (isSignedIn() && request.method == 'update'); // Students can update status to 'reserved'
+      allow write: if isStaff() || (isSignedIn() && request.method == 'update');
     }
 
     // Central circulation management
@@ -62,7 +66,11 @@ service cloud.firestore {
     }
     match /holds/{holdId} {
       allow read: if isSignedIn();
-      allow write: if isSignedIn(); // Students can add their hold here
+      allow write: if isSignedIn();
+    }
+    match /history/{historyId} {
+      allow read: if isSignedIn() && isStaff();
+      allow write: if isStaff();
     }
   }
 }
