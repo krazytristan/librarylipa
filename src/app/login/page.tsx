@@ -87,7 +87,7 @@ export default function LoginPage() {
         variant: "destructive",
         title: "Access Denied",
         description: error.code === 'auth/unauthorized-domain' 
-          ? "This domain is not authorized. Please add it in the Firebase Console." 
+          ? "This domain is not authorized. Please add it in the Firebase Console (Settings > Authorized domains)." 
           : "Invalid credentials or institutional record not found."
       })
     } finally {
@@ -277,9 +277,6 @@ export default function LoginPage() {
           
           <div className="space-y-12 max-w-lg">
             <div className="space-y-6">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-accent/10 border border-accent/20 text-accent text-[9px] font-bold uppercase tracking-widest">
-                <Fingerprint className="h-3 w-3" /> Secure Academic Gateway
-              </div>
               <h2 className="text-6xl font-bold leading-[0.95] tracking-tighter">
                 Institutional <br />
                 <span className="text-accent italic font-serif">Sovereignty.</span>
