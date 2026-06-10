@@ -1,12 +1,12 @@
-
 'use client';
 
 import { useState, useMemo } from 'react';
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Search, Filter, BookOpen, ExternalLink, Loader2 } from "lucide-react";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Search, Filter, BookOpen, ExternalLink, Loader2, CalendarDays, BookMarked } from "lucide-react";
 import Image from "next/image";
 import { useFirestore, useCollection, useUser } from "@/firebase";
 import { collection, query, orderBy, doc, setDoc, updateDoc, serverTimestamp } from "firebase/firestore";
@@ -77,6 +77,8 @@ export default function CatalogExplorer() {
     }
   };
 
+  const defaultBookCover = PlaceHolderImages.find(img => img.id === 'default-book')?.imageUrl || "https://picsum.photos/seed/book/400/600";
+
   return (
     <div className="space-y-8 font-sans animate-in fade-in duration-500">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -100,7 +102,6 @@ export default function CatalogExplorer() {
           <Button variant="outline" className="h-12 gap-2 border-none shadow-sm bg-white rounded-xl">
             <Filter className="h-4 w-4" /> Filters
           </Button>
-          <Button className="h-12 px-8 font-bold rounded-xl shadow-lg shadow-primary/10">Find</Button>
         </div>
       </div>
 
@@ -124,86 +125,91 @@ export default function CatalogExplorer() {
         ))}
       </div>
 
-      {loading ? (
-        <div className="flex justify-center py-20">
-          <Loader2 className="h-8 w-8 animate-spin text-primary/20" />
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredCatalog.map(item => (
-            <ResourceCard key={item.id} book={item} onReserve={() => handleReserve(item)} />
-          ))}
-          {filteredCatalog.length === 0 && (
-            <div className="col-span-full py-24 text-center">
-              <BookOpen className="h-12 w-12 text-slate-200 mx-auto mb-4" />
-              <p className="text-sm font-bold text-slate-400 uppercase tracking-widest">No matching institutional records.</p>
+      <Card className="border-none shadow-xl shadow-slate-200/50 overflow-hidden rounded-2xl bg-white">
+        <CardHeader className="bg-slate-50/50 border-b border-slate-100 px-6 py-4">
+          <CardTitle className="text-sm font-bold flex items-center gap-2 text-primary">
+            <BookMarked className="h-4 w-4" /> Institutional Holdings
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="p-0">
+          {loading ? (
+            <div className="flex justify-center py-20">
+              <Loader2 className="h-8 w-8 animate-spin text-primary/20" />
             </div>
+          ) : (
+            <Table>
+              <TableHeader className="bg-slate-50/30">
+                <TableRow>
+                  <TableHead className="font-bold text-[10px] uppercase tracking-widest pl-6">Visual</TableHead>
+                  <TableHead className="font-bold text-[10px] uppercase tracking-widest">Resource Details</TableHead>
+                  <TableHead className="font-bold text-[10px] uppercase tracking-widest">Type</TableHead>
+                  <TableHead className="font-bold text-[10px] uppercase tracking-widest">Status</TableHead>
+                  <TableHead className="text-right pr-6 font-bold text-[10px] uppercase tracking-widest">Request</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {filteredCatalog.map((item) => {
+                  const isAvailable = item.status === 'available';
+                  return (
+                    <TableRow key={item.id} className="hover:bg-slate-50/50 transition-colors border-slate-50">
+                      <TableCell className="pl-6 py-4">
+                        <div className="relative h-14 w-10 rounded-md overflow-hidden bg-slate-100 shadow-sm border border-slate-200">
+                          <Image 
+                            src={item.imageUrl || defaultBookCover} 
+                            alt={item.title} 
+                            fill 
+                            className="object-cover"
+                            data-ai-hint="book cover"
+                          />
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex flex-col">
+                          <span className="font-bold text-primary text-sm leading-tight">{item.title}</span>
+                          <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-0.5">By {item.author}</span>
+                          <div className="flex items-center gap-2 mt-1">
+                             <span className="text-[9px] font-mono text-slate-300 font-bold">{item.callNumber || "NO-REF"}</span>
+                             <span className="text-[9px] text-slate-300">•</span>
+                             <span className="text-[9px] text-slate-400 font-bold uppercase">{item.location || "General Stacks"}</span>
+                          </div>
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        <Badge variant="secondary" className="capitalize text-[8px] font-bold tracking-widest bg-slate-100 text-slate-600 border-none px-3">
+                          {item.type}
+                        </Badge>
+                      </TableCell>
+                      <TableCell>
+                        <Badge variant={isAvailable ? "default" : "secondary"} className={`text-[8px] font-bold tracking-widest uppercase border-none px-3 ${isAvailable ? 'bg-green-600' : 'bg-amber-500'}`}>
+                          {item.status}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="text-right pr-6">
+                        <Button 
+                          size="sm"
+                          className="font-bold text-[9px] h-8 px-4 rounded-lg shadow-sm"
+                          disabled={!isAvailable}
+                          onClick={() => handleReserve(item)}
+                        >
+                          {isAvailable ? "RESERVE" : "WAITLIST"}
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
+                {filteredCatalog.length === 0 && (
+                  <TableRow>
+                    <TableCell colSpan={5} className="py-24 text-center">
+                      <BookOpen className="h-10 w-10 text-slate-200 mx-auto mb-4" />
+                      <p className="text-[10px] font-bold text-slate-300 uppercase tracking-widest italic">No matching institutional records found.</p>
+                    </TableCell>
+                  </TableRow>
+                )}
+              </TableBody>
+            </Table>
           )}
-        </div>
-      )}
+        </CardContent>
+      </Card>
     </div>
-  );
-}
-
-function ResourceCard({ book, onReserve }: { book: any, onReserve: () => void }) {
-  const isAvailable = book.status === 'available';
-  const defaultBookCover = PlaceHolderImages.find(img => img.id === 'default-book')?.imageUrl || "https://picsum.photos/seed/book/400/600";
-
-  return (
-    <Card className="flex flex-col h-full hover:shadow-xl transition-all duration-300 overflow-hidden group border-none shadow-lg rounded-2xl bg-white">
-      <div className="relative h-48 w-full overflow-hidden bg-slate-100">
-        <Image 
-          src={book.imageUrl || defaultBookCover} 
-          alt={book.title} 
-          fill 
-          className="object-cover transition-transform duration-500 group-hover:scale-110"
-          data-ai-hint="book cover"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent" />
-        <div className="absolute top-4 left-4">
-          <Badge variant="secondary" className="capitalize text-[8px] font-bold tracking-[0.2em] bg-white/90 backdrop-blur-md text-slate-700 uppercase">
-            {book.type}
-          </Badge>
-        </div>
-      </div>
-      <CardHeader>
-        <div className="flex justify-between items-start mb-2">
-          <Badge variant={isAvailable ? "default" : "destructive"} className={`text-[8px] font-bold tracking-widest uppercase ${isAvailable ? 'bg-green-600' : ''}`}>
-            {book.status}
-          </Badge>
-        </div>
-        <CardTitle className="font-bold text-lg leading-tight text-primary line-clamp-2">
-          {book.title}
-        </CardTitle>
-        <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest mt-1">By {book.author}</p>
-      </CardHeader>
-      <CardContent className="flex-1 space-y-4">
-        <p className="text-xs leading-relaxed line-clamp-3 text-slate-500 font-medium">
-          {book.summary || 'No summary available for this institutional volume.'}
-        </p>
-        <div className="grid grid-cols-2 gap-4 pt-4 border-t border-slate-50">
-          <div className="flex flex-col">
-             <span className="text-[8px] font-bold text-slate-400 uppercase tracking-widest">Reference</span>
-             <span className="text-[10px] font-bold text-primary font-mono">{book.callNumber || 'N/A'}</span>
-          </div>
-          <div className="flex flex-col">
-             <span className="text-[8px] font-bold text-slate-400 uppercase tracking-widest">Location</span>
-             <span className="text-[10px] font-bold text-slate-600">{book.location || 'General Stacks'}</span>
-          </div>
-        </div>
-      </CardContent>
-      <CardFooter className="bg-slate-50/50 p-4 border-t border-slate-50 flex gap-2">
-        <Button 
-          className="flex-1 font-bold text-[10px] h-10 shadow-md shadow-primary/10 rounded-xl" 
-          disabled={!isAvailable}
-          onClick={onReserve}
-        >
-          {isAvailable ? "RESERVE RESOURCE" : "NOT AVAILABLE"}
-        </Button>
-        <Button variant="outline" size="icon" className="h-10 w-10 border-none bg-white shadow-sm rounded-xl">
-          <ExternalLink className="h-4 w-4 text-slate-400" />
-        </Button>
-      </CardFooter>
-    </Card>
   );
 }
