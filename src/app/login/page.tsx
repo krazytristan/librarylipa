@@ -14,12 +14,12 @@ import {
   GoogleAuthProvider,
   sendPasswordResetEmail
 } from "firebase/auth"
-import { doc, setDoc, serverTimestamp, getDoc, updateDoc } from "firebase/firestore"
+import { doc, setDoc, serverTimestamp, getDoc, updateDoc, collection, query, where, getDocs, deleteDoc } from "firebase/firestore"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Library, Loader2, Mail, Lock, ShieldCheck, Sparkles, Eye, EyeOff } from "lucide-react"
+import { Library, Loader2, Mail, Lock, ShieldCheck, Sparkles, Eye, EyeOff, Info } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
 
 export default function LoginPage() {
@@ -56,7 +56,6 @@ export default function LoginPage() {
       const isAdminEmail = email.toLowerCase() === 'admin@ama.edu.ph'
       const isStaffRole = userData?.role === 'admin' || userData?.role === 'librarian'
 
-      // Ensure root admin email always has admin role
       if (isAdminEmail && userData && userData.role !== 'admin') {
         await updateDoc(userRef, { role: 'admin' })
       }
@@ -82,22 +81,48 @@ export default function LoginPage() {
     if (!isReady) return
     setIsLoading(true)
     try {
+      // 1. Check if an institutional record already exists for this email
+      const q = query(collection(db, "users"), where("email", "==", email.toLowerCase()));
+      const querySnapshot = await getDocs(q);
+      
+      let preAssignedData: any = null;
+      let existingDocId: string | null = null;
+
+      querySnapshot.forEach((doc) => {
+        // We look for a doc that doesn't have a UID yet (pre-registered by admin)
+        // or just take the existing one to merge roles
+        preAssignedData = doc.data();
+        existingDocId = doc.id;
+      });
+
+      // 2. Create the Auth account
       const userCredential = await createUserWithEmailAndPassword(auth, email, password)
       const user = userCredential.user
       
       await updateProfile(user, { displayName: name })
       
-      const isAdmin = email.toLowerCase() === 'admin@ama.edu.ph'
+      const isAdminEmail = email.toLowerCase() === 'admin@ama.edu.ph'
+      
+      // 3. Set the official profile using the UID as the document ID
+      const finalRole = preAssignedData?.role || (isAdminEmail ? "admin" : "student");
       
       await setDoc(doc(db, "users", user.uid), {
         uid: user.uid,
-        email: user.email,
-        displayName: name,
-        role: isAdmin ? "admin" : "student",
-        createdAt: serverTimestamp()
+        email: user.email?.toLowerCase(),
+        displayName: name || preAssignedData?.displayName,
+        role: finalRole,
+        studentId: preAssignedData?.studentId || "",
+        course: preAssignedData?.course || "",
+        createdAt: serverTimestamp(),
+        lastLogin: serverTimestamp()
       })
 
-      if (isAdmin) {
+      // 4. Cleanup: If the pre-assigned record had a different ID (auto-generated), remove it
+      if (existingDocId && existingDocId !== user.uid) {
+        await deleteDoc(doc(db, "users", existingDocId));
+      }
+
+      if (finalRole === 'admin' || finalRole === 'librarian') {
         router.push("/dashboard/admin")
       } else {
         router.push("/dashboard")
@@ -124,30 +149,43 @@ export default function LoginPage() {
       const userSnap = await getDoc(userRef);
       
       const isAdminEmail = user.email?.toLowerCase() === 'admin@ama.edu.ph'
-      let role = isAdminEmail ? "admin" : "student"
-
+      
       if (!userSnap.exists()) {
+        // Look for pre-assigned record
+        const q = query(collection(db, "users"), where("email", "==", user.email?.toLowerCase()));
+        const querySnapshot = await getDocs(q);
+        let preAssignedData: any = null;
+        let existingDocId: string | null = null;
+
+        querySnapshot.forEach((doc) => {
+          preAssignedData = doc.data();
+          existingDocId = doc.id;
+        });
+
+        const role = preAssignedData?.role || (isAdminEmail ? "admin" : "student");
+
         await setDoc(userRef, {
           uid: user.uid,
-          email: user.email,
+          email: user.email?.toLowerCase(),
           displayName: user.displayName,
           role: role,
+          studentId: preAssignedData?.studentId || "",
+          course: preAssignedData?.course || "",
           createdAt: serverTimestamp(),
           lastLogin: serverTimestamp()
-        })
-      } else {
-        const existingData = userSnap.data()
-        role = existingData?.role || (isAdminEmail ? "admin" : "student")
-        
-        if (isAdminEmail && existingData?.role !== 'admin') {
-          await updateDoc(userRef, { role: 'admin' })
-          role = 'admin'
-        }
+        });
 
+        if (existingDocId && existingDocId !== user.uid) {
+          await deleteDoc(doc(db, "users", existingDocId));
+        }
+      } else {
         await updateDoc(userRef, { lastLogin: serverTimestamp() })
       }
 
-      if (role === 'admin' || role === 'librarian') {
+      const finalSnap = await getDoc(userRef);
+      const finalRole = finalSnap.data()?.role;
+
+      if (finalRole === 'admin' || finalRole === 'librarian') {
         router.push("/dashboard/admin")
       } else {
         router.push("/dashboard")
@@ -314,6 +352,12 @@ export default function LoginPage() {
             </TabsContent>
 
             <TabsContent value="register" className="space-y-6 animate-in fade-in duration-300">
+              <div className="bg-primary/5 p-4 rounded-xl border border-primary/10 flex gap-3 items-start mb-2">
+                <Info className="h-4 w-4 text-primary shrink-0 mt-0.5" />
+                <p className="text-[11px] text-slate-600 font-medium leading-relaxed">
+                  <strong>Institutional Check:</strong> If an admin already added you, use that same email to automatically recover your role.
+                </p>
+              </div>
               <form onSubmit={handleRegister} className="space-y-4">
                 <div className="space-y-2">
                   <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Full Name</Label>

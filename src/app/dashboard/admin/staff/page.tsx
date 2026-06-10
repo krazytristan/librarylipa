@@ -31,8 +31,7 @@ import {
   Trash2,
   Pencil,
   ShieldAlert,
-  Mail,
-  UserCheck
+  Info
 } from "lucide-react";
 import { 
   AlertDialog,
@@ -115,12 +114,11 @@ export default function UserManagementPage() {
       email: newUser.email.toLowerCase() 
     })
       .then(() => {
-        toast({ title: "Success", description: "Member registered successfully." });
+        toast({ title: "Success", description: "Member registered successfully. Instruct them to register on the login page to set their password." });
         setNewUser({ displayName: "", email: "", studentId: "", role: "student", course: "" });
         setIsAddOpen(false);
       })
       .catch((err) => {
-        console.error("Add error:", err);
         errorEmitter.emit('permission-error', new FirestorePermissionError({ path: 'users', operation: 'create', requestResourceData: newUser }));
       })
       .finally(() => setIsAdding(false));
@@ -197,6 +195,12 @@ export default function UserManagementPage() {
               <DialogDescription>Add a new student or staff record to the database.</DialogDescription>
             </DialogHeader>
             <div className="grid gap-4 py-4">
+              <div className="bg-slate-50 p-4 rounded-lg border border-slate-100 flex gap-3 items-start">
+                <Info className="h-4 w-4 text-primary shrink-0 mt-0.5" />
+                <p className="text-[10px] text-slate-500 font-medium leading-relaxed">
+                  <strong>Note:</strong> Manually added users must go to the login page and <strong>Register</strong> with this email to set their personal password.
+                </p>
+              </div>
               <Input placeholder="Full Name" value={newUser.displayName} onChange={e => setNewUser({...newUser, displayName: e.target.value})} />
               <Input placeholder="Institutional Email" value={newUser.email} onChange={e => setNewUser({...newUser, email: e.target.value})} />
               <Input placeholder="Student/Employee ID" value={newUser.studentId} onChange={e => setNewUser({...newUser, studentId: e.target.value})} />
