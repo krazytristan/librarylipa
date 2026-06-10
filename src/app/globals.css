@@ -12,7 +12,7 @@
     --popover: 0 0% 100%;
     --popover-foreground: 222 47% 11%;
     
-    /* Maroon */
+    /* Institutional Maroon */
     --primary: 0 74% 25%; 
     --primary-foreground: 0 0% 98%;
     
@@ -82,5 +82,17 @@
   }
   h1, h2, h3, h4, h5, h6 {
     @apply font-headline;
+  }
+}
+
+@layer utilities {
+  .font-institutional {
+    @apply font-headline font-black tracking-tighter uppercase;
+  }
+  .text-academic-label {
+    @apply text-[10px] font-headline font-bold uppercase tracking-[0.25em] text-muted-foreground;
+  }
+  .border-institutional {
+    @apply border-2 border-primary/10 shadow-lg shadow-primary/5;
   }
 }
