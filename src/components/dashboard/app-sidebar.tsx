@@ -12,6 +12,8 @@ import {
   CalendarCheck,
   Package,
   User,
+  ShieldCheck,
+  BarChart3
 } from 'lucide-react';
 import { doc } from 'firebase/firestore';
 import { useUser, useFirestore, useDoc } from '@/firebase';
@@ -27,13 +29,14 @@ import {
 } from '@/components/ui/sidebar';
 
 const NAV_ITEMS = [
-  { title: 'Dashboard', icon: LayoutDashboard, href: '/dashboard', roles: ['student', 'admin'] },
-  { title: 'Catalog', icon: Search, href: '/dashboard/catalog', roles: ['student', 'admin'] },
+  { title: 'Student Feed', icon: LayoutDashboard, href: '/dashboard', roles: ['student'] },
+  { title: 'Admin Overview', icon: BarChart3, href: '/dashboard/admin', roles: ['admin'] },
+  { title: 'Inventory', icon: Package, href: '/dashboard/admin/inventory', roles: ['admin'] },
+  { title: 'Global Catalog', icon: Search, href: '/dashboard/catalog', roles: ['student', 'admin'] },
   { title: 'AI Discovery', icon: Sparkles, href: '/dashboard/ai-discovery', roles: ['student', 'admin'] },
   { title: 'Bibliography', icon: BookOpen, href: '/dashboard/bibliography', roles: ['student', 'admin'] },
   { title: 'Reservations', icon: CalendarCheck, href: '/dashboard/reservations', roles: ['student', 'admin'] },
-  { title: 'Profile', icon: User, href: '/dashboard/profile', roles: ['student', 'admin'] },
-  { title: 'Inventory', icon: Package, href: '/dashboard/admin', roles: ['admin'] },
+  { title: 'My Profile', icon: User, href: '/dashboard/profile', roles: ['student', 'admin'] },
 ];
 
 export function AppSidebar() {
@@ -50,7 +53,6 @@ export function AppSidebar() {
 
   const filteredItems = React.useMemo(() => {
     if (profileLoading) return [];
-    // Special case for admin@ama.edu.ph or based on Firestore role
     const role = (user?.email?.toLowerCase() === 'admin@ama.edu.ph') ? 'admin' : (profile?.role || 'student');
     return NAV_ITEMS.filter(item => item.roles.includes(role));
   }, [profile, profileLoading, user]);
