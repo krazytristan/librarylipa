@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
@@ -15,7 +14,8 @@ import {
   IdCard, 
   Save, 
   Loader2,
-  Calendar
+  Calendar,
+  Lock
 } from "lucide-react";
 import { useUser, useFirestore, useDoc } from "@/firebase";
 import { doc, updateDoc, serverTimestamp } from "firebase/firestore";
@@ -108,16 +108,21 @@ export default function ProfilePage() {
                 <User className="h-10 w-10 text-white" />
               </div>
               <CardTitle className="text-center text-xl font-bold">{profile?.displayName || "Member"}</CardTitle>
-              <div className="flex justify-center mt-2">
-                <Badge className="bg-accent text-secondary font-bold uppercase tracking-widest text-[10px]">
+              <div className="flex flex-col items-center gap-2 mt-3">
+                <Badge className="bg-accent text-secondary font-bold uppercase tracking-widest text-[10px] px-4 py-1">
                   {profile?.role || "Student"}
                 </Badge>
+                <span className="text-xs text-white/70 font-mono tracking-tight">{profile?.email}</span>
               </div>
             </CardHeader>
             <CardContent className="pt-6 space-y-4">
               <div className="flex items-center gap-3 text-slate-500">
                 <Mail className="h-4 w-4" />
                 <span className="text-sm font-medium">{profile?.email}</span>
+              </div>
+              <div className="flex items-center gap-3 text-slate-500">
+                <Lock className="h-4 w-4" />
+                <span className="text-sm font-bold uppercase tracking-tighter text-primary">Role: {profile?.role}</span>
               </div>
               <div className="flex items-center gap-3 text-slate-500">
                 <Calendar className="h-4 w-4" />
@@ -155,34 +160,32 @@ export default function ProfilePage() {
                   </div>
                 </div>
 
-                {isStudent && (
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div className="space-y-2">
-                      <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Student ID</Label>
-                      <div className="relative">
-                        <IdCard className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-300" />
-                        <Input 
-                          className="pl-10 h-12 bg-slate-50 border-none rounded-xl"
-                          value={formData.studentId}
-                          onChange={(e) => setFormData({...formData, studentId: e.target.value})}
-                          placeholder="2024-XXXXX"
-                        />
-                      </div>
-                    </div>
-                    <div className="space-y-2">
-                      <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Academic Course</Label>
-                      <div className="relative">
-                        <GraduationCap className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-300" />
-                        <Input 
-                          className="pl-10 h-12 bg-slate-50 border-none rounded-xl"
-                          value={formData.course}
-                          onChange={(e) => setFormData({...formData, course: e.target.value})}
-                          placeholder="BS Computer Science"
-                        />
-                      </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Student ID / Institutional ID</Label>
+                    <div className="relative">
+                      <IdCard className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-300" />
+                      <Input 
+                        className="pl-10 h-12 bg-slate-50 border-none rounded-xl"
+                        value={formData.studentId}
+                        onChange={(e) => setFormData({...formData, studentId: e.target.value})}
+                        placeholder="2024-XXXXX"
+                      />
                     </div>
                   </div>
-                )}
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Academic Course / Department</Label>
+                    <div className="relative">
+                      <GraduationCap className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-300" />
+                      <Input 
+                        className="pl-10 h-12 bg-slate-50 border-none rounded-xl"
+                        value={formData.course}
+                        onChange={(e) => setFormData({...formData, course: e.target.value})}
+                        placeholder="BS Computer Science"
+                      />
+                    </div>
+                  </div>
+                </div>
               </CardContent>
               <CardFooter className="border-t border-slate-50 p-6 flex justify-end">
                 <Button 

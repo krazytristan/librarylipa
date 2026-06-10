@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useMemo } from 'react';
@@ -29,11 +28,10 @@ import {
   Lock,
   UserPlus,
   Trash2,
-  Mail,
   UserCheck,
   UserMinus,
-  AlertCircle,
-  Pencil
+  Pencil,
+  Mail
 } from "lucide-react";
 import { 
   AlertDialog,
@@ -63,7 +61,6 @@ export default function UserManagementPage() {
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [editingUser, setEditingUser] = useState<any>(null);
 
-  // Form States
   const [newUser, setNewUser] = useState({
     displayName: "",
     email: "",
@@ -78,7 +75,6 @@ export default function UserManagementPage() {
     course: ""
   });
 
-  // Security Gate
   const userRef = useMemo(() => {
     if (!db || !currentUser) return null;
     return doc(db, "users", currentUser.uid);
@@ -93,12 +89,9 @@ export default function UserManagementPage() {
 
   const { data: allUsers, loading: usersLoading } = useCollection<any>(usersQuery);
 
-  // Deduplicate users by email for display
   const uniqueUsers = useMemo(() => {
     if (!allUsers) return [];
     const map = new Map<string, any>();
-    
-    // Priority: admin > librarian > student
     const rolePriority: Record<string, number> = { admin: 3, librarian: 2, student: 1 };
 
     allUsers.forEach(u => {
@@ -180,8 +173,7 @@ export default function UserManagementPage() {
 
   const filteredUsers = uniqueUsers.filter(u => 
     u.email?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    u.displayName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    u.studentId?.toLowerCase().includes(searchTerm.toLowerCase())
+    u.displayName?.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
   if (profileLoading) return <div className="flex h-[80vh] items-center justify-center"><Loader2 className="h-8 w-8 animate-spin text-primary/20" /></div>;
@@ -267,7 +259,7 @@ export default function UserManagementPage() {
           <Table>
             <TableHeader className="bg-slate-50/50">
               <TableRow>
-                <TableHead className="font-bold text-[10px] uppercase tracking-widest pl-6">Member Identity</TableHead>
+                <TableHead className="font-bold text-[10px] uppercase tracking-widest pl-6">Member Identity & Email</TableHead>
                 <TableHead className="font-bold text-[10px] uppercase tracking-widest">Role</TableHead>
                 <TableHead className="text-right pr-6 font-bold text-[10px] uppercase tracking-widest">Controls</TableHead>
               </TableRow>
@@ -280,7 +272,7 @@ export default function UserManagementPage() {
                   <TableCell className="pl-6 py-4">
                     <div className="flex flex-col">
                       <span className="font-bold text-primary">{member.displayName || "Member"}</span>
-                      <span className="text-[10px] font-mono text-slate-400">ID: {member.studentId || "N/A"}</span>
+                      <span className="text-[10px] font-mono text-slate-400">{member.email}</span>
                     </div>
                   </TableCell>
                   <TableCell>
