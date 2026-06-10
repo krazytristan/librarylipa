@@ -1,14 +1,15 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { useUser, useAuth } from '@/firebase';
+import { useUser, useAuth, useFirestore, useDoc } from '@/firebase';
 import { SidebarProvider, SidebarInset, SidebarTrigger } from '@/components/ui/sidebar';
 import { AppSidebar } from '@/components/dashboard/app-sidebar';
 import { Bell, User, Loader2, ShieldCheck, LogOut, ChevronDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { signOut } from 'firebase/auth';
+import { doc } from 'firebase/firestore';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -25,12 +26,20 @@ export default function DashboardLayout({
 }) {
   const { user, loading } = useUser();
   const auth = useAuth();
+  const db = useFirestore();
   const router = useRouter();
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
     setMounted(true);
   }, []);
+
+  const userRef = useMemo(() => {
+    if (!db || !user) return null;
+    return doc(db, "users", user.uid);
+  }, [db, user]);
+
+  const { data: profile, loading: profileLoading } = useDoc<any>(userRef);
 
   useEffect(() => {
     if (!loading && !user) {
@@ -87,8 +96,10 @@ export default function DashboardLayout({
                       <User className="h-4 w-4 text-primary" />
                     </div>
                     <div className="hidden md:flex flex-col items-start">
-                      <span className="text-xs font-bold text-slate-700 leading-none mb-0.5">{user.displayName || user.email?.split('@')[0]}</span>
-                      <span className="text-[9px] font-bold text-slate-400 uppercase tracking-tighter">Verified Member</span>
+                      <span className="text-[10px] font-bold text-slate-700 leading-none mb-0.5">{user.email}</span>
+                      <span className="text-[9px] font-bold text-slate-400 uppercase tracking-tighter">
+                        {profileLoading ? 'Loading...' : (profile?.role || 'Member')}
+                      </span>
                     </div>
                     <ChevronDown className="h-3 w-3 text-slate-400" />
                   </Button>
