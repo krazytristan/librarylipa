@@ -83,6 +83,20 @@
         "imageUrl": { "type": "string" }
       },
       "required": ["bookId", "title", "reservationDate", "requestedPickupTime"]
+    },
+    "Notification": {
+      "title": "Institutional Notification",
+      "description": "A dynamic alert for students or staff regarding library activity.",
+      "type": "object",
+      "properties": {
+        "recipientId": { "type": "string", "description": "UID of the user or 'staff' for all librarians." },
+        "title": { "type": "string" },
+        "message": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "type": { "type": "string", "enum": ["reservation", "approval", "system", "return"] },
+        "read": { "type": "boolean" }
+      },
+      "required": ["recipientId", "title", "message", "createdAt", "type"]
     }
   },
   "auth": {
@@ -120,6 +134,10 @@
     "/holds/{holdId}": {
       "schema": "Reservation",
       "description": "Central registry for all active holds (Admin/Librarian view)."
+    },
+    "/notifications/{notifId}": {
+      "schema": "Notification",
+      "description": "System-wide and targeted institutional alerts."
     }
   }
 }

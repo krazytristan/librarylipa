@@ -72,5 +72,13 @@ service cloud.firestore {
       allow read: if isSignedIn() && isStaff();
       allow write: if isStaff();
     }
+
+    // Notifications
+    match /notifications/{notifId} {
+      allow read: if isSignedIn() && (resource.data.recipientId == request.auth.uid || resource.data.recipientId == 'staff' || isStaff());
+      allow create: if isSignedIn();
+      allow update: if isSignedIn() && (resource.data.recipientId == request.auth.uid || isStaff());
+      allow delete: if isStaff();
+    }
   }
 }

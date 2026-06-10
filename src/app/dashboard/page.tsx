@@ -5,11 +5,11 @@ import { useMemo, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Search, Sparkles, BookOpen, Clock, Calendar, Bell, ShieldCheck, Loader2, ArrowRight, Info } from "lucide-react";
+import { Search, Sparkles, BookOpen, Clock, Calendar, Bell, ShieldCheck, Loader2, ArrowRight, Info, BookMarked, RotateCcw } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
 import { useUser, useFirestore, useCollection, useDoc } from "@/firebase";
-import { collection, query, doc } from "firebase/firestore";
+import { collection, query, doc, where, orderBy, limit } from "firebase/firestore";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 
 export default function DashboardPage() {
@@ -45,8 +45,19 @@ export default function DashboardPage() {
     return query(collection(db, "users", user.uid, "reservations"));
   }, [db, user]);
 
+  const notificationsQuery = useMemo(() => {
+    if (!db || !user) return null;
+    return query(
+      collection(db, "notifications"),
+      where("recipientId", "==", user.uid),
+      orderBy("createdAt", "desc"),
+      limit(3)
+    );
+  }, [db, user]);
+
   const { data: borrowedItems, loading: borrowedLoading } = useCollection<any>(borrowedQuery);
   const { data: reservations, loading: reservationsLoading } = useCollection<any>(reservationsQuery);
+  const { data: alerts } = useCollection<any>(notificationsQuery);
 
   if (userLoading || profileLoading) {
     return (
@@ -64,6 +75,28 @@ export default function DashboardPage() {
       </div>
     );
   }
+
+  const formatTime = (timestamp: any) => {
+    if (!timestamp) return "...";
+    const date = timestamp.toDate ? timestamp.toDate() : new Date(timestamp);
+    const now = new Date();
+    const diff = now.getTime() - date.getTime();
+    const minutes = Math.floor(diff / 60000);
+    const hours = Math.floor(minutes / 60);
+    if (minutes < 60) return `${minutes}m ago`;
+    if (hours < 24) return `${hours}h ago`;
+    return date.toLocaleDateString();
+  };
+
+  const getIcon = (type: string) => {
+    switch (type) {
+      case 'reservation': return <BookMarked className="h-3.5 w-3.5" />;
+      case 'approval': return <ShieldCheck className="h-3.5 w-3.5" />;
+      case 'return': return <RotateCcw className="h-3.5 w-3.5" />;
+      case 'system': return <Sparkles className="h-3.5 w-3.5" />;
+      default: return <Bell className="h-3.5 w-3.5" />;
+    }
+  };
 
   return (
     <div className="space-y-10 animate-in fade-in duration-700 font-sans">
@@ -178,9 +211,21 @@ export default function DashboardPage() {
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4 pt-4 px-4 pb-4">
-              <NotificationItem title="Finals Schedule" time="2h ago" description="Library open 24/7 for exam week." icon={<Calendar className="h-3.5 w-3.5" />} />
-              <NotificationItem title="New Arrivals" time="1d ago" description="15 new CS textbooks added." icon={<Info className="h-3.5 w-3.5" />} />
-              <NotificationItem title="System Update" time="2d ago" description="AI Engine v2.5 is now live." icon={<Sparkles className="h-3.5 w-3.5" />} />
+              {alerts && alerts.length > 0 ? (
+                alerts.map(alert => (
+                  <NotificationItem 
+                    key={alert.id}
+                    title={alert.title} 
+                    time={formatTime(alert.createdAt)} 
+                    description={alert.message} 
+                    icon={getIcon(alert.type)} 
+                  />
+                ))
+              ) : (
+                <div className="py-8 text-center text-slate-300 text-[10px] font-bold uppercase tracking-widest italic">
+                  No recent alerts
+                </div>
+              )}
               <div className="pt-2">
                 <Link href="/dashboard/notifications">
                   <Button variant="ghost" className="w-full h-9 text-[9px] font-bold text-slate-400 hover:text-primary gap-2 uppercase tracking-widest rounded-lg transition-colors">

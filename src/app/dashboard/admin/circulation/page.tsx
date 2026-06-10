@@ -57,11 +57,26 @@ export default function CirculationManagement() {
     };
 
     try {
+      // 1. Convert hold to loan
       await setDoc(doc(db, "circulation", hold.id), loanData);
       await setDoc(doc(db, "users", hold.userId, "borrowed", hold.id), loanData);
+      
+      // 2. Clean up hold records
       await deleteDoc(doc(db, "holds", hold.id));
       await deleteDoc(doc(db, "users", hold.userId, "reservations", hold.id));
+      
+      // 3. Update Catalog
       await updateDoc(doc(db, "catalog", hold.bookId), { status: 'borrowed' });
+
+      // 4. Notify Student of Approval
+      await addDoc(collection(db, "notifications"), {
+        recipientId: hold.userId,
+        title: "Loan Approved",
+        message: `Your hold for "${hold.title}" has been approved. You can pick it up at the circulation desk. Due: ${loanData.dueDate}`,
+        type: "approval",
+        createdAt: serverTimestamp(),
+        read: false
+      });
 
       toast({ title: "Loan Approved", description: `Circulation started for ${hold.userName}.` });
     } catch (err) {
@@ -76,6 +91,16 @@ export default function CirculationManagement() {
       await deleteDoc(doc(db, "holds", hold.id));
       await deleteDoc(doc(db, "users", hold.userId, "reservations", hold.id));
       await updateDoc(doc(db, "catalog", hold.bookId), { status: 'available' });
+
+      // Notify Student of Disapproval
+      await addDoc(collection(db, "notifications"), {
+        recipientId: hold.userId,
+        title: "Hold Request Status",
+        message: `Unfortunately, your hold request for "${hold.title}" could not be processed at this time.`,
+        type: "system",
+        createdAt: serverTimestamp(),
+        read: false
+      });
 
       toast({ 
         variant: "destructive", 
@@ -101,16 +126,26 @@ export default function CirculationManagement() {
         imageUrl: loan.imageUrl || ""
       };
 
-      // 1. Create archival record in central history
+      // 1. Archive Records
       await addDoc(collection(db, "history"), historyData);
-      // 2. Create archival record in user personal history
       await addDoc(collection(db, "users", loan.userId, "history"), historyData);
-      // 3. Remove from central circulation registry
+      
+      // 2. Clear Active Records
       await deleteDoc(doc(db, "circulation", loan.id));
-      // 4. Remove from student's personal borrowed sub-collection
       await deleteDoc(doc(db, "users", loan.userId, "borrowed", loan.id));
-      // 5. Revert book status in the catalog to available
+      
+      // 3. Reset Catalog
       await updateDoc(doc(db, "catalog", loan.bookId), { status: 'available' });
+
+      // 4. Notify Student of Return
+      await addDoc(collection(db, "notifications"), {
+        recipientId: loan.userId,
+        title: "Item Returned Successfully",
+        message: `Thank you for returning "${loan.title}". Your record has been cleared.`,
+        type: "return",
+        createdAt: serverTimestamp(),
+        read: false
+      });
 
       toast({ 
         title: "Return Verified", 
@@ -146,17 +181,17 @@ export default function CirculationManagement() {
       </div>
 
       <Tabs defaultValue="holds" className="w-full" onValueChange={setActiveTab}>
-        <TabsList className="grid w-full md:w-[450px] grid-cols-2 mb-8 h-12 bg-slate-100 p-1.5 rounded-2xl">
-          <TabsTrigger value="holds" className="font-bold text-[10px] uppercase tracking-widest rounded-xl data-[state=active]:shadow-sm">
+        <TabsList className="grid w-full md:w-[450px] grid-cols-2 mb-8 h-12 bg-slate-100 p-1.5 rounded-lg">
+          <TabsTrigger value="holds" className="font-bold text-[10px] uppercase tracking-widest rounded-md data-[state=active]:shadow-sm">
             Active Holds ({holds?.length || 0})
           </TabsTrigger>
-          <TabsTrigger value="loans" className="font-bold text-[10px] uppercase tracking-widest rounded-xl data-[state=active]:shadow-sm">
+          <TabsTrigger value="loans" className="font-bold text-[10px] uppercase tracking-widest rounded-md data-[state=active]:shadow-sm">
             Live Loans ({loans?.length || 0})
           </TabsTrigger>
         </TabsList>
 
         <TabsContent value="holds">
-          <Card className="border-none shadow-xl shadow-slate-200/50 rounded-2xl overflow-hidden bg-white">
+          <Card className="border-none shadow-xl shadow-slate-200/50 rounded-lg overflow-hidden bg-white">
             <CardHeader className="bg-slate-50/50 border-b border-slate-100 px-6 py-5">
               <CardTitle className="text-sm font-bold flex items-center gap-2">
                 <Clock className="h-4 w-4 text-primary" /> Pending Verification Queue
@@ -225,7 +260,7 @@ export default function CirculationManagement() {
         </TabsContent>
 
         <TabsContent value="loans">
-          <Card className="border-none shadow-xl shadow-slate-200/50 rounded-2xl overflow-hidden bg-white">
+          <Card className="border-none shadow-xl shadow-slate-200/50 rounded-lg overflow-hidden bg-white">
              <CardHeader className="bg-slate-50/50 border-b border-slate-100 px-6 py-5">
               <CardTitle className="text-sm font-bold flex items-center gap-2">
                 <Users className="h-4 w-4 text-primary" /> Active Institutional Loans

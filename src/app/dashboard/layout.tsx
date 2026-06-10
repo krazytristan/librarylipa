@@ -4,13 +4,13 @@
 import { useEffect, useState, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { useUser, useAuth, useFirestore, useDoc } from '@/firebase';
+import { useUser, useAuth, useFirestore, useDoc, useCollection } from '@/firebase';
 import { SidebarProvider, SidebarInset, SidebarTrigger } from '@/components/ui/sidebar';
 import { AppSidebar } from '@/components/dashboard/app-sidebar';
-import { Bell, User, Loader2, ShieldCheck, LogOut, ChevronDown, Info, Calendar, Sparkles } from 'lucide-react';
+import { Bell, User, Loader2, ShieldCheck, LogOut, ChevronDown, Info, Calendar, Sparkles, BookMarked, RotateCcw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { signOut } from 'firebase/auth';
-import { doc } from 'firebase/firestore';
+import { doc, query, collection, where, orderBy, limit } from 'firebase/firestore';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -47,6 +47,22 @@ export default function DashboardLayout({
 
   const { data: profile, loading: profileLoading } = useDoc<any>(userRef);
 
+  // Live Notifications for Popover
+  const notificationsQuery = useMemo(() => {
+    if (!db || !user || !profile) return null;
+    const isStaff = profile.role === 'admin' || profile.role === 'librarian' || user.email === 'admin@ama.edu.ph';
+    
+    return query(
+      collection(db, "notifications"),
+      where("recipientId", "in", isStaff ? ["staff", user.uid] : [user.uid]),
+      orderBy("createdAt", "desc"),
+      limit(5)
+    );
+  }, [db, user, profile]);
+
+  const { data: notifications } = useCollection<any>(notificationsQuery);
+  const unreadCount = useMemo(() => notifications?.filter(n => !n.read).length || 0, [notifications]);
+
   useEffect(() => {
     if (!loading && !user) {
       router.push('/login');
@@ -72,6 +88,28 @@ export default function DashboardLayout({
 
   const displayRole = profileLoading ? 'Loading...' : (profile?.role || (user.email === 'admin@ama.edu.ph' ? 'admin' : 'student'));
   const fullName = profile?.displayName || user.displayName || user.email;
+
+  const formatTime = (timestamp: any) => {
+    if (!timestamp) return "...";
+    const date = timestamp.toDate ? timestamp.toDate() : new Date(timestamp);
+    const now = new Date();
+    const diff = now.getTime() - date.getTime();
+    const minutes = Math.floor(diff / 60000);
+    const hours = Math.floor(minutes / 60);
+    if (minutes < 60) return `${minutes}m ago`;
+    if (hours < 24) return `${hours}h ago`;
+    return date.toLocaleDateString();
+  };
+
+  const getIcon = (type: string) => {
+    switch (type) {
+      case 'reservation': return <BookMarked className="h-3.5 w-3.5" />;
+      case 'approval': return <ShieldCheck className="h-3.5 w-3.5" />;
+      case 'return': return <RotateCcw className="h-3.5 w-3.5" />;
+      case 'system': return <Sparkles className="h-3.5 w-3.5" />;
+      default: return <Bell className="h-3.5 w-3.5" />;
+    }
+  };
 
   return (
     <SidebarProvider>
@@ -99,7 +137,9 @@ export default function DashboardLayout({
                 <PopoverTrigger asChild>
                   <Button variant="ghost" size="icon" className="text-slate-500 hover:bg-slate-50 rounded-lg h-11 w-11 relative">
                     <Bell className="h-5 w-5" />
-                    <span className="absolute top-2.5 right-2.5 h-2 w-2 bg-primary rounded-full border-2 border-white" />
+                    {unreadCount > 0 && (
+                      <span className="absolute top-2.5 right-2.5 h-2 w-2 bg-primary rounded-full border-2 border-white" />
+                    )}
                   </Button>
                 </PopoverTrigger>
                 <PopoverContent align="end" className="w-80 p-0 rounded-lg shadow-2xl border-slate-100">
@@ -107,9 +147,21 @@ export default function DashboardLayout({
                     <h3 className="text-[11px] font-bold uppercase tracking-widest text-primary">Institutional Alerts</h3>
                   </div>
                   <div className="max-h-80 overflow-y-auto p-2">
-                    <AlertMiniItem icon={<Calendar className="h-3.5 w-3.5" />} title="Finals Schedule" desc="Library open 24/7 for exam week." time="2h ago" />
-                    <AlertMiniItem icon={<Info className="h-3.5 w-3.5" />} title="New Arrivals" desc="15 new CS textbooks added." time="1d ago" />
-                    <AlertMiniItem icon={<Sparkles className="h-3.5 w-3.5" />} title="System Update" desc="AI Engine v2.5 is now live." time="2d ago" />
+                    {notifications && notifications.length > 0 ? (
+                      notifications.map(notif => (
+                        <AlertMiniItem 
+                          key={notif.id}
+                          icon={getIcon(notif.type)} 
+                          title={notif.title} 
+                          desc={notif.message} 
+                          time={formatTime(notif.createdAt)} 
+                        />
+                      ))
+                    ) : (
+                      <div className="p-8 text-center text-slate-300 text-[10px] font-bold uppercase tracking-widest italic">
+                        No recent alerts
+                      </div>
+                    )}
                   </div>
                   <div className="p-2 border-t border-slate-50 text-center">
                     <Link href="/dashboard/notifications">
@@ -181,10 +233,10 @@ function AlertMiniItem({ icon, title, desc, time }: { icon: React.ReactNode, tit
           {icon}
         </div>
       </div>
-      <div className="space-y-0.5">
+      <div className="space-y-0.5 min-w-0">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-[11px] font-bold text-slate-900 group-hover:text-primary transition-colors">{title}</span>
-          <span className="text-[9px] font-bold text-slate-300 uppercase tracking-tighter">{time}</span>
+          <span className="text-[11px] font-bold text-slate-900 group-hover:text-primary transition-colors truncate">{title}</span>
+          <span className="text-[9px] font-bold text-slate-300 uppercase tracking-tighter shrink-0">{time}</span>
         </div>
         <p className="text-[10px] text-slate-500 font-medium leading-tight line-clamp-2">{desc}</p>
       </div>

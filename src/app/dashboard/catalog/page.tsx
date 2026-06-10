@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useMemo } from 'react';
@@ -9,7 +10,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Search, Filter, BookOpen, ExternalLink, Loader2, CalendarDays, BookMarked, Clock } from "lucide-react";
 import Image from "next/image";
 import { useFirestore, useCollection, useUser } from "@/firebase";
-import { collection, query, orderBy, doc, setDoc, updateDoc, serverTimestamp } from "firebase/firestore";
+import { collection, query, orderBy, doc, setDoc, updateDoc, serverTimestamp, addDoc } from "firebase/firestore";
 import { useToast } from "@/hooks/use-toast";
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
@@ -81,9 +82,22 @@ export default function CatalogExplorer() {
     const bookRef = doc(db, "catalog", selectedBook.id);
 
     try {
+      // 1. Create Reservation Records
       await setDoc(userResRef, reservationData);
       await setDoc(centralHoldRef, reservationData);
+      
+      // 2. Update Book Status
       await updateDoc(bookRef, { status: 'reserved' });
+
+      // 3. Notify Staff (Librarians/Admins)
+      await addDoc(collection(db, "notifications"), {
+        recipientId: 'staff',
+        title: "New Resource Hold",
+        message: `${user.displayName || 'A student'} has requested a hold for "${selectedBook.title}".`,
+        type: "reservation",
+        createdAt: serverTimestamp(),
+        read: false
+      });
 
       toast({
         title: "Resource Reserved",
@@ -117,7 +131,7 @@ export default function CatalogExplorer() {
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input 
             placeholder="Search by title, author, or ISBN..." 
-            className="pl-10 h-12 bg-white border-none shadow-sm rounded-xl"
+            className="pl-10 h-12 bg-white border-none shadow-sm rounded-lg"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
@@ -144,7 +158,7 @@ export default function CatalogExplorer() {
         ))}
       </div>
 
-      <Card className="border-none shadow-xl shadow-slate-200/50 overflow-hidden rounded-2xl bg-white">
+      <Card className="border-none shadow-xl shadow-slate-200/50 overflow-hidden rounded-lg bg-white">
         <CardHeader className="bg-slate-50/50 border-b border-slate-100 px-6 py-4">
           <CardTitle className="text-sm font-bold flex items-center gap-2 text-primary">
             <BookMarked className="h-4 w-4" /> Institutional Holdings
@@ -221,7 +235,7 @@ export default function CatalogExplorer() {
       </Card>
 
       <Dialog open={reserveDialogOpen} onOpenChange={setReserveDialogOpen}>
-        <DialogContent className="max-w-md rounded-2xl">
+        <DialogContent className="max-w-md rounded-lg">
           <DialogHeader>
             <DialogTitle className="text-primary font-bold">Schedule Reservation</DialogTitle>
             <DialogDescription className="text-xs font-medium">Specify your planned pickup date and time for verification.</DialogDescription>
@@ -233,7 +247,7 @@ export default function CatalogExplorer() {
                 <CalendarDays className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-300" />
                 <Input 
                   type="date" 
-                  className="pl-10 h-12 bg-slate-50 border-none rounded-xl"
+                  className="pl-10 h-12 bg-slate-50 border-none rounded-lg"
                   value={reservationDate}
                   onChange={(e) => setReservationDate(e.target.value)}
                   min={new Date().toISOString().split('T')[0]}
@@ -246,14 +260,14 @@ export default function CatalogExplorer() {
                 <Clock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-300" />
                 <Input 
                   type="time" 
-                  className="pl-10 h-12 bg-slate-50 border-none rounded-xl"
+                  className="pl-10 h-12 bg-slate-50 border-none rounded-lg"
                   value={reservationTime}
                   onChange={(e) => setReservationTime(e.target.value)}
                 />
               </div>
             </div>
             {selectedBook && (
-              <div className="bg-primary/5 p-4 rounded-xl border border-primary/10 flex items-center gap-3">
+              <div className="bg-primary/5 p-4 rounded-lg border border-primary/10 flex items-center gap-3">
                 <div className="relative h-12 w-8 shrink-0 rounded overflow-hidden">
                   <Image src={selectedBook.imageUrl || defaultBookCover} alt={selectedBook.title} fill className="object-cover" />
                 </div>
@@ -266,7 +280,7 @@ export default function CatalogExplorer() {
           </div>
           <DialogFooter>
             <Button 
-              className="w-full h-12 font-bold uppercase tracking-widest text-[11px] bg-primary rounded-xl"
+              className="w-full h-12 font-bold uppercase tracking-widest text-[11px] bg-primary rounded-lg"
               onClick={handleConfirmReservation}
               disabled={isReserving}
             >
