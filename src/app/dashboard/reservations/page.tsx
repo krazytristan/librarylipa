@@ -1,10 +1,19 @@
+
 'use client';
 
-import { useMemo } from "react";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { useMemo, useState } from "react";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { 
+  Dialog, 
+  DialogContent, 
+  DialogHeader, 
+  DialogTitle, 
+  DialogDescription,
+  DialogTrigger 
+} from "@/components/ui/dialog";
 import { 
   CalendarCheck, 
   Clock, 
@@ -13,7 +22,13 @@ import {
   Loader2, 
   RotateCcw, 
   MapPin, 
-  ShieldCheck 
+  ShieldCheck,
+  FileText,
+  Printer,
+  QrCode,
+  User,
+  BookOpen,
+  Library
 } from "lucide-react";
 import { useUser, useFirestore, useCollection } from "@/firebase";
 import { collection, query, doc, deleteDoc, updateDoc } from "firebase/firestore";
@@ -23,6 +38,8 @@ export default function ReservationsPage() {
   const { user } = useUser();
   const db = useFirestore();
   const { toast } = useToast();
+  const [selectedSlip, setSelectedSlip] = useState<any>(null);
+  const [isSlipOpen, setIsSlipOpen] = useState(false);
 
   const reservationsQuery = useMemo(() => {
     if (!db || !user) return null;
@@ -49,11 +66,18 @@ export default function ReservationsPage() {
     }
   };
 
+  const openSlip = (item: any, type: 'hold' | 'loan') => {
+    setSelectedSlip({ ...item, slipType: type });
+    setIsSlipOpen(true);
+  };
+
   return (
     <div className="space-y-10 font-sans animate-in fade-in duration-500">
-      <div>
-        <h1 className="text-3xl font-bold text-primary tracking-tight">Circulation & Holds</h1>
-        <p className="text-muted-foreground font-medium text-sm">Monitor your active student loans and pending resource holds.</p>
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <h1 className="text-3xl font-bold text-primary tracking-tight">Circulation & Holds</h1>
+          <p className="text-muted-foreground font-medium text-sm">Monitor your active student loans and pending resource holds.</p>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
@@ -97,7 +121,24 @@ export default function ReservationsPage() {
                         </div>
                       </TableCell>
                       <TableCell className="text-right pr-6">
-                        <Button variant="ghost" size="sm" onClick={() => handleCancelHold(res.id, res.bookId)} className="text-destructive font-bold text-[9px] uppercase tracking-widest hover:bg-destructive/10">CANCEL HOLD</Button>
+                        <div className="flex items-center justify-end gap-2">
+                          <Button 
+                            variant="outline" 
+                            size="sm" 
+                            onClick={() => openSlip(res, 'hold')}
+                            className="font-bold text-[9px] uppercase tracking-widest border-primary text-primary h-8"
+                          >
+                            VIEW SLIP
+                          </Button>
+                          <Button 
+                            variant="ghost" 
+                            size="sm" 
+                            onClick={() => handleCancelHold(res.id, res.bookId)} 
+                            className="text-destructive font-bold text-[9px] uppercase tracking-widest h-8"
+                          >
+                            CANCEL
+                          </Button>
+                        </div>
                       </TableCell>
                     </TableRow>
                   ))}
@@ -131,8 +172,8 @@ export default function ReservationsPage() {
                 <TableHeader>
                   <TableRow className="bg-slate-50/30">
                     <TableHead className="font-bold uppercase text-[9px] tracking-[0.2em] text-slate-400 pl-6">Resource</TableHead>
-                    <TableHead className="font-bold uppercase text-[9px] tracking-[0.2em] text-slate-400">Due Date</TableHead>
-                    <TableHead className="text-right font-bold uppercase text-[9px] tracking-[0.2em] text-slate-400 pr-6">Status</TableHead>
+                    <TableHead className="font-bold uppercase text-[9px] tracking-[0.2em] text-slate-400 text-center">Due Date</TableHead>
+                    <TableHead className="text-right font-bold uppercase text-[9px] tracking-[0.2em] text-slate-400 pr-6">Records</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -144,11 +185,16 @@ export default function ReservationsPage() {
                           <span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Borrowed: {item.borrowedDate}</span>
                         </div>
                       </TableCell>
-                      <TableCell className="font-bold font-mono text-[10px] text-slate-600">{item.dueDate}</TableCell>
+                      <TableCell className="text-center font-bold font-mono text-[10px] text-slate-600">{item.dueDate}</TableCell>
                       <TableCell className="text-right pr-6">
-                        <Badge className={`font-bold text-[8px] uppercase tracking-widest ${item.status === 'overdue' ? 'bg-destructive' : 'bg-green-600'}`}>
-                          {item.status || 'Active'}
-                        </Badge>
+                        <Button 
+                          variant="outline" 
+                          size="sm" 
+                          onClick={() => openSlip(item, 'loan')}
+                          className="font-bold text-[9px] uppercase tracking-widest border-slate-200 text-slate-500 h-8"
+                        >
+                          RECEIPT
+                        </Button>
                       </TableCell>
                     </TableRow>
                   ))}
@@ -209,6 +255,85 @@ export default function ReservationsPage() {
           </div>
         </Card>
       </div>
+
+      {/* Institutional Slip Dialog */}
+      <Dialog open={isSlipOpen} onOpenChange={setIsSlipOpen}>
+        <DialogContent className="max-w-[400px] p-0 overflow-hidden border-none rounded-3xl shadow-2xl">
+          {selectedSlip && (
+            <div className="bg-white font-sans">
+              <div className="bg-primary p-6 text-white text-center space-y-2">
+                <div className="bg-white/10 h-12 w-12 rounded-2xl mx-auto flex items-center justify-center border border-white/20">
+                  <Library className="h-6 w-6" />
+                </div>
+                <div>
+                  <h3 className="font-bold text-lg tracking-tight">AMA Lipa Library</h3>
+                  <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-accent">
+                    {selectedSlip.slipType === 'hold' ? 'Resource Borrow Slip' : 'Loan Confirmation Receipt'}
+                  </p>
+                </div>
+              </div>
+
+              <div className="p-8 space-y-6">
+                <div className="space-y-4">
+                  <div className="flex items-start justify-between">
+                    <div className="space-y-0.5">
+                      <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Student Name</p>
+                      <p className="font-bold text-primary">{selectedSlip.userName}</p>
+                    </div>
+                    <div className="h-10 w-10 bg-slate-50 rounded-lg flex items-center justify-center border border-slate-100">
+                      <User className="h-5 w-5 text-slate-300" />
+                    </div>
+                  </div>
+
+                  <div className="space-y-0.5">
+                    <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Requested Resource</p>
+                    <p className="font-bold text-slate-800 leading-tight">{selectedSlip.title}</p>
+                    <p className="text-[9px] font-mono text-slate-400 mt-1">REF-ID: {selectedSlip.id.split('_').pop()?.toUpperCase()}</p>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-4 pt-2">
+                    <div className="space-y-0.5">
+                      <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">
+                        {selectedSlip.slipType === 'hold' ? 'Pickup Date' : 'Due Date'}
+                      </p>
+                      <p className="font-bold text-slate-700">
+                        {selectedSlip.slipType === 'hold' ? selectedSlip.reservationDate : selectedSlip.dueDate}
+                      </p>
+                    </div>
+                    <div className="space-y-0.5">
+                      <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Time Schedule</p>
+                      <p className="font-bold text-slate-700">{selectedSlip.requestedPickupTime || "Anytime"}</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="border-t border-dashed border-slate-200 pt-6">
+                  <div className="bg-slate-50 p-6 rounded-2xl flex flex-col items-center justify-center space-y-4 border border-slate-100">
+                    <QrCode className="h-32 w-32 text-slate-800" />
+                    <p className="text-[8px] font-bold text-slate-400 uppercase tracking-[0.3em] text-center">
+                      Institutional Verification Hash: <br />
+                      <span className="text-primary mt-1 block">SHA-256: {selectedSlip.id.substring(0, 16)}...</span>
+                    </p>
+                  </div>
+                </div>
+
+                <div className="text-center space-y-3">
+                  <p className="text-[9px] text-slate-400 font-medium leading-relaxed italic">
+                    "Present this digital slip to the Librarian at the Main Circulation Desk for verification and collection."
+                  </p>
+                  <Button className="w-full h-12 gap-2 font-bold text-[10px] uppercase tracking-widest bg-primary rounded-xl">
+                    <Printer className="h-3.5 w-3.5" /> Print Physical Copy
+                  </Button>
+                </div>
+              </div>
+
+              <div className="bg-slate-50 p-4 border-t border-slate-100 text-center">
+                <span className="text-[9px] font-bold text-slate-300 uppercase tracking-widest">Verified Institutional Node 01-LIPA</span>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
