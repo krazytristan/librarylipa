@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useMemo } from 'react';
@@ -6,13 +7,18 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Search, Filter, BookOpen, ExternalLink, Loader2 } from "lucide-react";
-import { useFirestore, useCollection } from "@/firebase";
-import { collection, query, orderBy } from "firebase/firestore";
+import { useFirestore, useCollection, useUser } from "@/firebase";
+import { collection, query, orderBy, doc, setDoc, updateDoc, serverTimestamp } from "firebase/firestore";
+import { useToast } from "@/hooks/use-toast";
+import { errorEmitter } from '@/firebase/error-emitter';
+import { FirestorePermissionError } from '@/firebase/errors';
 
 export default function CatalogExplorer() {
   const [searchQuery, setSearchQuery] = useState("");
   const [activeType, setActiveType] = useState<string | null>(null);
+  const { user } = useUser();
   const db = useFirestore();
+  const { toast } = useToast();
 
   const catalogQuery = useMemo(() => {
     if (!db) return null;
@@ -30,6 +36,46 @@ export default function CatalogExplorer() {
   }) || [];
 
   const resourceTypes = ["book", "periodical", "academic paper"];
+
+  const handleReserve = async (book: any) => {
+    if (!db || !user) return;
+
+    const reservationId = `${user.uid}_${book.id}`;
+    const reservationData = {
+      bookId: book.id,
+      title: book.title,
+      userId: user.uid,
+      userName: user.displayName || "Student",
+      userEmail: user.email,
+      reservationDate: new Date().toISOString().split('T')[0],
+      queuePosition: 1,
+      createdAt: serverTimestamp()
+    };
+
+    // 1. Add to user's personal reservations
+    const userResRef = doc(db, "users", user.uid, "reservations", reservationId);
+    // 2. Add to central institutional holds
+    const centralHoldRef = doc(db, "holds", reservationId);
+    // 3. Update book status
+    const bookRef = doc(db, "catalog", book.id);
+
+    try {
+      await setDoc(userResRef, reservationData);
+      await setDoc(centralHoldRef, reservationData);
+      await updateDoc(bookRef, { status: 'reserved' });
+
+      toast({
+        title: "Resource Reserved",
+        description: `Your request for ${book.title} has been logged in the institutional queue.`
+      });
+    } catch (err) {
+      errorEmitter.emit('permission-error', new FirestorePermissionError({ 
+        path: `catalog/${book.id}`, 
+        operation: 'update',
+        requestResourceData: { status: 'reserved' }
+      }));
+    }
+  };
 
   return (
     <div className="space-y-8 font-sans animate-in fade-in duration-500">
@@ -85,7 +131,7 @@ export default function CatalogExplorer() {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {filteredCatalog.map(item => (
-            <ResourceCard key={item.id} book={item} />
+            <ResourceCard key={item.id} book={item} onReserve={() => handleReserve(item)} />
           ))}
           {filteredCatalog.length === 0 && (
             <div className="col-span-full py-24 text-center">
@@ -99,7 +145,7 @@ export default function CatalogExplorer() {
   );
 }
 
-function ResourceCard({ book }: { book: any }) {
+function ResourceCard({ book, onReserve }: { book: any, onReserve: () => void }) {
   const isAvailable = book.status === 'available';
 
   return (
@@ -135,7 +181,11 @@ function ResourceCard({ book }: { book: any }) {
         </div>
       </CardContent>
       <CardFooter className="bg-slate-50/50 p-4 border-t border-slate-50 flex gap-2">
-        <Button className="flex-1 font-bold text-[10px] h-10 shadow-md shadow-primary/10 rounded-xl" disabled={!isAvailable}>
+        <Button 
+          className="flex-1 font-bold text-[10px] h-10 shadow-md shadow-primary/10 rounded-xl" 
+          disabled={!isAvailable}
+          onClick={onReserve}
+        >
           {isAvailable ? "RESERVE RESOURCE" : "NOT AVAILABLE"}
         </Button>
         <Button variant="outline" size="icon" className="h-10 w-10 border-none bg-white shadow-sm rounded-xl">

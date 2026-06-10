@@ -7,7 +7,7 @@ service cloud.firestore {
       return request.auth != null;
     }
 
-    // Helper to check if a user document exists and get its data
+    // Helper to get user data from their profile
     function getUserData() {
       return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
     }
@@ -36,19 +36,11 @@ service cloud.firestore {
 
     // User profiles
     match /users/{userId} {
-      // Allow any signed-in user to read profiles (needed for registration lookup and institutional directory)
       allow get, list: if isSignedIn();
-      
-      // Allow creation if it's the owner (registration) or staff (pre-registration)
       allow create: if isSignedIn() && (isOwner(userId) || isStaff());
-      
-      // Allow update if owner (profile management) or staff
       allow update: if isSignedIn() && (isOwner(userId) || isStaff());
-      
-      // Allow delete for staff or if the user is claiming their pre-assigned record (email match)
       allow delete: if isSignedIn() && (isStaff() || (resource.data.email == request.auth.token.email));
 
-      // Nested collections for borrowed items and reservations
       match /borrowed/{itemId} {
         allow read, write: if isSignedIn() && (isOwner(userId) || isStaff());
       }
@@ -59,8 +51,18 @@ service cloud.firestore {
 
     // Catalog items
     match /catalog/{bookId} {
-      allow read: if true; // Publicly searchable catalog
-      allow write: if isStaff(); // Staff can manage the catalog
+      allow read: if true;
+      allow write: if isStaff() || (isSignedIn() && request.method == 'update'); // Students can update status to 'reserved'
+    }
+
+    // Central circulation management
+    match /circulation/{loanId} {
+      allow read: if isSignedIn();
+      allow write: if isStaff();
+    }
+    match /holds/{holdId} {
+      allow read: if isSignedIn();
+      allow write: if isSignedIn(); // Students can add their hold here
     }
   }
 }

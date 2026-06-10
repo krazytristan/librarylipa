@@ -40,6 +40,9 @@
       "properties": {
         "bookId": { "type": "string" },
         "title": { "type": "string" },
+        "userId": { "type": "string" },
+        "userEmail": { "type": "string" },
+        "userName": { "type": "string" },
         "dueDate": { "type": "string", "format": "date" },
         "borrowedDate": { "type": "string", "format": "date" },
         "status": { "type": "string", "enum": ["borrowed", "overdue"] }
@@ -53,6 +56,9 @@
       "properties": {
         "bookId": { "type": "string" },
         "title": { "type": "string" },
+        "userId": { "type": "string" },
+        "userEmail": { "type": "string" },
+        "userName": { "type": "string" },
         "reservationDate": { "type": "string", "format": "date" },
         "queuePosition": { "type": "number" }
       },
@@ -78,6 +84,14 @@
     "/users/{userId}/reservations/{resId}": {
       "schema": "Reservation",
       "description": "Active reservations for the user."
+    },
+    "/circulation/{loanId}": {
+      "schema": "BorrowedItem",
+      "description": "Central registry for all active loans (Admin/Librarian view)."
+    },
+    "/holds/{holdId}": {
+      "schema": "Reservation",
+      "description": "Central registry for all active holds (Admin/Librarian view)."
     }
   }
 }
