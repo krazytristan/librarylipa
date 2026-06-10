@@ -13,18 +13,7 @@ export function initializeFirebase() {
     return { firebaseApp: null as any, firestore: null as any, auth: null as any };
   }
 
-  const isConfigValid = !!firebaseConfig.apiKey && firebaseConfig.apiKey !== 'undefined';
-
-  if (!isConfigValid) {
-    console.warn(
-      "AMALipaLibrary: Firebase configuration is missing. " +
-      "Please add your NEXT_PUBLIC_FIREBASE_API_KEY and other keys to Project Settings in the sidebar."
-    );
-    // Return empty objects to prevent total app crash, 
-    // but hooks will need to handle the null states.
-    return { firebaseApp: null as any, firestore: null as any, auth: null as any };
-  }
-
+  // With the keys now provided directly in config.ts, we can initialize safely.
   try {
     const firebaseApp = getApps().length === 0 ? initializeApp(firebaseConfig) : getApp();
     const firestore = getFirestore(firebaseApp);

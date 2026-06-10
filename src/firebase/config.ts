@@ -1,14 +1,13 @@
 'use client';
 
 /**
- * Firebase configuration object using environment variables.
- * These must be set in the Firebase Studio Project Settings (sidebar).
+ * Firebase configuration object provided by the user.
  */
 export const firebaseConfig = {
-  apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
-  authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN,
-  projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
-  storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET,
-  messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID,
-  appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
+  apiKey: "AIzaSyCdeEaqevOnOrTOf2paCqN82zzSaC3DXwE",
+  authDomain: "studio-7115596940-10185.firebaseapp.com",
+  projectId: "studio-7115596940-10185",
+  storageBucket: "studio-7115596940-10185.firebasestorage.app",
+  messagingSenderId: "34640555724",
+  appId: "1:34640555724:web:d6bf98008efc1f9e279c69"
 };
