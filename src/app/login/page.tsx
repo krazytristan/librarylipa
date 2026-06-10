@@ -18,7 +18,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Library, Loader2, Sparkles, CheckCircle2, Mail, ShieldAlert } from "lucide-react"
+import { Library, Loader2, Sparkles, CheckCircle2, Mail } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
 
 export default function LoginPage() {
@@ -63,7 +63,7 @@ export default function LoginPage() {
         uid: user.uid,
         email: user.email,
         displayName: name,
-        role: email.includes('admin') ? "admin" : "student",
+        role: email.toLowerCase().includes('admin') ? "admin" : "student",
         createdAt: new Date().toISOString()
       })
 
@@ -253,17 +253,6 @@ export default function LoginPage() {
                 </svg>
                 Sign In with Google
               </Button>
-
-              <div className="p-4 bg-accent/10 border border-accent/20 rounded-xl space-y-2">
-                <div className="flex items-center gap-2 text-primary font-bold text-xs uppercase">
-                  <ShieldAlert className="h-4 w-4" />
-                  Prototype Admin Access
-                </div>
-                <p className="text-[10px] text-slate-600 font-medium">
-                  To access admin features, please **Register** an account with the email 
-                  <code className="bg-white px-1 rounded mx-1">admin@ama.edu.ph</code> and use it to sign in.
-                </p>
-              </div>
             </TabsContent>
 
             <TabsContent value="register" className="space-y-6">
