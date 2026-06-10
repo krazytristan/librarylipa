@@ -1,112 +1,264 @@
+'use client';
 
-"use client"
-
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
-import { Input } from "@/components/ui/input"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { Package, Plus, Search, MoreHorizontal, ArrowUpRight, ShieldCheck } from "lucide-react"
-import { MOCK_CATALOG } from "@/app/lib/mock-data"
+import { useState, useMemo } from 'react';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { 
+  Dialog, 
+  DialogContent, 
+  DialogHeader, 
+  DialogTitle, 
+  DialogTrigger,
+  DialogFooter
+} from "@/components/ui/dialog";
+import { 
+  Package, 
+  Plus, 
+  Search, 
+  MoreHorizontal, 
+  ArrowUpRight, 
+  ShieldCheck, 
+  Loader2,
+  Trash2
+} from "lucide-react";
+import { useFirestore, useCollection } from "@/firebase";
+import { collection, addDoc, deleteDoc, doc, query, orderBy } from "firebase/firestore";
+import { useToast } from "@/hooks/use-toast";
+import { errorEmitter } from '@/firebase/error-emitter';
+import { FirestorePermissionError } from '@/firebase/errors';
 
 export default function AdminPage() {
+  const db = useFirestore();
+  const { toast } = useToast();
+  const [searchTerm, setSearchTerm] = useState("");
+  const [isAdding, setIsAdding] = useState(false);
+
+  // Firestore Collection
+  const catalogQuery = useMemo(() => {
+    if (!db) return null;
+    return query(collection(db, "catalog"), orderBy("title", "asc"));
+  }, [db]);
+
+  const { data: catalog, loading } = useCollection<any>(catalogQuery);
+
+  // New Book State
+  const [newBook, setNewBook] = useState({
+    title: "",
+    author: "",
+    isbn: "",
+    type: "book",
+    callNumber: "",
+    location: "General Stacks",
+    status: "available",
+    summary: ""
+  });
+
+  const handleAddBook = async () => {
+    if (!db || !newBook.title) return;
+    setIsAdding(true);
+    
+    addDoc(collection(db, "catalog"), newBook)
+      .then(() => {
+        toast({ title: "Resource Added", description: `${newBook.title} is now in the catalog.` });
+        setNewBook({
+          title: "", author: "", isbn: "", type: "book",
+          callNumber: "", location: "General Stacks",
+          status: "available", summary: ""
+        });
+      })
+      .catch(async (err) => {
+        const permsError = new FirestorePermissionError({
+          path: 'catalog',
+          operation: 'create',
+          requestResourceData: newBook
+        });
+        errorEmitter.emit('permission-error', permsError);
+      })
+      .finally(() => setIsAdding(false));
+  };
+
+  const handleDelete = (id: string, title: string) => {
+    if (!db) return;
+    deleteDoc(doc(db, "catalog", id))
+      .then(() => {
+        toast({ title: "Deleted", description: `${title} removed from catalog.` });
+      })
+      .catch(async () => {
+        const permsError = new FirestorePermissionError({
+          path: `catalog/${id}`,
+          operation: 'delete'
+        });
+        errorEmitter.emit('permission-error', permsError);
+      });
+  };
+
+  const filteredCatalog = catalog?.filter(item => 
+    item.title?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    item.author?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    item.callNumber?.toLowerCase().includes(searchTerm.toLowerCase())
+  ) || [];
+
   return (
     <div className="space-y-8">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-headline font-bold text-primary">Inventory Control</h1>
-          <p className="text-muted-foreground">Librarian dashboard for collection management.</p>
+          <h1 className="text-3xl font-bold text-primary tracking-tight">Inventory Control</h1>
+          <p className="text-muted-foreground font-medium">Librarian dashboard for collection management.</p>
         </div>
-        <Button className="gap-2 h-11 px-6 font-headline">
-          <Plus className="h-5 w-5" /> Digitise New Acquisition
-        </Button>
+        
+        <Dialog>
+          <DialogTrigger asChild>
+            <Button className="gap-2 h-12 px-6 font-bold shadow-lg shadow-primary/20 bg-primary">
+              <Plus className="h-5 w-5" /> Add New Resource
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="sm:max-w-[500px]">
+            <DialogHeader>
+              <DialogTitle className="text-primary font-bold">Register New Volume</DialogTitle>
+              <DialogDescription>Add a new item to the AMALipa digital catalog.</DialogDescription>
+            </DialogHeader>
+            <div className="grid gap-4 py-4">
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-1">
+                  <label className="text-[10px] font-bold uppercase text-slate-400">Title</label>
+                  <Input value={newBook.title} onChange={e => setNewBook({...newBook, title: e.target.value})} placeholder="e.g. Design Patterns" />
+                </div>
+                <div className="space-y-1">
+                  <label className="text-[10px] font-bold uppercase text-slate-400">Author</label>
+                  <Input value={newBook.author} onChange={e => setNewBook({...newBook, author: e.target.value})} placeholder="e.g. Erich Gamma" />
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-1">
+                  <label className="text-[10px] font-bold uppercase text-slate-400">Call Number</label>
+                  <Input value={newBook.callNumber} onChange={e => setNewBook({...newBook, callNumber: e.target.value})} placeholder="QA76.64" />
+                </div>
+                <div className="space-y-1">
+                  <label className="text-[10px] font-bold uppercase text-slate-400">ISBN</label>
+                  <Input value={newBook.isbn} onChange={e => setNewBook({...newBook, isbn: e.target.value})} placeholder="978-..." />
+                </div>
+              </div>
+              <div className="space-y-1">
+                <label className="text-[10px] font-bold uppercase text-slate-400">Brief Summary</label>
+                <Input value={newBook.summary} onChange={e => setNewBook({...newBook, summary: e.target.value})} placeholder="Brief description..." />
+              </div>
+            </div>
+            <DialogFooter>
+              <Button onClick={handleAddBook} disabled={isAdding} className="w-full h-12">
+                {isAdding ? <Loader2 className="animate-spin h-4 w-4" /> : "Finalize Acquisition"}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <InventoryStat label="Total Volume" value="4,281" change="+12 this month" />
-        <InventoryStat label="Under Repair" value="18" change="Critical" isWarning />
-        <InventoryStat label="Digitized Ratio" value="64%" change="+5% vs LY" />
+        <InventoryStat label="Total Volume" value={catalog?.length.toString() || "..."} change="+4 this week" />
+        <InventoryStat label="Available" value={catalog?.filter(b => b.status === 'available').length.toString() || "..."} change="In Stock" />
+        <InventoryStat label="System Status" value="Secure" change="Institutional Active" isSecure />
       </div>
 
-      <Card>
-        <CardHeader className="flex flex-row items-center justify-between">
+      <Card className="border-none shadow-xl shadow-slate-200/50 overflow-hidden">
+        <CardHeader className="flex flex-row items-center justify-between bg-white border-b border-slate-50">
           <div>
-            <CardTitle className="font-headline">Collection Master List</CardTitle>
-            <CardDescription>Manage stock levels, location, and item conditions.</CardDescription>
+            <CardTitle className="text-xl font-bold">Collection Master List</CardTitle>
+            <CardDescription className="font-medium">Manage stock levels, location, and conditions.</CardDescription>
           </div>
-          <div className="relative w-64">
+          <div className="relative w-64 hidden md:block">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            <Input placeholder="Search catalog..." className="pl-10 h-10" />
+            <Input 
+              placeholder="Search catalog..." 
+              className="pl-10 h-11 bg-slate-50 border-none" 
+              value={searchTerm}
+              onChange={e => setSearchTerm(e.target.value)}
+            />
           </div>
         </CardHeader>
-        <CardContent>
+        <CardContent className="p-0">
           <Table>
-            <TableHeader>
+            <TableHeader className="bg-slate-50/50">
               <TableRow>
-                <TableHead>Resource & Call Number</TableHead>
-                <TableHead>Location</TableHead>
-                <TableHead>Condition</TableHead>
-                <TableHead>Availability</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
+                <TableHead className="font-bold text-xs uppercase tracking-widest pl-6">Resource & Call Number</TableHead>
+                <TableHead className="font-bold text-xs uppercase tracking-widest">Location</TableHead>
+                <TableHead className="font-bold text-xs uppercase tracking-widest">Status</TableHead>
+                <TableHead className="text-right pr-6 font-bold text-xs uppercase tracking-widest">Control</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {MOCK_CATALOG.map((item) => (
-                <TableRow key={item.id}>
-                  <TableCell>
-                    <div className="flex flex-col">
-                      <span className="font-semibold text-primary">{item.title}</span>
-                      <span className="text-[10px] font-mono text-muted-foreground">{item.callNumber}</span>
-                    </div>
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex items-center gap-2">
-                      <ShieldCheck className="h-3.5 w-3.5 text-accent" />
-                      <span className="text-sm font-medium">{item.location}</span>
-                    </div>
-                  </TableCell>
-                  <TableCell>
-                    <Badge variant="secondary" className="bg-green-100 text-green-700 hover:bg-green-100">Pristine</Badge>
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex items-center gap-2">
-                      <div className={`h-2 w-2 rounded-full ${item.available ? 'bg-green-500' : 'bg-destructive'}`} />
-                      <span className="text-xs">{item.available ? 'In Stock' : 'Out'}</span>
-                    </div>
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <Button variant="ghost" size="icon">
-                      <MoreHorizontal className="h-4 w-4" />
-                    </Button>
+              {loading ? (
+                <TableRow>
+                  <TableCell colSpan={4} className="text-center py-12">
+                    <Loader2 className="h-8 w-8 animate-spin mx-auto text-primary/20" />
                   </TableCell>
                 </TableRow>
-              ))}
+              ) : filteredCatalog.length > 0 ? (
+                filteredCatalog.map((item) => (
+                  <TableRow key={item.id} className="hover:bg-slate-50/50 transition-colors">
+                    <TableCell className="pl-6 py-4">
+                      <div className="flex flex-col">
+                        <span className="font-bold text-primary">{item.title}</span>
+                        <span className="text-[10px] font-mono font-bold text-slate-400 uppercase tracking-tighter">{item.callNumber || "NO-CALL-NO"}</span>
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex items-center gap-2">
+                        <ShieldCheck className="h-3.5 w-3.5 text-accent" />
+                        <span className="text-sm font-bold text-slate-600">{item.location}</span>
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant={item.status === 'available' ? 'default' : 'secondary'} className={`text-[10px] uppercase font-bold tracking-widest ${item.status === 'available' ? 'bg-green-600' : 'bg-amber-500'}`}>
+                        {item.status}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="text-right pr-6">
+                      <Button 
+                        variant="ghost" 
+                        size="icon" 
+                        className="text-slate-300 hover:text-destructive transition-colors"
+                        onClick={() => handleDelete(item.id, item.title)}
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </TableCell>
+                  </TableRow>
+                ))
+              ) : (
+                <TableRow>
+                  <TableCell colSpan={4} className="text-center py-20 text-slate-400 font-bold">
+                    No resources found in the archives.
+                  </TableCell>
+                </TableRow>
+              )}
             </TableBody>
           </Table>
         </CardContent>
       </Card>
     </div>
-  )
+  );
 }
 
-function InventoryStat({ label, value, change, isWarning = false }: { label: string, value: string, change: string, isWarning?: boolean }) {
+function InventoryStat({ label, value, change, isSecure = false }: { label: string, value: string, change: string, isSecure?: boolean }) {
   return (
-    <Card className="bg-white">
+    <Card className="bg-white border-none shadow-lg">
       <CardContent className="pt-6">
         <div className="flex justify-between items-start">
           <div>
-            <p className="text-sm font-medium text-muted-foreground uppercase tracking-wider">{label}</p>
-            <h3 className="text-3xl font-headline font-bold mt-1 text-primary">{value}</h3>
+            <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">{label}</p>
+            <h3 className="text-3xl font-bold mt-1 text-primary">{value}</h3>
           </div>
-          <div className={`p-2 rounded-lg ${isWarning ? 'bg-destructive/10' : 'bg-accent/10'}`}>
-            <Package className={`h-5 w-5 ${isWarning ? 'text-destructive' : 'text-accent'}`} />
+          <div className={`p-2.5 rounded-xl ${isSecure ? 'bg-green-50' : 'bg-primary/5'}`}>
+            <Package className={`h-5 w-5 ${isSecure ? 'text-green-600' : 'text-primary'}`} />
           </div>
         </div>
         <div className="flex items-center gap-1 mt-4">
-          <ArrowUpRight className={`h-3 w-3 ${isWarning ? 'text-destructive' : 'text-green-500'}`} />
-          <span className={`text-xs font-bold ${isWarning ? 'text-destructive' : 'text-green-500'}`}>{change}</span>
+          <ArrowUpRight className="h-3 w-3 text-accent" />
+          <span className="text-[10px] font-bold text-accent uppercase tracking-widest">{change}</span>
         </div>
       </CardContent>
     </Card>
-  )
+  );
 }

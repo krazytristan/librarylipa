@@ -64,6 +64,12 @@
     scrollbar-width: none !important;
     -ms-overflow-style: none !important;
   }
+
+  /* Specific Scrollbar Removal for containers */
+  div, main, section, aside, nav {
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
+  }
 }
 
 @layer utilities {
