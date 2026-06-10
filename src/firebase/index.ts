@@ -7,17 +7,18 @@ import { firebaseConfig } from './config';
 
 /**
  * Initializes Firebase services safely.
- * Checks for a valid API Key to prevent startup crashes.
+ * Prevents crashes if configuration is missing in environment variables.
  */
 export function initializeFirebase() {
   if (typeof window === 'undefined') {
     return { firebaseApp: null as any, firestore: null as any, auth: null as any };
   }
 
+  // Check if API key is present and not the literal string "undefined"
   const isConfigValid = firebaseConfig.apiKey && firebaseConfig.apiKey !== '' && firebaseConfig.apiKey !== 'undefined';
 
   if (!isConfigValid) {
-    console.warn("AMALipaLibrary: Firebase configuration is incomplete. Please check your environment variables in Project Settings.");
+    console.warn("AMALipaLibrary: Firebase configuration is missing. Add your API keys to Project Settings in the sidebar to enable login.");
     return { firebaseApp: null as any, firestore: null as any, auth: null as any };
   }
 

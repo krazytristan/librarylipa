@@ -29,11 +29,21 @@
     --input: 214.3 31.8% 91.4%;
     --ring: 0 74% 25%;
     --radius: 0.75rem;
+
+    /* Sidebar Variables */
+    --sidebar-background: 222 47% 11%;
+    --sidebar-foreground: 210 40% 98%;
+    --sidebar-primary: 0 74% 25%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 48 96% 53%;
+    --sidebar-accent-foreground: 222 47% 11%;
+    --sidebar-border: 222 47% 15%;
+    --sidebar-ring: 0 74% 25%;
   }
 }
 
 @layer base {
-  /* Aggressive Global Scrollbar Removal for Pro UI */
+  /* Aggressive Global Scrollbar Removal for Software-like UI */
   html, body {
     scrollbar-width: none !important; /* Firefox */
     -ms-overflow-style: none !important;  /* IE/Edge */
