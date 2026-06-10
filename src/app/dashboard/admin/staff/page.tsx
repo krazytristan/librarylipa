@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useMemo } from 'react';
@@ -118,7 +119,8 @@ export default function UserManagementPage() {
         setNewUser({ displayName: "", email: "", studentId: "", role: "student", course: "" });
         setIsAddOpen(false);
       })
-      .catch(() => {
+      .catch((err) => {
+        console.error("Add error:", err);
         errorEmitter.emit('permission-error', new FirestorePermissionError({ path: 'users', operation: 'create', requestResourceData: newUser }));
       })
       .finally(() => setIsAdding(false));

@@ -29,7 +29,7 @@ service cloud.firestore {
     // User profiles
     match /users/{userId} {
       allow read: if isSignedIn() && (isOwner(userId) || isStaff());
-      allow create: if isSignedIn() && isOwner(userId);
+      allow create: if isSignedIn() && (isOwner(userId) || isAdmin());
       allow update: if isSignedIn() && (isOwner(userId) || isAdmin());
       allow delete: if isAdmin();
 
