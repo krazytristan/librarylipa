@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useMemo, useEffect } from 'react';
@@ -22,6 +21,7 @@ export default function DashboardPage() {
 
   const { data: profile, loading: profileLoading } = useDoc<any>(userRef);
 
+  // Auto-Redirection for Admins landing on student dashboard
   useEffect(() => {
     if (!profileLoading && profile?.role === 'admin') {
       router.push('/dashboard/admin');

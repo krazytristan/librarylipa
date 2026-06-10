@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useEffect } from "react"
@@ -53,7 +52,8 @@ export default function LoginPage() {
       const userSnap = await getDoc(userRef)
       const userData = userSnap.data()
 
-      if (userData?.role === 'admin') {
+      // Institutional Redirection Logic
+      if (userData?.role === 'admin' || email.toLowerCase() === 'admin@ama.edu.ph') {
         router.push("/dashboard/admin")
       } else {
         router.push("/dashboard")
