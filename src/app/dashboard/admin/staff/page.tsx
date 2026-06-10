@@ -31,7 +31,9 @@ import {
   Trash2,
   Pencil,
   ShieldAlert,
-  Info
+  Info,
+  KeyRound,
+  Mail
 } from "lucide-react";
 import { 
   AlertDialog,
@@ -44,14 +46,16 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { useFirestore, useCollection, useUser, useDoc } from "@/firebase";
+import { useFirestore, useCollection, useUser, useDoc, useAuth } from "@/firebase";
 import { collection, updateDoc, doc, query, orderBy, addDoc, serverTimestamp, deleteDoc } from "firebase/firestore";
+import { sendPasswordResetEmail } from "firebase/auth";
 import { useToast } from "@/hooks/use-toast";
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
 
 export default function UserManagementPage() {
   const { user: currentUser } = useUser();
+  const auth = useAuth();
   const db = useFirestore();
   const { toast } = useToast();
   const [searchTerm, setSearchTerm] = useState("");
@@ -60,6 +64,7 @@ export default function UserManagementPage() {
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [editingUser, setEditingUser] = useState<any>(null);
+  const [isResetting, setIsResetting] = useState<string | null>(null);
 
   const [newUser, setNewUser] = useState({
     displayName: "",
@@ -104,7 +109,7 @@ export default function UserManagementPage() {
     if (!db || !newUser.email || !newUser.displayName) return;
     const exists = allUsers?.some(u => u.email?.toLowerCase() === newUser.email.toLowerCase());
     if (exists) {
-      toast({ variant: "destructive", title: "Error", description: "This email is already registered." });
+      toast({ variant: "destructive", title: "Registration Error", description: "Email already exists in registry." });
       return;
     }
     setIsAdding(true);
@@ -114,7 +119,7 @@ export default function UserManagementPage() {
       email: newUser.email.toLowerCase() 
     })
       .then(() => {
-        toast({ title: "Success", description: "Member registered successfully. Instruct them to register on the login page to set their password." });
+        toast({ title: "Member Registered", description: "Record created. Member must now register to set their password." });
         setNewUser({ displayName: "", email: "", studentId: "", role: "student", course: "" });
         setIsAddOpen(false);
       })
@@ -145,6 +150,19 @@ export default function UserManagementPage() {
       .catch(() => {
         errorEmitter.emit('permission-error', new FirestorePermissionError({ path: `users/${targetUserId}`, operation: 'delete' }));
       });
+  };
+
+  const handleSendResetEmail = async (email: string, userId: string) => {
+    if (!auth || !email) return;
+    setIsResetting(userId);
+    try {
+      await sendPasswordResetEmail(auth, email);
+      toast({ title: "Reset Link Sent", description: `A password setup email has been dispatched to ${email}.` });
+    } catch (err: any) {
+      toast({ variant: "destructive", title: "Error", description: err.message });
+    } finally {
+      setIsResetting(null);
+    }
   };
 
   const openEdit = (user: any) => {
@@ -179,8 +197,8 @@ export default function UserManagementPage() {
     <div className="space-y-8 animate-in fade-in duration-500 font-sans">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-primary tracking-tight">User Management</h1>
-          <p className="text-muted-foreground font-medium text-sm">Control institutional access and member roles.</p>
+          <h1 className="text-3xl font-bold text-primary tracking-tight">Institutional Registry</h1>
+          <p className="text-muted-foreground font-medium text-sm">Manage member access, roles, and security protocols.</p>
         </div>
         
         <Dialog open={isAddOpen} onOpenChange={setIsAddOpen}>
@@ -189,33 +207,35 @@ export default function UserManagementPage() {
               <UserPlus className="h-5 w-5" /> Add New Member
             </Button>
           </DialogTrigger>
-          <DialogContent>
+          <DialogContent className="max-w-md">
             <DialogHeader>
               <DialogTitle>Register Member</DialogTitle>
-              <DialogDescription>Add a new student or staff record to the database.</DialogDescription>
+              <DialogDescription>Add a student or staff record to the database.</DialogDescription>
             </DialogHeader>
             <div className="grid gap-4 py-4">
-              <div className="bg-slate-50 p-4 rounded-lg border border-slate-100 flex gap-3 items-start">
+              <div className="bg-slate-50 p-4 rounded-xl border border-slate-100 flex gap-3 items-start">
                 <Info className="h-4 w-4 text-primary shrink-0 mt-0.5" />
-                <p className="text-[10px] text-slate-500 font-medium leading-relaxed">
-                  <strong>Note:</strong> Manually added users must go to the login page and <strong>Register</strong> with this email to set their personal password.
+                <p className="text-[10px] text-slate-500 font-bold leading-relaxed">
+                  <strong>Password Policy:</strong> For security, the system doesn't allow admins to set passwords. Newly added members must click "Register" on the login page to set their credentials.
                 </p>
               </div>
-              <Input placeholder="Full Name" value={newUser.displayName} onChange={e => setNewUser({...newUser, displayName: e.target.value})} />
-              <Input placeholder="Institutional Email" value={newUser.email} onChange={e => setNewUser({...newUser, email: e.target.value})} />
-              <Input placeholder="Student/Employee ID" value={newUser.studentId} onChange={e => setNewUser({...newUser, studentId: e.target.value})} />
-              <Select value={newUser.role} onValueChange={v => setNewUser({...newUser, role: v})}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="student">Student</SelectItem>
-                  <SelectItem value="librarian">Librarian</SelectItem>
-                  <SelectItem value="admin">Administrator</SelectItem>
-                </SelectContent>
-              </Select>
+              <div className="space-y-4">
+                <Input placeholder="Full Name" value={newUser.displayName} onChange={e => setNewUser({...newUser, displayName: e.target.value})} />
+                <Input placeholder="Institutional Email" value={newUser.email} onChange={e => setNewUser({...newUser, email: e.target.value})} />
+                <Input placeholder="Student/Employee ID" value={newUser.studentId} onChange={e => setNewUser({...newUser, studentId: e.target.value})} />
+                <Select value={newUser.role} onValueChange={v => setNewUser({...newUser, role: v})}>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="student">Student</SelectItem>
+                    <SelectItem value="librarian">Librarian</SelectItem>
+                    <SelectItem value="admin">Administrator</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
             </div>
             <DialogFooter>
-              <Button onClick={handleAddUser} disabled={isAdding} className="w-full h-12">
-                {isAdding ? <Loader2 className="animate-spin h-4 w-4" /> : "Complete Registration"}
+              <Button onClick={handleAddUser} disabled={isAdding} className="w-full h-12 font-bold uppercase tracking-widest text-[11px]">
+                {isAdding ? <Loader2 className="animate-spin h-4 w-4" /> : "Complete Registry"}
               </Button>
             </DialogFooter>
           </DialogContent>
@@ -247,14 +267,14 @@ export default function UserManagementPage() {
             </div>
           </div>
           <DialogFooter>
-            <Button onClick={handleUpdateUser} className="w-full h-12" disabled={isUpdating === editingUser?.id}>
+            <Button onClick={handleUpdateUser} className="w-full h-12 font-bold uppercase text-[11px]" disabled={isUpdating === editingUser?.id}>
               {isUpdating === editingUser?.id ? <Loader2 className="animate-spin h-4 w-4" /> : "Save Changes"}
             </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
 
-      <Card className="border-none shadow-xl shadow-slate-200/50 overflow-hidden">
+      <Card className="border-none shadow-xl shadow-slate-200/50 overflow-hidden rounded-2xl">
         <CardHeader className="flex flex-col md:flex-row md:items-center justify-between bg-white border-b border-slate-50 px-6 py-5 gap-4">
           <div className="relative w-full md:w-80">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -267,7 +287,7 @@ export default function UserManagementPage() {
               <TableRow>
                 <TableHead className="font-bold text-[10px] uppercase tracking-widest pl-6">Member Identity</TableHead>
                 <TableHead className="font-bold text-[10px] uppercase tracking-widest">Role</TableHead>
-                <TableHead className="text-right pr-6 font-bold text-[10px] uppercase tracking-widest">Control</TableHead>
+                <TableHead className="text-right pr-6 font-bold text-[10px] uppercase tracking-widest">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -282,28 +302,37 @@ export default function UserManagementPage() {
                     </div>
                   </TableCell>
                   <TableCell>
-                    <Badge variant={member.role === 'admin' ? 'default' : 'secondary'} className="text-[9px] uppercase font-bold tracking-widest">
+                    <Badge variant={member.role === 'admin' ? 'default' : 'secondary'} className="text-[9px] uppercase font-bold tracking-widest px-3">
                       {member.role}
                     </Badge>
                   </TableCell>
                   <TableCell className="text-right pr-6">
                     {member.email?.toLowerCase() !== 'admin@ama.edu.ph' && member.uid !== currentUser?.uid && (
-                      <div className="flex items-center justify-end gap-2">
-                        <Button variant="ghost" size="icon" className="text-slate-300 hover:text-primary" onClick={() => openEdit(member)}>
-                          <Pencil className="h-4 w-4" />
+                      <div className="flex items-center justify-end gap-1">
+                        <Button 
+                          variant="ghost" 
+                          size="icon" 
+                          className="text-slate-300 hover:text-primary h-8 w-8" 
+                          onClick={() => handleSendResetEmail(member.email, member.id)}
+                          disabled={isResetting === member.id}
+                        >
+                          {isResetting === member.id ? <Loader2 className="h-3 w-3 animate-spin" /> : <KeyRound className="h-3.5 w-3.5" />}
+                        </Button>
+                        <Button variant="ghost" size="icon" className="text-slate-300 hover:text-primary h-8 w-8" onClick={() => openEdit(member)}>
+                          <Pencil className="h-3.5 w-3.5" />
                         </Button>
                         <AlertDialog>
                           <AlertDialogTrigger asChild>
-                            <Button variant="ghost" size="icon" className="text-slate-300 hover:text-destructive"><Trash2 className="h-4 w-4" /></Button>
+                            <Button variant="ghost" size="icon" className="text-slate-300 hover:text-destructive h-8 w-8"><Trash2 className="h-3.5 w-3.5" /></Button>
                           </AlertDialogTrigger>
                           <AlertDialogContent>
                             <AlertDialogHeader>
-                              <AlertDialogTitle className="flex items-center gap-2"><ShieldAlert className="h-5 w-5 text-destructive" /> Confirm Deletion</AlertDialogTitle>
-                              <AlertDialogDescription>Remove {member.displayName} from the institutional database?</AlertDialogDescription>
+                              <AlertDialogTitle className="flex items-center gap-2"><ShieldAlert className="h-5 w-5 text-destructive" /> Permanent Deletion</AlertDialogTitle>
+                              <AlertDialogDescription>Remove {member.displayName} from the institutional database? This action is irreversible.</AlertDialogDescription>
                             </AlertDialogHeader>
                             <AlertDialogFooter>
                               <AlertDialogCancel>Abort</AlertDialogCancel>
-                              <AlertDialogAction onClick={() => handleDeleteUser(member.id)} className="bg-destructive">Confirm Delete</AlertDialogAction>
+                              <AlertDialogAction onClick={() => handleDeleteUser(member.id)} className="bg-destructive hover:bg-destructive/90">Confirm Delete</AlertDialogAction>
                             </AlertDialogFooter>
                           </AlertDialogContent>
                         </AlertDialog>

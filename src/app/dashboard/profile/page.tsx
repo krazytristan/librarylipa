@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { 
   User, 
   Mail, 
@@ -15,19 +16,27 @@ import {
   IdCard, 
   Save, 
   Loader2,
-  Lock
+  Lock,
+  KeyRound,
+  Eye,
+  EyeOff
 } from "lucide-react";
-import { useUser, useFirestore, useDoc } from "@/firebase";
+import { useUser, useFirestore, useDoc, useAuth } from "@/firebase";
 import { doc, updateDoc, serverTimestamp } from "firebase/firestore";
+import { updatePassword } from "firebase/auth";
 import { useToast } from "@/hooks/use-toast";
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
 
 export default function ProfilePage() {
   const { user } = useUser();
+  const auth = useAuth();
   const db = useFirestore();
   const { toast } = useToast();
+  
   const [isSaving, setIsSaving] = useState(false);
+  const [isUpdatingPassword, setIsUpdatingPassword] = useState(false);
+  const [showPass, setShowPass] = useState(false);
 
   // Firestore Document Reference
   const userRef = useMemo(() => {
@@ -37,11 +46,16 @@ export default function ProfilePage() {
 
   const { data: profile, loading: profileLoading } = useDoc<any>(userRef);
 
-  // Form State
+  // Form States
   const [formData, setFormData] = useState({
     displayName: "",
     studentId: "",
     course: "",
+  });
+
+  const [passwordForm, setPasswordForm] = useState({
+    newPassword: "",
+    confirmPassword: ""
   });
 
   // Sync profile data to form when loaded
@@ -58,28 +72,37 @@ export default function ProfilePage() {
   const handleUpdateProfile = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!db || !user || !userRef) return;
-    
     setIsSaving(true);
-    
     updateDoc(userRef, {
       ...formData,
       updatedAt: serverTimestamp()
     })
       .then(() => {
-        toast({ 
-          title: "Profile Updated", 
-          description: "Your institutional records have been successfully synchronized." 
-        });
+        toast({ title: "Profile Updated", description: "Your institutional records have been synchronized." });
       })
-      .catch(async (err) => {
-        const permsError = new FirestorePermissionError({
-          path: `users/${user.uid}`,
-          operation: 'update',
-          requestResourceData: formData
-        });
-        errorEmitter.emit('permission-error', permsError);
+      .catch(async () => {
+        errorEmitter.emit('permission-error', new FirestorePermissionError({ path: `users/${user.uid}`, operation: 'update', requestResourceData: formData }));
       })
       .finally(() => setIsSaving(false));
+  };
+
+  const handleUpdatePassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!auth?.currentUser) return;
+    if (passwordForm.newPassword !== passwordForm.confirmPassword) {
+      toast({ variant: "destructive", title: "Mismatch", description: "Passwords do not match." });
+      return;
+    }
+    setIsUpdatingPassword(true);
+    try {
+      await updatePassword(auth.currentUser, passwordForm.newPassword);
+      toast({ title: "Password Secured", description: "Your login credentials have been updated." });
+      setPasswordForm({ newPassword: "", confirmPassword: "" });
+    } catch (err: any) {
+      toast({ variant: "destructive", title: "Security Error", description: err.message });
+    } finally {
+      setIsUpdatingPassword(false);
+    }
   };
 
   if (profileLoading) {
@@ -96,7 +119,7 @@ export default function ProfilePage() {
     <div className="max-w-4xl mx-auto space-y-8 animate-in fade-in duration-500 font-sans">
       <div>
         <h1 className="text-3xl font-bold text-primary tracking-tight">Institutional Profile</h1>
-        <p className="text-muted-foreground font-medium text-sm">Manage your campus identity and academic credentials.</p>
+        <p className="text-muted-foreground font-medium text-sm">Manage your academic identity and security credentials.</p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -141,65 +164,115 @@ export default function ProfilePage() {
 
         {/* Edit Form */}
         <div className="lg:col-span-2">
-          <form onSubmit={handleUpdateProfile}>
-            <Card className="border-none shadow-xl shadow-slate-200/50 bg-white rounded-2xl">
-              <CardHeader>
-                <CardTitle className="text-lg font-bold">Personal Metadata</CardTitle>
-                <CardDescription className="text-xs font-medium">Update your display name and academic details.</CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-6">
-                <div className="space-y-2">
-                  <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Full Name</Label>
-                  <div className="relative">
-                    <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-300" />
-                    <Input 
-                      className="pl-10 h-12 bg-slate-50 border-none rounded-xl"
-                      value={formData.displayName}
-                      onChange={(e) => setFormData({...formData, displayName: e.target.value})}
-                      placeholder="e.g. Juan Dela Cruz"
-                    />
-                  </div>
-                </div>
+          <Tabs defaultValue="metadata" className="w-full">
+            <TabsList className="grid w-full grid-cols-2 mb-6 h-12 bg-slate-100 p-1 rounded-xl">
+              <TabsTrigger value="metadata" className="font-bold text-xs uppercase tracking-widest">Metadata</TabsTrigger>
+              <TabsTrigger value="security" className="font-bold text-xs uppercase tracking-widest">Security</TabsTrigger>
+            </TabsList>
+            
+            <TabsContent value="metadata">
+              <form onSubmit={handleUpdateProfile}>
+                <Card className="border-none shadow-xl shadow-slate-200/50 bg-white rounded-2xl">
+                  <CardHeader>
+                    <CardTitle className="text-lg font-bold">Academic Identity</CardTitle>
+                    <CardDescription className="text-xs font-medium">Update your display name and campus details.</CardDescription>
+                  </CardHeader>
+                  <CardContent className="space-y-6">
+                    <div className="space-y-2">
+                      <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Full Name</Label>
+                      <div className="relative">
+                        <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-300" />
+                        <Input 
+                          className="pl-10 h-12 bg-slate-50 border-none rounded-xl"
+                          value={formData.displayName}
+                          onChange={(e) => setFormData({...formData, displayName: e.target.value})}
+                          placeholder=" Juan Dela Cruz"
+                        />
+                      </div>
+                    </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div className="space-y-2">
-                    <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Institutional ID</Label>
-                    <div className="relative">
-                      <IdCard className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-300" />
-                      <Input 
-                        className="pl-10 h-12 bg-slate-50 border-none rounded-xl"
-                        value={formData.studentId}
-                        onChange={(e) => setFormData({...formData, studentId: e.target.value})}
-                        placeholder="2024-XXXXX"
-                      />
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      <div className="space-y-2">
+                        <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Institutional ID</Label>
+                        <div className="relative">
+                          <IdCard className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-300" />
+                          <Input 
+                            className="pl-10 h-12 bg-slate-50 border-none rounded-xl"
+                            value={formData.studentId}
+                            onChange={(e) => setFormData({...formData, studentId: e.target.value})}
+                          />
+                        </div>
+                      </div>
+                      <div className="space-y-2">
+                        <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Department</Label>
+                        <div className="relative">
+                          <GraduationCap className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-300" />
+                          <Input 
+                            className="pl-10 h-12 bg-slate-50 border-none rounded-xl"
+                            value={formData.course}
+                            onChange={(e) => setFormData({...formData, course: e.target.value})}
+                          />
+                        </div>
+                      </div>
                     </div>
-                  </div>
-                  <div className="space-y-2">
-                    <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Department/Course</Label>
-                    <div className="relative">
-                      <GraduationCap className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-300" />
-                      <Input 
-                        className="pl-10 h-12 bg-slate-50 border-none rounded-xl"
-                        value={formData.course}
-                        onChange={(e) => setFormData({...formData, course: e.target.value})}
-                        placeholder="BS Computer Science"
-                      />
+                  </CardContent>
+                  <CardFooter className="border-t border-slate-50 p-6 flex justify-end">
+                    <Button type="submit" disabled={isSaving} className="h-12 px-8 font-bold shadow-lg shadow-primary/20 bg-primary">
+                      {isSaving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
+                      Sync Profile
+                    </Button>
+                  </CardFooter>
+                </Card>
+              </form>
+            </TabsContent>
+
+            <TabsContent value="security">
+              <form onSubmit={handleUpdatePassword}>
+                <Card className="border-none shadow-xl shadow-slate-200/50 bg-white rounded-2xl">
+                  <CardHeader>
+                    <CardTitle className="text-lg font-bold">Credential Management</CardTitle>
+                    <CardDescription className="text-xs font-medium">Update your institutional login password.</CardDescription>
+                  </CardHeader>
+                  <CardContent className="space-y-6">
+                    <div className="space-y-2">
+                      <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-400">New Password</Label>
+                      <div className="relative">
+                        <KeyRound className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-300" />
+                        <Input 
+                          type={showPass ? "text" : "password"}
+                          className="pl-10 pr-10 h-12 bg-slate-50 border-none rounded-xl"
+                          value={passwordForm.newPassword}
+                          onChange={(e) => setPasswordForm({...passwordForm, newPassword: e.target.value})}
+                          required
+                        />
+                        <button type="button" onClick={() => setShowPass(!showPass)} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-300">
+                          {showPass ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                        </button>
+                      </div>
                     </div>
-                  </div>
-                </div>
-              </CardContent>
-              <CardFooter className="border-t border-slate-50 p-6 flex justify-end">
-                <Button 
-                  type="submit" 
-                  disabled={isSaving}
-                  className="h-12 px-8 gap-2 font-bold shadow-lg shadow-primary/20 bg-primary"
-                >
-                  {isSaving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
-                  Synchronize Profile
-                </Button>
-              </CardFooter>
-            </Card>
-          </form>
+                    <div className="space-y-2">
+                      <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Confirm Password</Label>
+                      <div className="relative">
+                        <KeyRound className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-300" />
+                        <Input 
+                          type={showPass ? "text" : "password"}
+                          className="pl-10 pr-10 h-12 bg-slate-50 border-none rounded-xl"
+                          value={passwordForm.confirmPassword}
+                          onChange={(e) => setPasswordForm({...passwordForm, confirmPassword: e.target.value})}
+                          required
+                        />
+                      </div>
+                    </div>
+                  </CardContent>
+                  <CardFooter className="border-t border-slate-50 p-6 flex justify-end">
+                    <Button type="submit" disabled={isUpdatingPassword} className="h-12 px-8 font-bold shadow-lg shadow-primary/20 bg-primary">
+                      {isUpdatingPassword ? <Loader2 className="h-4 w-4 animate-spin" /> : "Secure Account"}
+                    </Button>
+                  </CardFooter>
+                </Card>
+              </form>
+            </TabsContent>
+          </Tabs>
         </div>
       </div>
     </div>
