@@ -18,6 +18,12 @@
       "description": "Student researching with a laptop in a library",
       "imageUrl": "https://picsum.photos/seed/student/800/600",
       "imageHint": "student studying"
+    },
+    {
+      "id": "default-book",
+      "description": "Generic academic book cover",
+      "imageUrl": "https://picsum.photos/seed/bookcover/400/600",
+      "imageHint": "book cover"
     }
   ]
 }

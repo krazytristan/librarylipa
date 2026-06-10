@@ -25,6 +25,7 @@
         "title": { "type": "string" },
         "author": { "type": "string" },
         "isbn": { "type": "string" },
+        "imageUrl": { "type": "string", "description": "URL of the resource cover image." },
         "type": { "type": "string", "enum": ["book", "periodical", "academic paper"] },
         "callNumber": { "type": "string" },
         "location": { "type": "string" },
@@ -45,7 +46,8 @@
         "userName": { "type": "string" },
         "dueDate": { "type": "string", "format": "date" },
         "borrowedDate": { "type": "string", "format": "date" },
-        "status": { "type": "string", "enum": ["borrowed", "overdue"] }
+        "status": { "type": "string", "enum": ["borrowed", "overdue"] },
+        "imageUrl": { "type": "string" }
       },
       "required": ["bookId", "title", "dueDate", "status"]
     },
@@ -60,7 +62,8 @@
         "userEmail": { "type": "string" },
         "userName": { "type": "string" },
         "reservationDate": { "type": "string", "format": "date" },
-        "queuePosition": { "type": "number" }
+        "queuePosition": { "type": "number" },
+        "imageUrl": { "type": "string" }
       },
       "required": ["bookId", "title", "reservationDate"]
     }

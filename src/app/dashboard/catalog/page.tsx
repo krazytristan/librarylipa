@@ -7,11 +7,13 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Search, Filter, BookOpen, ExternalLink, Loader2 } from "lucide-react";
+import Image from "next/image";
 import { useFirestore, useCollection, useUser } from "@/firebase";
 import { collection, query, orderBy, doc, setDoc, updateDoc, serverTimestamp } from "firebase/firestore";
 import { useToast } from "@/hooks/use-toast";
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
+import { PlaceHolderImages } from "@/lib/placeholder-images";
 
 export default function CatalogExplorer() {
   const [searchQuery, setSearchQuery] = useState("");
@@ -49,14 +51,12 @@ export default function CatalogExplorer() {
       userEmail: user.email,
       reservationDate: new Date().toISOString().split('T')[0],
       queuePosition: 1,
-      createdAt: serverTimestamp()
+      createdAt: serverTimestamp(),
+      imageUrl: book.imageUrl || ""
     };
 
-    // 1. Add to user's personal reservations
     const userResRef = doc(db, "users", user.uid, "reservations", reservationId);
-    // 2. Add to central institutional holds
     const centralHoldRef = doc(db, "holds", reservationId);
-    // 3. Update book status
     const bookRef = doc(db, "catalog", book.id);
 
     try {
@@ -147,15 +147,27 @@ export default function CatalogExplorer() {
 
 function ResourceCard({ book, onReserve }: { book: any, onReserve: () => void }) {
   const isAvailable = book.status === 'available';
+  const defaultBookCover = PlaceHolderImages.find(img => img.id === 'default-book')?.imageUrl || "https://picsum.photos/seed/book/400/600";
 
   return (
-    <Card className="flex flex-col h-full hover:shadow-xl transition-all duration-300 overflow-hidden group border-none shadow-lg rounded-2xl">
-      <div className="h-1.5 bg-primary w-full opacity-0 group-hover:opacity-100 transition-opacity" />
-      <CardHeader>
-        <div className="flex justify-between items-start mb-3">
-          <Badge variant="secondary" className="capitalize text-[8px] font-bold tracking-[0.2em] bg-slate-100 text-slate-500 uppercase">
+    <Card className="flex flex-col h-full hover:shadow-xl transition-all duration-300 overflow-hidden group border-none shadow-lg rounded-2xl bg-white">
+      <div className="relative h-48 w-full overflow-hidden bg-slate-100">
+        <Image 
+          src={book.imageUrl || defaultBookCover} 
+          alt={book.title} 
+          fill 
+          className="object-cover transition-transform duration-500 group-hover:scale-110"
+          data-ai-hint="book cover"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent" />
+        <div className="absolute top-4 left-4">
+          <Badge variant="secondary" className="capitalize text-[8px] font-bold tracking-[0.2em] bg-white/90 backdrop-blur-md text-slate-700 uppercase">
             {book.type}
           </Badge>
+        </div>
+      </div>
+      <CardHeader>
+        <div className="flex justify-between items-start mb-2">
           <Badge variant={isAvailable ? "default" : "destructive"} className={`text-[8px] font-bold tracking-widest uppercase ${isAvailable ? 'bg-green-600' : ''}`}>
             {book.status}
           </Badge>

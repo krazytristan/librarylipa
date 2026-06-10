@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useMemo } from 'react';
@@ -22,8 +23,10 @@ import {
   Trash2,
   Lock,
   Pencil,
-  BookOpen
+  BookOpen,
+  Image as ImageIcon
 } from "lucide-react";
+import Image from "next/image";
 import { 
   AlertDialog,
   AlertDialogAction,
@@ -47,6 +50,7 @@ import { collection, addDoc, deleteDoc, doc, query, orderBy, updateDoc } from "f
 import { useToast } from "@/hooks/use-toast";
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
+import { PlaceHolderImages } from "@/lib/placeholder-images";
 
 export default function InventoryPage() {
   const { user } = useUser();
@@ -59,10 +63,12 @@ export default function InventoryPage() {
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [editingBook, setEditingBook] = useState<any>(null);
 
+  const defaultBookCover = PlaceHolderImages.find(img => img.id === 'default-book')?.imageUrl || "https://picsum.photos/seed/book/400/600";
+
   const [newBook, setNewBook] = useState({
     title: "", author: "", isbn: "", type: "book",
     callNumber: "", location: "General Stacks",
-    status: "available", summary: ""
+    status: "available", summary: "", imageUrl: ""
   });
 
   const [editFormData, setEditFormData] = useState<any>({});
@@ -87,7 +93,7 @@ export default function InventoryPage() {
     addDoc(collection(db, "catalog"), newBook)
       .then(() => {
         toast({ title: "Resource Added", description: `${newBook.title} is now in the catalog.` });
-        setNewBook({ title: "", author: "", isbn: "", type: "book", callNumber: "", location: "General Stacks", status: "available", summary: "" });
+        setNewBook({ title: "", author: "", isbn: "", type: "book", callNumber: "", location: "General Stacks", status: "available", summary: "", imageUrl: "" });
         setIsAddOpen(false);
       })
       .catch(async () => {
@@ -155,11 +161,12 @@ export default function InventoryPage() {
               <Plus className="h-5 w-5" /> Add Resource
             </Button>
           </DialogTrigger>
-          <DialogContent>
+          <DialogContent className="max-w-md">
             <DialogHeader><DialogTitle>Register New Resource</DialogTitle></DialogHeader>
             <div className="grid gap-4 py-4">
               <Input placeholder="Resource Title" value={newBook.title} onChange={e => setNewBook({...newBook, title: e.target.value})} />
               <Input placeholder="Primary Author" value={newBook.author} onChange={e => setNewBook({...newBook, author: e.target.value})} />
+              <Input placeholder="Image URL (Optional)" value={newBook.imageUrl} onChange={e => setNewBook({...newBook, imageUrl: e.target.value})} />
               <Input placeholder="ISBN / Reference" value={newBook.isbn} onChange={e => setNewBook({...newBook, isbn: e.target.value})} />
               <Input placeholder="Call Number" value={newBook.callNumber} onChange={e => setNewBook({...newBook, callNumber: e.target.value})} />
               <Select value={newBook.type} onValueChange={v => setNewBook({...newBook, type: v})}>
@@ -181,11 +188,12 @@ export default function InventoryPage() {
       </div>
 
       <Dialog open={isEditOpen} onOpenChange={setIsEditOpen}>
-        <DialogContent>
+        <DialogContent className="max-w-md">
           <DialogHeader><DialogTitle>Edit Resource Details</DialogTitle></DialogHeader>
           <div className="grid gap-4 py-4">
             <Input placeholder="Title" value={editFormData.title} onChange={e => setEditFormData({...editFormData, title: e.target.value})} />
             <Input placeholder="Author" value={editFormData.author} onChange={e => setEditFormData({...editFormData, author: e.target.value})} />
+            <Input placeholder="Image URL" value={editFormData.imageUrl} onChange={e => setEditFormData({...editFormData, imageUrl: e.target.value})} />
             <Input placeholder="Call Number" value={editFormData.callNumber} onChange={e => setEditFormData({...editFormData, callNumber: e.target.value})} />
             <Select value={editFormData.status} onValueChange={v => setEditFormData({...editFormData, status: v})}>
               <SelectTrigger><SelectValue /></SelectTrigger>
@@ -215,17 +223,29 @@ export default function InventoryPage() {
           <Table>
             <TableHeader className="bg-slate-50/50">
               <TableRow>
-                <TableHead className="font-bold text-[10px] uppercase tracking-widest pl-6">Resource Information</TableHead>
+                <TableHead className="font-bold text-[10px] uppercase tracking-widest pl-6">Visual</TableHead>
+                <TableHead className="font-bold text-[10px] uppercase tracking-widest">Resource Information</TableHead>
                 <TableHead className="font-bold text-[10px] uppercase tracking-widest">Status</TableHead>
                 <TableHead className="text-right pr-6 font-bold text-[10px] uppercase tracking-widest">Controls</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {catalogLoading ? (
-                <TableRow><TableCell colSpan={3} className="text-center py-12"><Loader2 className="h-8 w-8 animate-spin mx-auto text-primary/20" /></TableCell></TableRow>
+                <TableRow><TableCell colSpan={4} className="text-center py-12"><Loader2 className="h-8 w-8 animate-spin mx-auto text-primary/20" /></TableCell></TableRow>
               ) : filteredCatalog.map((item) => (
                 <TableRow key={item.id} className="hover:bg-slate-50/50 transition-colors border-slate-50">
-                  <TableCell className="pl-6 py-4">
+                  <TableCell className="pl-6">
+                    <div className="relative h-12 w-9 rounded-md overflow-hidden bg-slate-100 shadow-sm border border-slate-200">
+                      <Image 
+                        src={item.imageUrl || defaultBookCover} 
+                        alt={item.title} 
+                        fill 
+                        className="object-cover"
+                        data-ai-hint="book cover"
+                      />
+                    </div>
+                  </TableCell>
+                  <TableCell className="py-4">
                     <div className="flex flex-col">
                       <span className="font-bold text-primary">{item.title}</span>
                       <span className="text-[10px] font-mono text-slate-400 uppercase tracking-tighter">{item.callNumber || "NO-REF"}</span>

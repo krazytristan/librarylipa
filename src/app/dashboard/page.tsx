@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useMemo, useEffect } from 'react';
@@ -6,13 +7,17 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Button } from "@/components/ui/button";
 import { Search, Sparkles, BookOpen, Clock, Calendar, Bell, ShieldCheck, Loader2, ArrowRight } from "lucide-react";
 import Link from "next/link";
+import Image from "next/image";
 import { useUser, useFirestore, useCollection, useDoc } from "@/firebase";
 import { collection, query, doc } from "firebase/firestore";
+import { PlaceHolderImages } from "@/lib/placeholder-images";
 
 export default function DashboardPage() {
   const { user, loading: userLoading } = useUser();
   const db = useFirestore();
   const router = useRouter();
+
+  const defaultBookCover = PlaceHolderImages.find(img => img.id === 'default-book')?.imageUrl || "https://picsum.photos/seed/book/400/600";
 
   const userRef = useMemo(() => {
     if (!db || !user) return null;
@@ -21,7 +26,6 @@ export default function DashboardPage() {
 
   const { data: profile, loading: profileLoading } = useDoc<any>(userRef);
 
-  // Proactive redirection for Staff (Admins and Librarians)
   useEffect(() => {
     if (!profileLoading && profile) {
       const isStaff = profile.role === 'admin' || profile.role === 'librarian' || user?.email?.toLowerCase() === 'admin@ama.edu.ph';
@@ -52,7 +56,6 @@ export default function DashboardPage() {
     );
   }
 
-  // Prevent flash of content if user is staff
   const isStaff = profile?.role === 'admin' || profile?.role === 'librarian' || user?.email?.toLowerCase() === 'admin@ama.edu.ph';
   if (isStaff) {
     return (
@@ -109,8 +112,14 @@ export default function DashboardPage() {
                   {borrowedItems.map(item => (
                     <div key={item.id} className="flex items-center justify-between p-6 hover:bg-slate-50/50 transition-all group cursor-default">
                       <div className="flex items-center gap-5">
-                        <div className="h-12 w-9 bg-primary/5 border border-primary/10 rounded-lg flex items-center justify-center shadow-sm group-hover:bg-primary transition-colors">
-                          <BookOpen className="h-5 w-5 text-primary group-hover:text-white" />
+                        <div className="relative h-14 w-10 bg-primary/5 border border-primary/10 rounded-lg overflow-hidden shadow-sm">
+                          <Image 
+                            src={item.imageUrl || defaultBookCover} 
+                            alt={item.title} 
+                            fill 
+                            className="object-cover"
+                            data-ai-hint="book cover"
+                          />
                         </div>
                         <div>
                           <p className="font-bold text-slate-900 text-base group-hover:text-primary transition-colors">{item.title}</p>
