@@ -1,1 +1,6 @@
-// Flows will be imported for their side effects in this file.
+import { config } from 'dotenv';
+config();
+
+import '@/ai/flows/smart-citation-generator.ts';
+import '@/ai/flows/ai-research-assistant-flow.ts';
+import '@/ai/flows/ai-resource-summarizer.ts';
