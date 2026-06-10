@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import { useUser, useAuth } from '@/firebase';
 import { SidebarProvider, SidebarInset, SidebarTrigger } from '@/components/ui/sidebar';
 import { AppSidebar } from '@/components/dashboard/app-sidebar';
@@ -95,9 +96,11 @@ export default function DashboardLayout({
                 <DropdownMenuContent align="end" className="w-56 mt-1 rounded-xl shadow-xl border-slate-100">
                   <DropdownMenuLabel className="font-bold text-xs uppercase tracking-widest text-slate-400">My Account</DropdownMenuLabel>
                   <DropdownMenuSeparator />
-                  <DropdownMenuItem className="cursor-pointer font-medium text-sm py-2.5 rounded-lg focus:bg-slate-50">
-                    <User className="mr-2 h-4 w-4 text-slate-400" /> Profile Settings
-                  </DropdownMenuItem>
+                  <Link href="/dashboard/profile" className="w-full">
+                    <DropdownMenuItem className="cursor-pointer font-medium text-sm py-2.5 rounded-lg focus:bg-slate-50">
+                      <User className="mr-2 h-4 w-4 text-slate-400" /> Profile Settings
+                    </DropdownMenuItem>
+                  </Link>
                   <DropdownMenuItem className="cursor-pointer font-medium text-sm py-2.5 rounded-lg focus:bg-slate-50">
                     <ShieldCheck className="mr-2 h-4 w-4 text-slate-400" /> Security
                   </DropdownMenuItem>

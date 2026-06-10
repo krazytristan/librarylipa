@@ -11,6 +11,7 @@ import {
   LayoutDashboard, 
   CalendarCheck,
   Package,
+  User,
 } from 'lucide-react';
 import { doc } from 'firebase/firestore';
 import { useUser, useFirestore, useDoc } from '@/firebase';
@@ -31,6 +32,7 @@ const NAV_ITEMS = [
   { title: 'AI Discovery', icon: Sparkles, href: '/dashboard/ai-discovery', roles: ['student', 'admin'] },
   { title: 'Bibliography', icon: BookOpen, href: '/dashboard/bibliography', roles: ['student', 'admin'] },
   { title: 'Reservations', icon: CalendarCheck, href: '/dashboard/reservations', roles: ['student', 'admin'] },
+  { title: 'Profile', icon: User, href: '/dashboard/profile', roles: ['student', 'admin'] },
   { title: 'Inventory', icon: Package, href: '/dashboard/admin', roles: ['admin'] },
 ];
 
