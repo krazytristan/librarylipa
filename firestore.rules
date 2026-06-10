@@ -7,18 +7,26 @@ service cloud.firestore {
       return request.auth != null;
     }
 
-    // Helper to check if user is admin or specified admin email
+    // Helper to check if a user document exists and get its data
+    function getUserData() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    // Helper to check if user has a specific role
+    function hasRole(role) {
+      return isSignedIn() && 
+             exists(/databases/$(database)/documents/users/$(request.auth.uid)) && 
+             getUserData().role == role;
+    }
+
+    // Helper to check if user is admin
     function isAdmin() {
-      return isSignedIn() && (
-        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin' ||
-        request.auth.token.email == 'admin@ama.edu.ph'
-      );
+      return hasRole('admin') || request.auth.token.email == 'admin@ama.edu.ph';
     }
 
     // Helper to check if user is librarian or admin
     function isStaff() {
-      let role = get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role;
-      return isSignedIn() && (role == 'admin' || role == 'librarian' || request.auth.token.email == 'admin@ama.edu.ph');
+      return isAdmin() || hasRole('librarian');
     }
 
     // Helper to check if user is accessing their own data
@@ -28,10 +36,17 @@ service cloud.firestore {
 
     // User profiles
     match /users/{userId} {
-      allow read: if isSignedIn() && (isOwner(userId) || isStaff());
-      allow create: if isSignedIn() && (isOwner(userId) || isAdmin());
-      allow update: if isSignedIn() && (isOwner(userId) || isAdmin());
-      allow delete: if isAdmin();
+      // Allow any signed-in user to read profiles (needed for registration lookup and institutional directory)
+      allow read: if isSignedIn();
+      
+      // Allow creation if it's the owner (registration) or an admin (pre-registration)
+      allow create: if isSignedIn() && (isOwner(userId) || isStaff());
+      
+      // Allow update if owner (profile management) or admin
+      allow update: if isSignedIn() && (isOwner(userId) || isStaff());
+      
+      // Allow delete for staff (needed for registration cleanup and registry management)
+      allow delete: if isStaff();
 
       // Nested collections for borrowed items and reservations
       match /borrowed/{itemId} {
