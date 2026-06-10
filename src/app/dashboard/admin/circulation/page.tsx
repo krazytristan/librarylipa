@@ -15,7 +15,9 @@ import {
   XCircle, 
   Loader2,
   Lock,
-  ArrowRight
+  ArrowRight,
+  BookOpen,
+  CalendarDays
 } from "lucide-react";
 import { useFirestore, useCollection, useUser, useDoc } from "@/firebase";
 import { collection, query, doc, deleteDoc, updateDoc, setDoc, serverTimestamp } from "firebase/firestore";
@@ -86,10 +88,10 @@ export default function CirculationManagement() {
 
   const isStaff = profile?.role === 'admin' || profile?.role === 'librarian' || user?.email === 'admin@ama.edu.ph';
   if (!isStaff) return (
-    <div className="flex flex-col items-center justify-center h-[80vh] text-center px-6">
+    <div className="flex flex-col items-center justify-center h-[80vh] text-center px-6 font-sans">
       <Lock className="h-12 w-12 text-primary opacity-20 mb-4" />
       <h2 className="text-2xl font-bold text-primary">Access Denied</h2>
-      <p className="text-slate-400 text-sm">Circulation control is restricted to staff.</p>
+      <p className="text-slate-400 text-sm font-medium">Circulation control is restricted to staff.</p>
     </div>
   );
 
@@ -103,13 +105,17 @@ export default function CirculationManagement() {
       </div>
 
       <Tabs defaultValue="holds" className="w-full" onValueChange={setActiveTab}>
-        <TabsList className="grid w-full md:w-[400px] grid-cols-2 mb-8 h-12 bg-slate-100 p-1 rounded-xl">
-          <TabsTrigger value="holds" className="font-bold text-[10px] uppercase tracking-widest">Active Holds ({holds?.length || 0})</TabsTrigger>
-          <TabsTrigger value="loans" className="font-bold text-[10px] uppercase tracking-widest">Live Loans ({loans?.length || 0})</TabsTrigger>
+        <TabsList className="grid w-full md:w-[450px] grid-cols-2 mb-8 h-12 bg-slate-100 p-1.5 rounded-2xl">
+          <TabsTrigger value="holds" className="font-bold text-[10px] uppercase tracking-widest rounded-xl data-[state=active]:shadow-sm">
+            Active Holds ({holds?.length || 0})
+          </TabsTrigger>
+          <TabsTrigger value="loans" className="font-bold text-[10px] uppercase tracking-widest rounded-xl data-[state=active]:shadow-sm">
+            Live Loans ({loans?.length || 0})
+          </TabsTrigger>
         </TabsList>
 
         <TabsContent value="holds">
-          <Card className="border-none shadow-xl shadow-slate-200/50 rounded-2xl overflow-hidden">
+          <Card className="border-none shadow-xl shadow-slate-200/50 rounded-2xl overflow-hidden bg-white">
             <CardHeader className="bg-slate-50/50 border-b border-slate-100 px-6 py-5">
               <CardTitle className="text-sm font-bold flex items-center gap-2">
                 <Clock className="h-4 w-4 text-primary" /> Pending Verification Queue
@@ -140,11 +146,14 @@ export default function CirculationManagement() {
                       <TableCell>
                         <div className="flex flex-col">
                           <span className="font-bold text-slate-700">{hold.title}</span>
-                          <span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Request Date: {hold.reservationDate}</span>
+                          <div className="flex items-center gap-1.5 mt-1">
+                            <CalendarDays className="h-3 w-3 text-slate-300" />
+                            <span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Requested: {hold.reservationDate}</span>
+                          </div>
                         </div>
                       </TableCell>
                       <TableCell className="text-right pr-6">
-                        <Button size="sm" onClick={() => handleApproveHold(hold)} className="gap-2 font-bold text-[10px] uppercase tracking-widest h-9 bg-green-600">
+                        <Button size="sm" onClick={() => handleApproveHold(hold)} className="gap-2 font-bold text-[10px] uppercase tracking-widest h-9 bg-green-600 rounded-lg shadow-sm">
                           <CheckCircle2 className="h-3 w-3" /> Approve
                         </Button>
                       </TableCell>
@@ -157,7 +166,7 @@ export default function CirculationManagement() {
         </TabsContent>
 
         <TabsContent value="loans">
-          <Card className="border-none shadow-xl shadow-slate-200/50 rounded-2xl overflow-hidden">
+          <Card className="border-none shadow-xl shadow-slate-200/50 rounded-2xl overflow-hidden bg-white">
              <CardHeader className="bg-slate-50/50 border-b border-slate-100 px-6 py-5">
               <CardTitle className="text-sm font-bold flex items-center gap-2">
                 <Users className="h-4 w-4 text-primary" /> Active Institutional Loans
@@ -186,14 +195,19 @@ export default function CirculationManagement() {
                           <span className="text-[10px] font-mono text-slate-400">{loan.userEmail}</span>
                         </div>
                       </TableCell>
-                      <TableCell className="font-bold text-slate-700">{loan.title}</TableCell>
+                      <TableCell className="font-bold text-slate-700">
+                        <div className="flex items-center gap-2">
+                          <BookOpen className="h-3.5 w-3.5 text-primary/40" />
+                          <span>{loan.title}</span>
+                        </div>
+                      </TableCell>
                       <TableCell className="text-center">
-                        <Badge variant="outline" className="font-mono text-[10px] font-bold border-slate-200">
+                        <Badge variant="outline" className={`font-mono text-[10px] font-bold border-slate-200 ${new Date(loan.dueDate) < new Date() ? 'text-destructive' : 'text-slate-600'}`}>
                           {loan.dueDate}
                         </Badge>
                       </TableCell>
                       <TableCell className="text-right pr-6">
-                        <Button variant="outline" size="sm" onClick={() => handleReturn(loan)} className="font-bold text-[10px] uppercase tracking-widest border-primary text-primary hover:bg-primary hover:text-white">
+                        <Button variant="outline" size="sm" onClick={() => handleReturn(loan)} className="font-bold text-[10px] uppercase tracking-widest border-primary text-primary hover:bg-primary hover:text-white rounded-lg">
                           Mark Returned
                         </Button>
                       </TableCell>
