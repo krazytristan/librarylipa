@@ -1,4 +1,3 @@
-
 'use client';
 
 import * as React from 'react';
@@ -56,6 +55,7 @@ export function AppSidebar() {
 
   const filteredItems = React.useMemo(() => {
     if (profileLoading) return [];
+    // Super admin override via email or role
     const userRole = (user?.email?.toLowerCase() === 'admin@ama.edu.ph') ? 'admin' : (profile?.role || 'student');
     return NAV_ITEMS.filter(item => item.roles.includes(userRole));
   }, [profile, profileLoading, user]);

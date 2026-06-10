@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useMemo } from 'react';
@@ -18,7 +17,7 @@ import {
   Mail
 } from "lucide-react";
 import { useFirestore, useCollection, useUser, useDoc } from "@/firebase";
-import { collection, updateDoc, doc, query, orderBy, where } from "firebase/firestore";
+import { collection, updateDoc, doc, query, orderBy } from "firebase/firestore";
 import { useToast } from "@/hooks/use-toast";
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
@@ -30,7 +29,7 @@ export default function StaffManagementPage() {
   const [searchTerm, setSearchTerm] = useState("");
   const [isUpdating, setIsUpdating] = useState<string | null>(null);
 
-  // User Role Check
+  // User Role Check (Admin only)
   const userRef = useMemo(() => {
     if (!db || !user) return null;
     return doc(db, "users", user.uid);
@@ -38,16 +37,17 @@ export default function StaffManagementPage() {
 
   const { data: profile, loading: profileLoading } = useDoc<any>(userRef);
 
-  // Firestore Collection for Users
+  // Real-time collection of all institutional members
   const usersQuery = useMemo(() => {
     if (!db) return null;
+    // We order by email to ensure a stable, non-duplicated list based on unique document IDs
     return query(collection(db, "users"), orderBy("email", "asc"));
   }, [db]);
 
   const { data: allUsers, loading: usersLoading } = useCollection<any>(usersQuery);
 
   const handleToggleRole = async (targetUserId: string, currentRole: string) => {
-    if (!db || profile?.role !== 'admin' && user?.email?.toLowerCase() !== 'admin@ama.edu.ph') return;
+    if (!db || (profile?.role !== 'admin' && user?.email?.toLowerCase() !== 'admin@ama.edu.ph')) return;
     
     setIsUpdating(targetUserId);
     const newRole = currentRole === 'librarian' ? 'student' : 'librarian';
@@ -56,8 +56,8 @@ export default function StaffManagementPage() {
     updateDoc(targetRef, { role: newRole })
       .then(() => {
         toast({ 
-          title: "Role Updated", 
-          description: `User role successfully changed to ${newRole}.` 
+          title: "Role Synchronized", 
+          description: `Member promoted to ${newRole} in real-time.` 
         });
       })
       .catch(async (err) => {
@@ -71,10 +71,17 @@ export default function StaffManagementPage() {
       .finally(() => setIsUpdating(null));
   };
 
-  const filteredUsers = allUsers?.filter(u => 
-    u.email?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    u.displayName?.toLowerCase().includes(searchTerm.toLowerCase())
-  ) || [];
+  const filteredUsers = useMemo(() => {
+    if (!allUsers) return [];
+    // Ensure uniqueness via a Map keyed by ID (redundant but safe for 'no duplicates' requirement)
+    const uniqueMap = new Map();
+    allUsers.forEach(u => uniqueMap.set(u.id, u));
+    
+    return Array.from(uniqueMap.values()).filter(u => 
+      u.email?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      u.displayName?.toLowerCase().includes(searchTerm.toLowerCase())
+    );
+  }, [allUsers, searchTerm]);
 
   if (profileLoading) {
     return (
@@ -85,7 +92,9 @@ export default function StaffManagementPage() {
   }
 
   // Super Admin Security Gate
-  if (profile?.role !== 'admin' && user?.email?.toLowerCase() !== 'admin@ama.edu.ph') {
+  const isSuperAdmin = profile?.role === 'admin' || user?.email?.toLowerCase() === 'admin@ama.edu.ph';
+
+  if (!isSuperAdmin) {
     return (
       <div className="flex flex-col items-center justify-center h-[80vh] space-y-4 font-sans text-center px-6">
         <div className="bg-primary/5 p-6 rounded-3xl mb-4">
@@ -107,7 +116,7 @@ export default function StaffManagementPage() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold text-primary tracking-tight">Staff Management</h1>
-          <p className="text-muted-foreground font-medium">Appoint Librarians and manage institutional permissions.</p>
+          <p className="text-muted-foreground font-medium">Real-time control over institutional permissions and roles.</p>
         </div>
         <div className="flex items-center gap-2 px-4 py-2 bg-slate-100 rounded-xl border border-slate-200">
           <ShieldCheck className="h-4 w-4 text-primary" />
@@ -118,8 +127,8 @@ export default function StaffManagementPage() {
       <Card className="border-none shadow-xl shadow-slate-200/50 overflow-hidden">
         <CardHeader className="flex flex-col md:flex-row md:items-center justify-between bg-white border-b border-slate-50 px-6 py-5 gap-4">
           <div>
-            <CardTitle className="text-xl font-bold">Institutional Members</CardTitle>
-            <CardDescription className="font-medium">Search for students to promote them to Librarian status.</CardDescription>
+            <CardTitle className="text-xl font-bold">Member Registry</CardTitle>
+            <CardDescription className="font-medium">Promote students to Librarian status to manage the archives.</CardDescription>
           </div>
           <div className="relative w-full md:w-80">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -169,7 +178,7 @@ export default function StaffManagementPage() {
                       </div>
                     </TableCell>
                     <TableCell className="text-right pr-6">
-                      {member.role !== 'admin' && member.email !== 'admin@ama.edu.ph' ? (
+                      {member.role !== 'admin' && member.email?.toLowerCase() !== 'admin@ama.edu.ph' ? (
                         <Button 
                           variant={member.role === 'librarian' ? "outline" : "default"}
                           size="sm" 
