@@ -2,7 +2,7 @@
 
 /**
  * Firebase configuration object using environment variables.
- * These should be populated in the Firebase Studio project settings or .env file.
+ * Ensure these are populated in the Firebase Studio project settings.
  */
 export const firebaseConfig = {
   apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY || '',

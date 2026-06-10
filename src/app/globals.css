@@ -29,47 +29,37 @@
     --input: 214.3 31.8% 91.4%;
     --ring: 0 74% 25%;
     --radius: 0.75rem;
-    
-    --sidebar-background: 222 47% 11%;
-    --sidebar-foreground: 210 40% 98%;
-    --sidebar-primary: 0 74% 25%;
-    --sidebar-primary-foreground: 0 0% 98%;
-    --sidebar-accent: 48 96% 53%;
-    --sidebar-accent-foreground: 222 47% 11%;
-    --sidebar-border: 222 47% 20%;
-    --sidebar-ring: 48 96% 53%;
   }
 }
 
 @layer base {
+  /* Aggressive Scrollbar Removal */
+  html, body {
+    scrollbar-width: none !important; /* Firefox */
+    -ms-overflow-style: none !important;  /* IE/Edge */
+    overflow-x: hidden;
+    font-family: Arial, Helvetica, sans-serif !important;
+    @apply bg-background text-foreground antialiased;
+  }
+
+  /* Webkit removal (Chrome/Safari) */
+  ::-webkit-scrollbar {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+    background: transparent !important;
+  }
+  
   * {
     @apply border-border;
     scrollbar-width: none !important;
     -ms-overflow-style: none !important;
   }
-  
-  html, body {
-    scrollbar-width: none !important;
-    -ms-overflow-style: none !important;
-    font-family: Arial, Helvetica, sans-serif !important;
-    overflow-x: hidden;
-  }
-
-  body {
-    @apply bg-background text-foreground;
-  }
-
-  /* Global Scrollbar Hide for Webkit */
-  ::-webkit-scrollbar {
-    display: none !important;
-    width: 0 !important;
-    height: 0 !important;
-  }
 }
 
 @layer utilities {
   .text-academic-label {
-    @apply text-[10px] font-bold text-muted-foreground uppercase tracking-widest;
+    @apply text-[10px] font-bold text-muted-foreground tracking-widest;
   }
   .font-headline {
     font-family: Arial, Helvetica, sans-serif !important;

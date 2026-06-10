@@ -31,12 +31,21 @@ export default function LoginPage() {
   const router = useRouter()
   const { toast } = useToast()
 
+  const checkFirebase = () => {
+    if (!auth || !db) {
+      toast({ 
+        variant: "destructive", 
+        title: "Connection Error", 
+        description: "Firebase is not connected. Please add your API keys to Project Settings." 
+      })
+      return false
+    }
+    return true
+  }
+
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!auth) {
-      toast({ variant: "destructive", title: "Config Error", description: "Firebase is not connected. Check API keys." })
-      return
-    }
+    if (!checkFirebase()) return
     setIsLoading(true)
     try {
       await signInWithEmailAndPassword(auth, email, password)
@@ -54,10 +63,7 @@ export default function LoginPage() {
 
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!auth || !db) {
-      toast({ variant: "destructive", title: "Config Error", description: "Firebase is not connected." })
-      return
-    }
+    if (!checkFirebase()) return
     setIsLoading(true)
     try {
       const userCredential = await createUserWithEmailAndPassword(auth, email, password)
@@ -86,10 +92,7 @@ export default function LoginPage() {
   }
 
   const handleGoogleSignIn = async () => {
-    if (!auth || !db) {
-      toast({ variant: "destructive", title: "Config Error", description: "Firebase is not connected." })
-      return
-    }
+    if (!checkFirebase()) return
     const provider = new GoogleAuthProvider()
     try {
       const result = await signInWithPopup(auth, provider)
@@ -118,7 +121,7 @@ export default function LoginPage() {
       toast({
         variant: "destructive",
         title: "Email Required",
-        description: "Please enter your email address to reset your password."
+        description: "Enter your institutional email first."
       })
       return
     }
@@ -126,8 +129,8 @@ export default function LoginPage() {
     try {
       await sendPasswordResetEmail(auth, email)
       toast({
-        title: "Reset Email Sent",
-        description: "Check your inbox for password reset instructions."
+        title: "Reset Link Sent",
+        description: "Check your inbox for password instructions."
       })
     } catch (error: any) {
       toast({
@@ -140,13 +143,12 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-screen flex bg-white font-sans overflow-hidden">
-      {/* Left Pane: Visuals & Branding */}
       <div className="hidden lg:flex lg:w-1/2 relative bg-secondary overflow-hidden">
         <Image 
           src="https://picsum.photos/seed/library1/800/1200"
           alt="Academic Background"
           fill
-          className="object-cover opacity-30"
+          className="object-cover opacity-20"
           priority
           data-ai-hint="academic library"
         />
@@ -161,28 +163,27 @@ export default function LoginPage() {
           <div className="space-y-8 max-w-lg">
             <div className="space-y-4">
               <h2 className="text-5xl font-extrabold leading-tight text-white">
-                Institutional Access.
+                Institutional access.
               </h2>
-              <p className="text-xl text-white/90 leading-relaxed font-medium">
-                The centralized portal for AMA Computer College Lipa Campus digital resources and research.
+              <p className="text-lg text-white/80 leading-relaxed font-medium">
+                The centralized portal for AMA Computer College digital resources and research discovery.
               </p>
             </div>
             
             <div className="grid grid-cols-1 gap-5 pt-8 border-t border-white/10">
-              <AuthFeature icon={<CheckCircle2 className="h-5 w-5 text-accent" />} text="Access 4,000+ Institutional Items" />
-              <AuthFeature icon={<Sparkles className="h-5 w-5 text-accent" />} text="AI-Powered Research Discovery" />
-              <AuthFeature icon={<Mail className="h-5 w-5 text-accent" />} text="Automated Academic Notifications" />
+              <AuthFeature icon={<CheckCircle2 className="h-5 w-5 text-accent" />} text="Explore institutional repositories" />
+              <AuthFeature icon={<Sparkles className="h-5 w-5 text-accent" />} text="AI-powered research discovery" />
+              <AuthFeature icon={<Mail className="h-5 w-5 text-accent" />} text="Automated academic alerts" />
             </div>
           </div>
           
-          <div className="text-[10px] font-bold uppercase tracking-[0.3em] opacity-50">
+          <div className="text-[10px] font-bold uppercase tracking-[0.3em] opacity-40">
             AMA Computer College Lipa Campus
           </div>
         </div>
-        <div className="absolute inset-0 bg-gradient-to-br from-secondary via-secondary to-primary/60" />
+        <div className="absolute inset-0 bg-gradient-to-br from-secondary via-secondary to-primary/40" />
       </div>
 
-      {/* Right Pane: Auth Forms */}
       <div className="w-full lg:w-1/2 flex items-center justify-center p-6 md:p-16 bg-slate-50">
         <div className="w-full max-w-[420px] space-y-8">
           <div className="lg:hidden flex flex-col items-center mb-4">
@@ -192,24 +193,23 @@ export default function LoginPage() {
               </div>
               <span className="font-bold text-lg text-primary">AMALipaLibrary</span>
             </div>
-            <p className="text-slate-400 text-xs font-bold uppercase tracking-widest">Campus Portal</p>
           </div>
 
-          <div className="space-y-2 text-center lg:text-left">
-            <h1 className="text-3xl font-extrabold text-secondary tracking-tight">System Portal</h1>
-            <p className="text-slate-500 text-sm font-medium">Enter your institutional credentials below.</p>
+          <div className="space-y-1 text-center lg:text-left">
+            <h1 className="text-3xl font-extrabold text-secondary tracking-tight">Library portal</h1>
+            <p className="text-slate-500 text-sm font-medium">Enter your credentials to access the digital archives.</p>
           </div>
 
           <Tabs defaultValue="login" className="w-full">
             <TabsList className="grid w-full grid-cols-2 mb-8 h-12 p-1 bg-slate-200 rounded-xl">
-              <TabsTrigger value="login" className="font-bold rounded-lg data-[state=active]:bg-white data-[state=active]:shadow-md data-[state=active]:text-primary transition-all">Sign In</TabsTrigger>
+              <TabsTrigger value="login" className="font-bold rounded-lg data-[state=active]:bg-white data-[state=active]:shadow-md data-[state=active]:text-primary transition-all">Sign in</TabsTrigger>
               <TabsTrigger value="register" className="font-bold rounded-lg data-[state=active]:bg-white data-[state=active]:shadow-md data-[state=active]:text-primary transition-all">Register</TabsTrigger>
             </TabsList>
             
             <TabsContent value="login" className="space-y-6">
               <form onSubmit={handleLogin} className="space-y-4">
                 <div className="space-y-2">
-                  <Label htmlFor="email" className="font-bold text-sm text-secondary">Email</Label>
+                  <Label htmlFor="email" className="font-bold text-xs text-secondary/60">Institutional email</Label>
                   <Input 
                     id="email" 
                     type="email" 
@@ -222,13 +222,13 @@ export default function LoginPage() {
                 </div>
                 <div className="space-y-2">
                   <div className="flex justify-between items-center">
-                    <Label htmlFor="password" className="font-bold text-sm text-secondary">Password</Label>
+                    <Label htmlFor="password" className="font-bold text-xs text-secondary/60">Password</Label>
                     <button 
                       type="button" 
                       onClick={handleForgotPassword}
                       className="text-xs font-bold text-primary hover:underline"
                     >
-                      Forgot Password?
+                      Forgot password?
                     </button>
                   </div>
                   <Input 
@@ -242,7 +242,7 @@ export default function LoginPage() {
                   />
                 </div>
                 <Button type="submit" className="w-full h-14 text-base font-bold rounded-xl shadow-lg bg-primary hover:bg-primary/90 mt-2" disabled={isLoading}>
-                  {isLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : "Sign In to Portal"}
+                  {isLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : "Access archives"}
                 </Button>
               </form>
 
@@ -251,7 +251,7 @@ export default function LoginPage() {
                   <span className="w-full border-t border-slate-200" />
                 </div>
                 <div className="relative flex justify-center text-[10px] uppercase">
-                  <span className="bg-slate-50 px-4 text-slate-400 font-bold tracking-[0.2em]">Institutional Authentication</span>
+                  <span className="bg-slate-50 px-4 text-slate-400 font-bold tracking-[0.2em]">External authentication</span>
                 </div>
               </div>
 
@@ -262,14 +262,14 @@ export default function LoginPage() {
                   <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" />
                   <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" />
                 </svg>
-                Sign In with Google
+                Sign in with Google
               </Button>
             </TabsContent>
 
             <TabsContent value="register" className="space-y-6">
               <form onSubmit={handleRegister} className="space-y-4">
                 <div className="space-y-2">
-                  <Label htmlFor="name" className="font-bold text-sm text-secondary">Full Name</Label>
+                  <Label htmlFor="name" className="font-bold text-xs text-secondary/60">Full name</Label>
                   <Input 
                     id="name" 
                     placeholder="Juan Dela Cruz" 
@@ -280,7 +280,7 @@ export default function LoginPage() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="reg-email" className="font-bold text-sm text-secondary">Institutional Email</Label>
+                  <Label htmlFor="reg-email" className="font-bold text-xs text-secondary/60">Institutional email</Label>
                   <Input 
                     id="reg-email" 
                     type="email" 
@@ -292,7 +292,7 @@ export default function LoginPage() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="reg-password" className="font-bold text-sm text-secondary">Password</Label>
+                  <Label htmlFor="reg-password" className="font-bold text-xs text-secondary/60">Password</Label>
                   <Input 
                     id="reg-password" 
                     type="password" 
@@ -304,7 +304,7 @@ export default function LoginPage() {
                   />
                 </div>
                 <Button type="submit" className="w-full h-14 text-base font-bold rounded-xl shadow-lg bg-primary hover:bg-primary/90 mt-4 transition-all" disabled={isLoading}>
-                  {isLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : "Register Profile"}
+                  {isLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : "Register profile"}
                 </Button>
               </form>
             </TabsContent>
@@ -313,7 +313,7 @@ export default function LoginPage() {
           <div className="text-center space-y-4 pt-4 border-t border-slate-200">
              <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest leading-relaxed">
               By signing in, you agree to our <br />
-              <Link href="#" className="underline hover:text-primary transition-colors">Terms of Service</Link> and <Link href="#" className="underline hover:text-primary transition-colors">Privacy Policy</Link>.
+              <Link href="#" className="underline hover:text-primary transition-colors">Terms of service</Link> and <Link href="#" className="underline hover:text-primary transition-colors">Privacy policy</Link>.
             </p>
           </div>
         </div>
