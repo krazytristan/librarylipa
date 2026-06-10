@@ -17,9 +17,10 @@ import { doc, setDoc, serverTimestamp } from "firebase/firestore"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/tabs"
 import { Library, Loader2, Mail, Lock, ShieldCheck, Sparkles, AlertCircle } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 
 export default function LoginPage() {
   const [isLoading, setIsLoading] = useState(false)
@@ -31,24 +32,14 @@ export default function LoginPage() {
   const router = useRouter()
   const { toast } = useToast()
 
-  const checkFirebase = () => {
-    if (!auth || !db) {
-      toast({ 
-        variant: "destructive", 
-        title: "Configuration Required", 
-        description: "Please add your Firebase API keys to Project Settings to enable login features." 
-      })
-      return false
-    }
-    return true
-  }
+  const isFirebaseConfigured = !!auth && !!db
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!checkFirebase()) return
+    if (!isFirebaseConfigured) return
     setIsLoading(true)
     try {
-      await signInWithEmailAndPassword(auth!, email, password)
+      await signInWithEmailAndPassword(auth, email, password)
       router.push("/dashboard")
     } catch (error: any) {
       toast({
@@ -63,15 +54,15 @@ export default function LoginPage() {
 
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!checkFirebase()) return
+    if (!isFirebaseConfigured) return
     setIsLoading(true)
     try {
-      const userCredential = await createUserWithEmailAndPassword(auth!, email, password)
+      const userCredential = await createUserWithEmailAndPassword(auth, email, password)
       const user = userCredential.user
       
       await updateProfile(user, { displayName: name })
       
-      await setDoc(doc(db!, "users", user.uid), {
+      await setDoc(doc(db, "users", user.uid), {
         uid: user.uid,
         email: user.email,
         displayName: name,
@@ -92,13 +83,13 @@ export default function LoginPage() {
   }
 
   const handleGoogleSignIn = async () => {
-    if (!checkFirebase()) return
+    if (!isFirebaseConfigured) return
     const provider = new GoogleAuthProvider()
     try {
-      const result = await signInWithPopup(auth!, provider)
+      const result = await signInWithPopup(auth, provider)
       const user = result.user
       
-      await setDoc(doc(db!, "users", user.uid), {
+      await setDoc(doc(db, "users", user.uid), {
         uid: user.uid,
         email: user.email,
         displayName: user.displayName,
@@ -190,14 +181,15 @@ export default function LoginPage() {
       {/* Auth Pane */}
       <div className="w-full lg:w-1/2 flex items-center justify-center p-8 bg-slate-50">
         <div className="w-full max-w-[400px] space-y-8">
-          <div className="lg:hidden flex justify-center mb-8">
-            <div className="flex items-center gap-3">
-              <div className="bg-primary rounded-lg p-2">
-                <Library className="h-6 w-6 text-white" />
-              </div>
-              <span className="font-bold text-xl text-secondary tracking-tighter uppercase">AMALipaLibrary</span>
-            </div>
-          </div>
+          {!isFirebaseConfigured && (
+            <Alert variant="destructive" className="bg-red-50 border-red-200">
+              <AlertCircle className="h-4 w-4" />
+              <AlertTitle>Configuration Required</AlertTitle>
+              <AlertDescription className="text-xs">
+                Firebase keys are missing. Please add them in the sidebar's **Project Settings** (gear icon) to enable login.
+              </AlertDescription>
+            </Alert>
+          )}
 
           <div className="space-y-1 text-center lg:text-left">
             <h1 className="text-3xl font-bold text-secondary tracking-tight">System Access</h1>
@@ -206,8 +198,8 @@ export default function LoginPage() {
 
           <Tabs defaultValue="login" className="w-full">
             <TabsList className="grid w-full grid-cols-2 mb-8 h-12 p-1 bg-slate-200 rounded-xl">
-              <TabsTrigger value="login" className="font-bold text-sm rounded-lg data-[state=active]:bg-white data-[state=active]:text-primary">Sign In</TabsTrigger>
-              <TabsTrigger value="register" className="font-bold text-sm rounded-lg data-[state=active]:bg-white data-[state=active]:text-primary">Register</TabsTrigger>
+              <TabsTrigger value="login" className="font-bold text-sm rounded-lg">Sign In</TabsTrigger>
+              <TabsTrigger value="register" className="font-bold text-sm rounded-lg">Register</TabsTrigger>
             </TabsList>
             
             <TabsContent value="login" className="space-y-6">
@@ -243,7 +235,7 @@ export default function LoginPage() {
                     />
                   </div>
                 </div>
-                <Button type="submit" className="w-full h-14 text-base font-bold rounded-xl shadow-lg shadow-primary/10 bg-primary hover:bg-primary/90 transition-all" disabled={isLoading}>
+                <Button type="submit" className="w-full h-14 text-base font-bold rounded-xl shadow-lg shadow-primary/10 bg-primary hover:bg-primary/90 transition-all" disabled={isLoading || !isFirebaseConfigured}>
                   {isLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : "Sign In"}
                 </Button>
               </form>
@@ -255,7 +247,7 @@ export default function LoginPage() {
                 </div>
               </div>
 
-              <Button type="button" variant="outline" className="w-full h-14 font-bold rounded-xl bg-white border-slate-200 hover:bg-slate-50 gap-3" onClick={handleGoogleSignIn}>
+              <Button type="button" variant="outline" className="w-full h-14 font-bold rounded-xl bg-white border-slate-200 hover:bg-slate-50 gap-3" onClick={handleGoogleSignIn} disabled={!isFirebaseConfigured}>
                 <svg className="h-5 w-5" viewBox="0 0 24 24">
                   <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
                   <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
@@ -300,7 +292,7 @@ export default function LoginPage() {
                     onChange={(e) => setPassword(e.target.value)}
                   />
                 </div>
-                <Button type="submit" className="w-full h-14 text-base font-bold rounded-xl shadow-lg shadow-primary/10 bg-primary hover:bg-primary/90 mt-2" disabled={isLoading}>
+                <Button type="submit" className="w-full h-14 text-base font-bold rounded-xl shadow-lg shadow-primary/10 bg-primary hover:bg-primary/90 mt-2" disabled={isLoading || !isFirebaseConfigured}>
                   {isLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : "Create Account"}
                 </Button>
               </form>
