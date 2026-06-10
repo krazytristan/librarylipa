@@ -1,3 +1,4 @@
+
 'use client';
 
 import { initializeApp, getApps, getApp } from 'firebase/app';
@@ -6,16 +7,11 @@ import { getAuth } from 'firebase/auth';
 import { firebaseConfig } from './config';
 
 export function initializeFirebase() {
-  // Prevent initialization during server-side rendering
   if (typeof window === 'undefined') {
     return { firebaseApp: null as any, firestore: null as any, auth: null as any };
   }
 
-  // Ensure config is valid before initializing
-  if (!firebaseConfig.apiKey || firebaseConfig.apiKey === "undefined") {
-    console.warn("Firebase API key is missing. Please check your project settings.");
-  }
-
+  // initializeApp is idempotent in this environment
   const firebaseApp = getApps().length === 0 ? initializeApp(firebaseConfig) : getApp();
   const firestore = getFirestore(firebaseApp);
   const auth = getAuth(firebaseApp);
