@@ -5,14 +5,18 @@ import { getFirestore, Firestore } from 'firebase/firestore';
 import { getAuth, Auth } from 'firebase/auth';
 import { firebaseConfig } from './config';
 
+/**
+ * Initializes Firebase services safely.
+ * Returns null for services if initialization fails (e.g., missing API key).
+ */
 export function initializeFirebase() {
   if (typeof window === 'undefined') {
     return { firebaseApp: null as any, firestore: null as any, auth: null as any };
   }
 
-  // Check if API key exists to prevent initialization errors
-  if (!firebaseConfig.apiKey || firebaseConfig.apiKey === '') {
-    console.warn("Firebase API Key is missing. Please add it to your environment variables.");
+  // Check if API key is present before attempting initialization to avoid crashes
+  if (!firebaseConfig.apiKey || firebaseConfig.apiKey === '' || firebaseConfig.apiKey === 'undefined') {
+    console.warn("AMALipaLibrary: Firebase API Key is missing. Check your environment variables.");
     return { firebaseApp: null as any, firestore: null as any, auth: null as any };
   }
 
@@ -22,7 +26,7 @@ export function initializeFirebase() {
     const auth = getAuth(firebaseApp);
     return { firebaseApp, firestore, auth };
   } catch (error) {
-    console.error("Firebase initialization failed:", error);
+    console.error("AMALipaLibrary: Firebase initialization failed:", error);
     return { firebaseApp: null as any, firestore: null as any, auth: null as any };
   }
 }

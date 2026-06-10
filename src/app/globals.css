@@ -44,24 +44,26 @@
 @layer base {
   * {
     @apply border-border;
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
   }
+  
   html, body {
-    scrollbar-width: none; /* Firefox */
-    -ms-overflow-style: none; /* IE/Edge */
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
     font-family: Arial, Helvetica, sans-serif !important;
+    overflow-x: hidden;
   }
+
   body {
     @apply bg-background text-foreground;
   }
-  /* Global Scrollbar Hide */
+
+  /* Global Scrollbar Hide for Webkit */
   ::-webkit-scrollbar {
     display: none !important;
     width: 0 !important;
     height: 0 !important;
-  }
-  * {
-    -ms-overflow-style: none !important;
-    scrollbar-width: none !important;
   }
 }
 

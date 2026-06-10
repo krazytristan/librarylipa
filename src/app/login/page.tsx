@@ -18,7 +18,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Library, Loader2, Sparkles, CheckCircle2, Mail } from "lucide-react"
+import { Library, Loader2, Sparkles, CheckCircle2, Mail, Lock } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
 
 export default function LoginPage() {
@@ -33,7 +33,10 @@ export default function LoginPage() {
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!auth) return
+    if (!auth) {
+      toast({ variant: "destructive", title: "Config Error", description: "Firebase is not connected. Check API keys." })
+      return
+    }
     setIsLoading(true)
     try {
       await signInWithEmailAndPassword(auth, email, password)
@@ -51,7 +54,10 @@ export default function LoginPage() {
 
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!auth || !db) return
+    if (!auth || !db) {
+      toast({ variant: "destructive", title: "Config Error", description: "Firebase is not connected." })
+      return
+    }
     setIsLoading(true)
     try {
       const userCredential = await createUserWithEmailAndPassword(auth, email, password)
@@ -63,7 +69,7 @@ export default function LoginPage() {
         uid: user.uid,
         email: user.email,
         displayName: name,
-        role: email.toLowerCase().includes('admin') ? "admin" : "student",
+        role: "student",
         createdAt: new Date().toISOString()
       })
 
@@ -80,7 +86,10 @@ export default function LoginPage() {
   }
 
   const handleGoogleSignIn = async () => {
-    if (!auth || !db) return
+    if (!auth || !db) {
+      toast({ variant: "destructive", title: "Config Error", description: "Firebase is not connected." })
+      return
+    }
     const provider = new GoogleAuthProvider()
     try {
       const result = await signInWithPopup(auth, provider)
@@ -134,11 +143,12 @@ export default function LoginPage() {
       {/* Left Pane: Visuals & Branding */}
       <div className="hidden lg:flex lg:w-1/2 relative bg-secondary overflow-hidden">
         <Image 
-          src="https://picsum.photos/seed/books/800/1200"
+          src="https://picsum.photos/seed/library1/800/1200"
           alt="Academic Background"
           fill
-          className="object-cover opacity-20"
-          data-ai-hint="academic books"
+          className="object-cover opacity-30"
+          priority
+          data-ai-hint="academic library"
         />
         <div className="relative z-10 w-full flex flex-col justify-between p-12 text-white">
           <Link href="/" className="flex items-center gap-2">
@@ -154,14 +164,14 @@ export default function LoginPage() {
                 Institutional Access.
               </h2>
               <p className="text-xl text-white/90 leading-relaxed font-medium">
-                The centralized portal for AMA Computer College Lipa Campus digital resources.
+                The centralized portal for AMA Computer College Lipa Campus digital resources and research.
               </p>
             </div>
             
             <div className="grid grid-cols-1 gap-5 pt-8 border-t border-white/10">
-              <AuthFeature icon={<CheckCircle2 className="h-5 w-5 text-accent" />} text="Browse 4,000+ Institutional Items" />
-              <AuthFeature icon={<Sparkles className="h-5 w-5 text-accent" />} text="AI-Powered Research Assistant" />
-              <AuthFeature icon={<Mail className="h-5 w-5 text-accent" />} text="Global Academic Notifications" />
+              <AuthFeature icon={<CheckCircle2 className="h-5 w-5 text-accent" />} text="Access 4,000+ Institutional Items" />
+              <AuthFeature icon={<Sparkles className="h-5 w-5 text-accent" />} text="AI-Powered Research Discovery" />
+              <AuthFeature icon={<Mail className="h-5 w-5 text-accent" />} text="Automated Academic Notifications" />
             </div>
           </div>
           
@@ -224,6 +234,7 @@ export default function LoginPage() {
                   <Input 
                     id="password" 
                     type="password" 
+                    placeholder="••••••••"
                     className="h-12 bg-white rounded-xl border-slate-200 focus:ring-primary/20"
                     required 
                     value={password}
@@ -285,6 +296,7 @@ export default function LoginPage() {
                   <Input 
                     id="reg-password" 
                     type="password" 
+                    placeholder="••••••••"
                     className="h-12 bg-white rounded-xl border-slate-200"
                     required 
                     value={password}
@@ -298,10 +310,10 @@ export default function LoginPage() {
             </TabsContent>
           </Tabs>
 
-          <div className="text-center space-y-4">
-             <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">
+          <div className="text-center space-y-4 pt-4 border-t border-slate-200">
+             <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest leading-relaxed">
               By signing in, you agree to our <br />
-              <Link href="#" className="underline hover:text-primary">Terms of Service</Link> and <Link href="#" className="underline hover:text-primary">Privacy Policy</Link>.
+              <Link href="#" className="underline hover:text-primary transition-colors">Terms of Service</Link> and <Link href="#" className="underline hover:text-primary transition-colors">Privacy Policy</Link>.
             </p>
           </div>
         </div>
@@ -312,8 +324,8 @@ export default function LoginPage() {
 
 function AuthFeature({ icon, text }: { icon: React.ReactNode, text: string }) {
   return (
-    <div className="flex items-center gap-4">
-      <div className="h-10 w-10 rounded-xl bg-white/10 flex items-center justify-center border border-white/20 shadow-inner">
+    <div className="flex items-center gap-4 group">
+      <div className="h-10 w-10 rounded-xl bg-white/10 flex items-center justify-center border border-white/20 shadow-inner group-hover:bg-accent/20 transition-colors">
         {icon}
       </div>
       <span className="font-bold text-base text-white/90">{text}</span>
