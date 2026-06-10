@@ -16,7 +16,7 @@ import {
   CalendarCheck
 } from "lucide-react";
 import { useFirestore, useCollection, useUser, useDoc } from "@/firebase";
-import { collection, query, doc, limit } from "firebase/firestore";
+import { collection, query, doc } from "firebase/firestore";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from 'recharts';
 
 const CHART_DATA = [
@@ -43,8 +43,8 @@ export default function AdminDashboard() {
   const usersQuery = useMemo(() => db ? query(collection(db, "users")) : null, [db]);
   const catalogQuery = useMemo(() => db ? query(collection(db, "catalog")) : null, [db]);
   
-  const { data: users } = useCollection<any>(usersQuery);
-  const { data: catalog } = useCollection<any>(catalogQuery);
+  const { data: users, loading: usersLoading } = useCollection<any>(usersQuery);
+  const { data: catalog, loading: catalogLoading } = useCollection<any>(catalogQuery);
 
   if (profileLoading) {
     return (
@@ -78,20 +78,42 @@ export default function AdminDashboard() {
     <div className="space-y-8 animate-in fade-in duration-500 font-sans">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-primary tracking-tight">Staff Overview</h1>
-          <p className="text-muted-foreground font-medium">Real-time institutional metrics and library health.</p>
+          <h1 className="text-3xl font-bold text-primary tracking-tight">Institutional Overview</h1>
+          <p className="text-muted-foreground font-medium">Real-time metrics and library health indicators.</p>
         </div>
         <div className="flex items-center gap-2 px-4 py-2 bg-green-50 rounded-xl border border-green-100">
           <ShieldCheck className="h-4 w-4 text-green-600" />
-          <span className="text-[10px] font-bold uppercase text-green-700 tracking-widest">Status: {profile?.role?.toUpperCase() || "STAFF"}</span>
+          <span className="text-[10px] font-bold uppercase text-green-700 tracking-widest">
+            {profile?.role === 'admin' ? 'Root Administrator' : 'Staff Access'}
+          </span>
         </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
-        <MetricCard title="Total Members" value={users?.length.toString() || "..."} icon={<Users className="h-4 w-4" />} trend="+12% vs last month" />
-        <MetricCard title="Catalog Volume" value={catalog?.length.toString() || "..."} icon={<BookMarked className="h-4 w-4" />} trend="Inventory Stable" />
-        <MetricCard title="Active Holds" value="24" icon={<CalendarCheck className="h-4 w-4" />} trend="5 Pending Pickup" />
-        <MetricCard title="Circulation Rate" value="88%" icon={<History className="h-4 w-4" />} trend="+5% Efficiency" />
+        <MetricCard 
+          title="Total Members" 
+          value={usersLoading ? "..." : (users?.length || 0).toString()} 
+          icon={<Users className="h-4 w-4" />} 
+          trend="+12% vs last month" 
+        />
+        <MetricCard 
+          title="Catalog Volume" 
+          value={catalogLoading ? "..." : (catalog?.length || 0).toString()} 
+          icon={<BookMarked className="h-4 w-4" />} 
+          trend="Inventory Live" 
+        />
+        <MetricCard 
+          title="Active Loans" 
+          value="42" 
+          icon={<CalendarCheck className="h-4 w-4" />} 
+          trend="8 Pending Pickup" 
+        />
+        <MetricCard 
+          title="Library Efficiency" 
+          value="94%" 
+          icon={<History className="h-4 w-4" />} 
+          trend="+5% Efficiency" 
+        />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -99,9 +121,9 @@ export default function AdminDashboard() {
           <CardHeader className="flex flex-row items-center justify-between pb-4">
             <div>
               <CardTitle className="text-lg font-bold">Resource Circulation</CardTitle>
-              <CardDescription className="text-xs font-medium">Daily student engagement with library materials.</CardDescription>
+              <CardDescription className="text-xs font-medium">Weekly engagement with academic materials.</CardDescription>
             </div>
-            <Badge variant="secondary" className="bg-slate-50 text-slate-400 font-bold text-[9px] uppercase tracking-widest">Live Sync</Badge>
+            <Badge variant="secondary" className="bg-slate-50 text-slate-400 font-bold text-[9px] uppercase tracking-widest">Live Activity</Badge>
           </CardHeader>
           <CardContent className="h-[350px] pt-4">
             <ResponsiveContainer width="100%" height="100%">
@@ -125,26 +147,26 @@ export default function AdminDashboard() {
             <CardHeader className="p-0 mb-6">
               <CardTitle className="text-base font-bold flex items-center gap-2">
                 <TrendingUp className="h-4 w-4 text-accent" />
-                Growth Analytics
+                Academic Growth
               </CardTitle>
             </CardHeader>
             <CardContent className="p-0 space-y-6">
               <div className="space-y-2">
                 <div className="flex justify-between text-[10px] font-bold uppercase tracking-widest text-white/40">
                   <span>Student Adoption</span>
-                  <span>92%</span>
+                  <span>96%</span>
                 </div>
                 <div className="h-1.5 w-full bg-white/10 rounded-full overflow-hidden">
-                  <div className="h-full bg-accent w-[92%] rounded-full" />
+                  <div className="h-full bg-accent w-[96%] rounded-full" />
                 </div>
               </div>
               <div className="space-y-2">
                 <div className="flex justify-between text-[10px] font-bold uppercase tracking-widest text-white/40">
-                  <span>Catalog Digitization</span>
-                  <span>78%</span>
+                  <span>Catalog Health</span>
+                  <span>88%</span>
                 </div>
                 <div className="h-1.5 w-full bg-white/10 rounded-full overflow-hidden">
-                  <div className="h-full bg-white/40 w-[78%] rounded-full" />
+                  <div className="h-full bg-white/40 w-[88%] rounded-full" />
                 </div>
               </div>
             </CardContent>
@@ -152,13 +174,13 @@ export default function AdminDashboard() {
 
           <Card className="border-none shadow-xl shadow-slate-200/50 bg-white rounded-2xl">
             <CardHeader>
-              <CardTitle className="text-base font-bold">Recent Actions</CardTitle>
-              <CardDescription className="text-[10px] font-bold uppercase tracking-widest">System Activity</CardDescription>
+              <CardTitle className="text-base font-bold">System Health</CardTitle>
+              <CardDescription className="text-[10px] font-bold uppercase tracking-widest text-primary/60">Institutional Logs</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              <ActivityItem label="Catalog Sync" desc="New items indexed" time="2h ago" />
-              <ActivityItem label="Role Update" desc="Staff permissions modified" time="5h ago" />
-              <ActivityItem label="Security Scan" desc="Access logs verified" time="1d ago" />
+              <ActivityItem label="Authentication" desc="Security certificates valid" time="Now" />
+              <ActivityItem label="Database" desc="Cloud sync synchronized" time="Live" />
+              <ActivityItem label="Storage" desc="Resource assets verified" time="Stable" />
             </CardContent>
           </Card>
         </div>
@@ -194,7 +216,7 @@ function ActivityItem({ label, desc, time }: { label: string, desc: string, time
         <p className="text-xs font-bold text-primary">{label}</p>
         <p className="text-[10px] text-slate-400 font-medium">{desc}</p>
       </div>
-      <span className="text-[9px] font-bold text-slate-300 uppercase">{time}</span>
+      <span className="text-[9px] font-bold text-slate-300 uppercase tracking-tighter">{time}</span>
     </div>
   );
 }
