@@ -21,7 +21,7 @@ service cloud.firestore {
 
     // Helper to check if user is admin
     function isAdmin() {
-      return hasRole('admin') || request.auth.token.email == 'admin@ama.edu.ph';
+      return hasRole('admin') || (isSignedIn() && request.auth.token.email == 'admin@ama.edu.ph');
     }
 
     // Helper to check if user is librarian or admin
@@ -37,18 +37,16 @@ service cloud.firestore {
     // User profiles
     match /users/{userId} {
       // Allow any signed-in user to read profiles (needed for registration lookup and institutional directory)
-      // We use get and list explicitly to ensure lookup queries work
-      allow get: if isSignedIn();
-      allow list: if isSignedIn();
+      allow get, list: if isSignedIn();
       
-      // Allow creation if it's the owner (registration) or an admin (pre-registration)
+      // Allow creation if it's the owner (registration) or staff (pre-registration)
       allow create: if isSignedIn() && (isOwner(userId) || isStaff());
       
-      // Allow update if owner (profile management) or admin
+      // Allow update if owner (profile management) or staff
       allow update: if isSignedIn() && (isOwner(userId) || isStaff());
       
-      // Allow delete for staff (needed for registration cleanup and registry management)
-      allow delete: if isStaff();
+      // Allow delete for staff or if the user is claiming their pre-assigned record (email match)
+      allow delete: if isSignedIn() && (isStaff() || (resource.data.email == request.auth.token.email));
 
       // Nested collections for borrowed items and reservations
       match /borrowed/{itemId} {
@@ -62,7 +60,7 @@ service cloud.firestore {
     // Catalog items
     match /catalog/{bookId} {
       allow read: if true; // Publicly searchable catalog
-      allow write: if isStaff(); // Admins and Librarians can manage the catalog
+      allow write: if isStaff(); // Staff can manage the catalog
     }
   }
 }

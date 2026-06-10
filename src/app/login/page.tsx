@@ -19,7 +19,6 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Badge } from "@/components/ui/badge"
 import { 
   Library, 
   Loader2, 
@@ -29,11 +28,13 @@ import {
   Sparkles, 
   Eye, 
   EyeOff, 
-  Info,
   Globe,
   Cpu,
   History,
-  CheckCircle2
+  CheckCircle2,
+  BookOpen,
+  ArrowRight,
+  Fingerprint
 } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
 
@@ -81,10 +82,13 @@ export default function LoginPage() {
         router.push("/dashboard")
       }
     } catch (error: any) {
+      console.error("Login Error:", error);
       toast({
         variant: "destructive",
         title: "Access Denied",
-        description: "Invalid credentials or institutional record not found."
+        description: error.code === 'auth/unauthorized-domain' 
+          ? "This domain is not authorized. Please add it in the Firebase Console." 
+          : "Invalid credentials or institutional record not found."
       })
     } finally {
       setIsLoading(false)
@@ -96,11 +100,9 @@ export default function LoginPage() {
     if (!isReady) return
     setIsLoading(true)
     try {
-      // 1. Create Auth User
       const userCredential = await createUserWithEmailAndPassword(auth, email, password)
       const user = userCredential.user
       
-      // 2. Lookup institutional pre-assignment
       const q = query(collection(db, "users"), where("email", "==", email.toLowerCase()));
       const querySnapshot = await getDocs(q);
       
@@ -108,7 +110,6 @@ export default function LoginPage() {
       let existingDocId: string | null = null;
 
       querySnapshot.forEach((doc) => {
-        // Only adopt if it's NOT the current UID record (prevents self-lookup loops)
         if (doc.id !== user.uid) {
           preAssignedData = doc.data();
           existingDocId = doc.id;
@@ -120,7 +121,6 @@ export default function LoginPage() {
       const isAdminEmail = email.toLowerCase() === 'admin@ama.edu.ph'
       const finalRole = preAssignedData?.role || (isAdminEmail ? "admin" : "student");
       
-      // 3. Create/Update Profile with adopted role
       await setDoc(doc(db, "users", user.uid), {
         uid: user.uid,
         email: user.email?.toLowerCase(),
@@ -132,9 +132,12 @@ export default function LoginPage() {
         lastLogin: serverTimestamp()
       })
 
-      // 4. Cleanup old reference if it was a different document ID
       if (existingDocId && existingDocId !== user.uid) {
-        await deleteDoc(doc(db, "users", existingDocId));
+        try {
+          await deleteDoc(doc(db, "users", existingDocId));
+        } catch (e) {
+          console.warn("Could not delete legacy pre-assignment doc, it might be orphaned.", e);
+        }
       }
 
       if (finalRole === 'admin' || finalRole === 'librarian') {
@@ -192,7 +195,11 @@ export default function LoginPage() {
         });
 
         if (existingDocId && existingDocId !== user.uid) {
-          await deleteDoc(doc(db, "users", existingDocId));
+          try {
+            await deleteDoc(doc(db, "users", existingDocId));
+          } catch (e) {
+            console.warn("Could not cleanup legacy doc:", e);
+          }
         }
       } else {
         await updateDoc(userRef, { lastLogin: serverTimestamp() })
@@ -208,10 +215,14 @@ export default function LoginPage() {
       }
     } catch (error: any) {
       console.error("Google Sign-In Error:", error);
+      const message = error.code === 'auth/unauthorized-domain'
+        ? "Access Denied: The domain is not authorized in Firebase Console (Settings > Authorized domains)."
+        : "Institutional identity verification failed. Please check browser pop-up permissions.";
+      
       toast({
         variant: "destructive",
-        title: "External Auth Error",
-        description: "Institutional identity verification failed. Please check browser pop-up permissions."
+        title: "Authentication Error",
+        description: message
       })
     }
   }
@@ -247,10 +258,10 @@ export default function LoginPage() {
     <div className="min-h-screen flex bg-white overflow-hidden font-sans">
       <div className="hidden lg:flex lg:w-1/2 relative bg-secondary overflow-hidden">
         <Image 
-          src="https://picsum.photos/seed/ama-library-v2/1200/1800"
+          src="https://picsum.photos/seed/ama-library-v3/1200/1800"
           alt="AMA Library"
           fill
-          className="object-cover opacity-15 grayscale hover:grayscale-0 transition-all duration-1000"
+          className="object-cover opacity-10 grayscale"
           priority
         />
         <div className="relative z-10 w-full flex flex-col justify-between p-16 text-white overflow-y-auto scrollbar-hide">
@@ -265,50 +276,53 @@ export default function LoginPage() {
           </Link>
           
           <div className="space-y-12 max-w-lg">
-            <div className="space-y-4">
+            <div className="space-y-6">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-accent/10 border border-accent/20 text-accent text-[9px] font-bold uppercase tracking-widest">
+                <Fingerprint className="h-3 w-3" /> Secure Academic Gateway
+              </div>
               <h2 className="text-6xl font-bold leading-[0.95] tracking-tighter">
-                Archival <br />
-                <span className="text-accent italic font-serif">precision.</span>
+                Institutional <br />
+                <span className="text-accent italic font-serif">Sovereignty.</span>
               </h2>
               <p className="text-slate-300 text-sm font-medium leading-relaxed max-w-sm">
-                Empowering the AMA Lipa academic community with digitized resources, semantic search, and secure institutional oversight.
+                A unified ecosystem for archival precision, smart research discovery, and institutional resource management for the AMA Lipa community.
               </p>
             </div>
 
             <div className="grid grid-cols-1 gap-8 pt-8 border-t border-white/10">
               <PillarItem 
                 icon={<ShieldCheck className="h-5 w-5 text-accent" />}
-                title="Data Integrity"
-                desc="Unified student registry and catalog synchronization."
+                title="Unified Registry"
+                desc="Automated role adoption for students, librarians, and administrative staff."
               />
               <PillarItem 
                 icon={<Sparkles className="h-5 w-5 text-accent" />}
-                title="AI Discovery"
-                desc="Smart bibliographies and research assistance."
+                title="Semantic Discovery"
+                desc="AI-powered catalog search delivering high-relevance academic resources."
               />
               <PillarItem 
-                icon={<Globe className="h-5 w-5 text-accent" />}
-                title="Global Access"
-                desc="Available 24/7 across the institutional network."
+                icon={<BookOpen className="h-5 w-5 text-accent" />}
+                title="Archival Integrity"
+                desc="Real-time monitoring of institutional volumes and circulation health."
               />
             </div>
 
             <div className="flex items-center gap-12 pt-8">
-              <StatItem label="Volumes" value="4.2k+" />
-              <StatItem label="Members" value="1.8k+" />
-              <StatItem label="Uptime" value="99.9%" />
+              <StatItem label="Active Users" value="1.8k+" />
+              <StatItem label="Digital Volumes" value="4.2k+" />
+              <StatItem label="Sync Status" value="Live" />
             </div>
           </div>
           
           <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-[0.3em] opacity-40">
-            <span>Official Management System v2.5</span>
+            <span>Management System v2.6</span>
             <div className="flex items-center gap-2">
               <Cpu className="h-3 w-3" />
               <span>Lipa Node 01</span>
             </div>
           </div>
         </div>
-        <div className="absolute inset-0 bg-gradient-to-tr from-secondary via-secondary/95 to-primary/30" />
+        <div className="absolute inset-0 bg-gradient-to-tr from-secondary via-secondary/98 to-primary/20" />
       </div>
 
       <div className="w-full lg:w-1/2 flex items-center justify-center p-8 bg-slate-50 overflow-y-auto">
