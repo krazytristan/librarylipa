@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { CalendarCheck, Clock, CheckCircle2, AlertCircle, Loader2 } from "lucide-react";
 import { useUser, useFirestore, useCollection } from "@/firebase";
-import { collection, query, doc, deleteDoc } from "firebase/firestore";
+import { collection, query, doc, deleteDoc, updateDoc } from "firebase/firestore";
 import { useToast } from "@/hooks/use-toast";
 
 export default function ReservationsPage() {
@@ -28,11 +28,16 @@ export default function ReservationsPage() {
   const { data: reservations, loading: resLoading } = useCollection<any>(reservationsQuery);
   const { data: borrowed, loading: borrowLoading } = useCollection<any>(borrowedQuery);
 
-  const handleCancelHold = async (resId: string) => {
+  const handleCancelHold = async (resId: string, bookId: string) => {
     if (!db || !user) return;
-    deleteDoc(doc(db, "users", user.uid, "reservations", resId))
-      .then(() => toast({ title: "Hold Cancelled", description: "Resource has been released back to the catalog." }))
-      .catch(() => toast({ variant: "destructive", title: "Error", description: "Could not cancel hold." }));
+    try {
+      await deleteDoc(doc(db, "users", user.uid, "reservations", resId));
+      await deleteDoc(doc(db, "holds", resId));
+      await updateDoc(doc(db, "catalog", bookId), { status: 'available' });
+      toast({ title: "Hold Cancelled", description: "Resource has been released back to the catalog." });
+    } catch (err) {
+      toast({ variant: "destructive", title: "Error", description: "Could not cancel hold." });
+    }
   };
 
   return (
@@ -63,7 +68,7 @@ export default function ReservationsPage() {
                 <TableHeader>
                   <TableRow className="bg-slate-50/30">
                     <TableHead className="font-bold uppercase text-[9px] tracking-[0.2em] text-slate-400 pl-6">Resource</TableHead>
-                    <TableHead className="font-bold uppercase text-[9px] tracking-[0.2em] text-slate-400">Queue Status</TableHead>
+                    <TableHead className="font-bold uppercase text-[9px] tracking-[0.2em] text-slate-400 text-center">Scheduled Pickup</TableHead>
                     <TableHead className="text-right font-bold uppercase text-[9px] tracking-[0.2em] text-slate-400 pr-6">Action</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -73,14 +78,17 @@ export default function ReservationsPage() {
                       <TableCell className="pl-6 py-4">
                         <div className="flex flex-col">
                           <span className="font-bold text-primary text-sm">{res.title}</span>
-                          <span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Reserved: {res.reservationDate}</span>
+                          <span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Queue Position #1</span>
                         </div>
                       </TableCell>
-                      <TableCell>
-                        <Badge variant="secondary" className="font-bold text-[9px] uppercase tracking-widest px-3">Position #{res.queuePosition || 1}</Badge>
+                      <TableCell className="text-center">
+                        <div className="flex flex-col items-center">
+                          <span className="font-bold text-[10px] text-slate-600">{res.reservationDate}</span>
+                          <Badge variant="secondary" className="font-bold text-[8px] mt-1 bg-slate-100">{res.requestedPickupTime || "Anytime"}</Badge>
+                        </div>
                       </TableCell>
                       <TableCell className="text-right pr-6">
-                        <Button variant="ghost" size="sm" onClick={() => handleCancelHold(res.id)} className="text-destructive font-bold text-[9px] uppercase tracking-widest hover:bg-destructive/10">CANCEL HOLD</Button>
+                        <Button variant="ghost" size="sm" onClick={() => handleCancelHold(res.id, res.bookId)} className="text-destructive font-bold text-[9px] uppercase tracking-widest hover:bg-destructive/10">CANCEL HOLD</Button>
                       </TableCell>
                     </TableRow>
                   ))}

@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useMemo } from 'react';
@@ -24,7 +23,8 @@ import {
   Lock,
   Pencil,
   BookOpen,
-  Image as ImageIcon
+  Image as ImageIcon,
+  Hash
 } from "lucide-react";
 import Image from "next/image";
 import { 
@@ -68,7 +68,7 @@ export default function InventoryPage() {
   const [newBook, setNewBook] = useState({
     title: "", author: "", isbn: "", type: "book",
     callNumber: "", location: "General Stacks",
-    status: "available", summary: "", imageUrl: ""
+    status: "available", summary: "", imageUrl: "", quantity: 1
   });
 
   const [editFormData, setEditFormData] = useState<any>({});
@@ -90,10 +90,13 @@ export default function InventoryPage() {
   const handleAddBook = async () => {
     if (!db || !newBook.title) return;
     setIsAdding(true);
-    addDoc(collection(db, "catalog"), newBook)
+    addDoc(collection(db, "catalog"), {
+      ...newBook,
+      quantity: Number(newBook.quantity)
+    })
       .then(() => {
         toast({ title: "Resource Added", description: `${newBook.title} is now in the catalog.` });
-        setNewBook({ title: "", author: "", isbn: "", type: "book", callNumber: "", location: "General Stacks", status: "available", summary: "", imageUrl: "" });
+        setNewBook({ title: "", author: "", isbn: "", type: "book", callNumber: "", location: "General Stacks", status: "available", summary: "", imageUrl: "", quantity: 1 });
         setIsAddOpen(false);
       })
       .catch(async () => {
@@ -105,13 +108,17 @@ export default function InventoryPage() {
   const handleUpdateBook = async () => {
     if (!db || !editingBook) return;
     setIsUpdating(true);
-    updateDoc(doc(db, "catalog", editingBook.id), editFormData)
+    const updateData = {
+      ...editFormData,
+      quantity: Number(editFormData.quantity)
+    };
+    updateDoc(doc(db, "catalog", editingBook.id), updateData)
       .then(() => {
         toast({ title: "Resource Updated", description: "Catalog synchronized." });
         setIsEditOpen(false);
       })
       .catch(async () => {
-        errorEmitter.emit('permission-error', new FirestorePermissionError({ path: `catalog/${editingBook.id}`, operation: 'update', requestResourceData: editFormData }));
+        errorEmitter.emit('permission-error', new FirestorePermissionError({ path: `catalog/${editingBook.id}`, operation: 'update', requestResourceData: updateData }));
       })
       .finally(() => setIsUpdating(false));
   };
@@ -169,6 +176,10 @@ export default function InventoryPage() {
               <Input placeholder="Image URL (Optional)" value={newBook.imageUrl} onChange={e => setNewBook({...newBook, imageUrl: e.target.value})} />
               <Input placeholder="ISBN / Reference" value={newBook.isbn} onChange={e => setNewBook({...newBook, isbn: e.target.value})} />
               <Input placeholder="Call Number" value={newBook.callNumber} onChange={e => setNewBook({...newBook, callNumber: e.target.value})} />
+              <div className="flex items-center gap-3">
+                <Hash className="h-4 w-4 text-slate-400" />
+                <Input type="number" placeholder="Quantity in Stock" value={newBook.quantity} onChange={e => setNewBook({...newBook, quantity: parseInt(e.target.value)})} />
+              </div>
               <Select value={newBook.type} onValueChange={v => setNewBook({...newBook, type: v})}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
@@ -179,7 +190,7 @@ export default function InventoryPage() {
               </Select>
             </div>
             <DialogFooter>
-              <Button onClick={handleAddBook} disabled={isAdding} className="w-full h-12">
+              <Button onClick={handleAddBook} disabled={isAdding} className="w-full h-12 font-bold uppercase tracking-widest text-[11px]">
                 {isAdding ? <Loader2 className="animate-spin h-4 w-4" /> : "Complete Entry"}
               </Button>
             </DialogFooter>
@@ -195,6 +206,10 @@ export default function InventoryPage() {
             <Input placeholder="Author" value={editFormData.author} onChange={e => setEditFormData({...editFormData, author: e.target.value})} />
             <Input placeholder="Image URL" value={editFormData.imageUrl} onChange={e => setEditFormData({...editFormData, imageUrl: e.target.value})} />
             <Input placeholder="Call Number" value={editFormData.callNumber} onChange={e => setEditFormData({...editFormData, callNumber: e.target.value})} />
+            <div className="flex items-center gap-3">
+              <Hash className="h-4 w-4 text-slate-400" />
+              <Input type="number" placeholder="Quantity" value={editFormData.quantity} onChange={e => setEditFormData({...editFormData, quantity: e.target.value})} />
+            </div>
             <Select value={editFormData.status} onValueChange={v => setEditFormData({...editFormData, status: v})}>
               <SelectTrigger><SelectValue /></SelectTrigger>
               <SelectContent>
@@ -205,7 +220,7 @@ export default function InventoryPage() {
             </Select>
           </div>
           <DialogFooter>
-            <Button onClick={handleUpdateBook} disabled={isUpdating} className="w-full h-12">
+            <Button onClick={handleUpdateBook} disabled={isUpdating} className="w-full h-12 font-bold uppercase tracking-widest text-[11px]">
               {isUpdating ? <Loader2 className="animate-spin h-4 w-4" /> : "Save Changes"}
             </Button>
           </DialogFooter>
@@ -225,13 +240,14 @@ export default function InventoryPage() {
               <TableRow>
                 <TableHead className="font-bold text-[10px] uppercase tracking-widest pl-6">Visual</TableHead>
                 <TableHead className="font-bold text-[10px] uppercase tracking-widest">Resource Information</TableHead>
+                <TableHead className="font-bold text-[10px] uppercase tracking-widest text-center">Qty</TableHead>
                 <TableHead className="font-bold text-[10px] uppercase tracking-widest">Status</TableHead>
                 <TableHead className="text-right pr-6 font-bold text-[10px] uppercase tracking-widest">Controls</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {catalogLoading ? (
-                <TableRow><TableCell colSpan={4} className="text-center py-12"><Loader2 className="h-8 w-8 animate-spin mx-auto text-primary/20" /></TableCell></TableRow>
+                <TableRow><TableCell colSpan={5} className="text-center py-12"><Loader2 className="h-8 w-8 animate-spin mx-auto text-primary/20" /></TableCell></TableRow>
               ) : filteredCatalog.map((item) => (
                 <TableRow key={item.id} className="hover:bg-slate-50/50 transition-colors border-slate-50">
                   <TableCell className="pl-6">
@@ -251,6 +267,9 @@ export default function InventoryPage() {
                       <span className="text-[10px] font-mono text-slate-400 uppercase tracking-tighter">{item.callNumber || "NO-REF"}</span>
                     </div>
                   </TableCell>
+                  <TableCell className="text-center">
+                    <span className="text-xs font-bold text-slate-600">{item.quantity || 0}</span>
+                  </TableCell>
                   <TableCell>
                     <Badge variant={item.status === 'available' ? 'default' : 'secondary'} className={`text-[9px] uppercase font-bold tracking-widest ${item.status === 'available' ? 'bg-green-600' : 'bg-amber-500'}`}>
                       {item.status}
@@ -258,18 +277,18 @@ export default function InventoryPage() {
                   </TableCell>
                   <TableCell className="text-right pr-6">
                     <div className="flex items-center justify-end gap-2">
-                      <Button variant="ghost" size="icon" className="text-slate-300 hover:text-primary" onClick={() => openEdit(item)}>
-                        <Pencil className="h-4 w-4" />
+                      <Button variant="ghost" size="icon" className="text-slate-300 hover:text-primary h-8 w-8" onClick={() => openEdit(item)}>
+                        <Pencil className="h-3.5 w-3.5" />
                       </Button>
                       <AlertDialog>
                         <AlertDialogTrigger asChild>
-                          <Button variant="ghost" size="icon" className="text-slate-300 hover:text-destructive"><Trash2 className="h-4 w-4" /></Button>
+                          <Button variant="ghost" size="icon" className="text-slate-300 hover:text-destructive h-8 w-8"><Trash2 className="h-3.5 w-3.5" /></Button>
                         </AlertDialogTrigger>
                         <AlertDialogContent>
                           <AlertDialogHeader><AlertDialogTitle>Delete Resource?</AlertDialogTitle><AlertDialogDescription>Permanently remove {item.title} from institutional records?</AlertDialogDescription></AlertDialogHeader>
                           <AlertDialogFooter>
                             <AlertDialogCancel>Abort</AlertDialogCancel>
-                            <AlertDialogAction onClick={() => handleDelete(item.id)} className="bg-destructive">Remove Permanently</AlertDialogAction>
+                            <AlertDialogAction onClick={() => handleDelete(item.id)} className="bg-destructive hover:bg-destructive/90">Remove Permanently</AlertDialogAction>
                           </AlertDialogFooter>
                         </AlertDialogContent>
                       </AlertDialog>

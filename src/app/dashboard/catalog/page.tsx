@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Search, Filter, BookOpen, ExternalLink, Loader2, CalendarDays, BookMarked } from "lucide-react";
+import { Search, Filter, BookOpen, ExternalLink, Loader2, CalendarDays, BookMarked, Clock } from "lucide-react";
 import Image from "next/image";
 import { useFirestore, useCollection, useUser } from "@/firebase";
 import { collection, query, orderBy, doc, setDoc, updateDoc, serverTimestamp } from "firebase/firestore";
@@ -14,6 +14,14 @@ import { useToast } from "@/hooks/use-toast";
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
 import { PlaceHolderImages } from "@/lib/placeholder-images";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from "@/components/ui/dialog";
 
 export default function CatalogExplorer() {
   const [searchQuery, setSearchQuery] = useState("");
@@ -21,6 +29,12 @@ export default function CatalogExplorer() {
   const { user } = useUser();
   const db = useFirestore();
   const { toast } = useToast();
+
+  const [reserveDialogOpen, setReserveDialogOpen] = useState(false);
+  const [selectedBook, setSelectedBook] = useState<any>(null);
+  const [reservationDate, setReservationDate] = useState(new Date().toISOString().split('T')[0]);
+  const [reservationTime, setReservationTime] = useState("10:00");
+  const [isReserving, setIsReserving] = useState(false);
 
   const catalogQuery = useMemo(() => {
     if (!db) return null;
@@ -39,25 +53,32 @@ export default function CatalogExplorer() {
 
   const resourceTypes = ["book", "periodical", "academic paper"];
 
-  const handleReserve = async (book: any) => {
-    if (!db || !user) return;
+  const handleOpenReserve = (book: any) => {
+    setSelectedBook(book);
+    setReserveDialogOpen(true);
+  };
 
-    const reservationId = `${user.uid}_${book.id}`;
+  const handleConfirmReservation = async () => {
+    if (!db || !user || !selectedBook) return;
+    setIsReserving(true);
+
+    const reservationId = `${user.uid}_${selectedBook.id}`;
     const reservationData = {
-      bookId: book.id,
-      title: book.title,
+      bookId: selectedBook.id,
+      title: selectedBook.title,
       userId: user.uid,
       userName: user.displayName || "Student",
       userEmail: user.email,
-      reservationDate: new Date().toISOString().split('T')[0],
+      reservationDate: reservationDate,
+      requestedPickupTime: reservationTime,
       queuePosition: 1,
       createdAt: serverTimestamp(),
-      imageUrl: book.imageUrl || ""
+      imageUrl: selectedBook.imageUrl || ""
     };
 
     const userResRef = doc(db, "users", user.uid, "reservations", reservationId);
     const centralHoldRef = doc(db, "holds", reservationId);
-    const bookRef = doc(db, "catalog", book.id);
+    const bookRef = doc(db, "catalog", selectedBook.id);
 
     try {
       await setDoc(userResRef, reservationData);
@@ -66,14 +87,17 @@ export default function CatalogExplorer() {
 
       toast({
         title: "Resource Reserved",
-        description: `Your request for ${book.title} has been logged in the institutional queue.`
+        description: `Your request for ${selectedBook.title} on ${reservationDate} at ${reservationTime} has been logged.`
       });
+      setReserveDialogOpen(false);
     } catch (err) {
       errorEmitter.emit('permission-error', new FirestorePermissionError({ 
-        path: `catalog/${book.id}`, 
+        path: `catalog/${selectedBook.id}`, 
         operation: 'update',
         requestResourceData: { status: 'reserved' }
       }));
+    } finally {
+      setIsReserving(false);
     }
   };
 
@@ -97,11 +121,6 @@ export default function CatalogExplorer() {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
-        </div>
-        <div className="flex gap-2">
-          <Button variant="outline" className="h-12 gap-2 border-none shadow-sm bg-white rounded-xl">
-            <Filter className="h-4 w-4" /> Filters
-          </Button>
         </div>
       </div>
 
@@ -142,14 +161,14 @@ export default function CatalogExplorer() {
                 <TableRow>
                   <TableHead className="font-bold text-[10px] uppercase tracking-widest pl-6">Visual</TableHead>
                   <TableHead className="font-bold text-[10px] uppercase tracking-widest">Resource Details</TableHead>
-                  <TableHead className="font-bold text-[10px] uppercase tracking-widest">Type</TableHead>
+                  <TableHead className="font-bold text-[10px] uppercase tracking-widest text-center">Qty</TableHead>
                   <TableHead className="font-bold text-[10px] uppercase tracking-widest">Status</TableHead>
                   <TableHead className="text-right pr-6 font-bold text-[10px] uppercase tracking-widest">Request</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {filteredCatalog.map((item) => {
-                  const isAvailable = item.status === 'available';
+                  const isAvailable = item.status === 'available' && (item.quantity > 0);
                   return (
                     <TableRow key={item.id} className="hover:bg-slate-50/50 transition-colors border-slate-50">
                       <TableCell className="pl-6 py-4">
@@ -174,14 +193,12 @@ export default function CatalogExplorer() {
                           </div>
                         </div>
                       </TableCell>
-                      <TableCell>
-                        <Badge variant="secondary" className="capitalize text-[8px] font-bold tracking-widest bg-slate-100 text-slate-600 border-none px-3">
-                          {item.type}
-                        </Badge>
+                      <TableCell className="text-center font-bold text-slate-500 text-xs">
+                        {item.quantity || 0}
                       </TableCell>
                       <TableCell>
                         <Badge variant={isAvailable ? "default" : "secondary"} className={`text-[8px] font-bold tracking-widest uppercase border-none px-3 ${isAvailable ? 'bg-green-600' : 'bg-amber-500'}`}>
-                          {item.status}
+                          {item.quantity <= 0 ? "Out of Stock" : item.status}
                         </Badge>
                       </TableCell>
                       <TableCell className="text-right pr-6">
@@ -189,7 +206,7 @@ export default function CatalogExplorer() {
                           size="sm"
                           className="font-bold text-[9px] h-8 px-4 rounded-lg shadow-sm"
                           disabled={!isAvailable}
-                          onClick={() => handleReserve(item)}
+                          onClick={() => handleOpenReserve(item)}
                         >
                           {isAvailable ? "RESERVE" : "WAITLIST"}
                         </Button>
@@ -197,19 +214,67 @@ export default function CatalogExplorer() {
                     </TableRow>
                   );
                 })}
-                {filteredCatalog.length === 0 && (
-                  <TableRow>
-                    <TableCell colSpan={5} className="py-24 text-center">
-                      <BookOpen className="h-10 w-10 text-slate-200 mx-auto mb-4" />
-                      <p className="text-[10px] font-bold text-slate-300 uppercase tracking-widest italic">No matching institutional records found.</p>
-                    </TableCell>
-                  </TableRow>
-                )}
               </TableBody>
             </Table>
           )}
         </CardContent>
       </Card>
+
+      <Dialog open={reserveDialogOpen} onOpenChange={setReserveDialogOpen}>
+        <DialogContent className="max-w-md rounded-2xl">
+          <DialogHeader>
+            <DialogTitle className="text-primary font-bold">Schedule Reservation</DialogTitle>
+            <DialogDescription className="text-xs font-medium">Specify your planned pickup date and time for verification.</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-6 py-4">
+            <div className="flex flex-col gap-2">
+              <label className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Pickup Date</label>
+              <div className="relative">
+                <CalendarDays className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-300" />
+                <Input 
+                  type="date" 
+                  className="pl-10 h-12 bg-slate-50 border-none rounded-xl"
+                  value={reservationDate}
+                  onChange={(e) => setReservationDate(e.target.value)}
+                  min={new Date().toISOString().split('T')[0]}
+                />
+              </div>
+            </div>
+            <div className="flex flex-col gap-2">
+              <label className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Pickup Time</label>
+              <div className="relative">
+                <Clock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-300" />
+                <Input 
+                  type="time" 
+                  className="pl-10 h-12 bg-slate-50 border-none rounded-xl"
+                  value={reservationTime}
+                  onChange={(e) => setReservationTime(e.target.value)}
+                />
+              </div>
+            </div>
+            {selectedBook && (
+              <div className="bg-primary/5 p-4 rounded-xl border border-primary/10 flex items-center gap-3">
+                <div className="relative h-12 w-8 shrink-0 rounded overflow-hidden">
+                  <Image src={selectedBook.imageUrl || defaultBookCover} alt={selectedBook.title} fill className="object-cover" />
+                </div>
+                <div>
+                  <p className="text-xs font-bold text-primary truncate max-w-[200px]">{selectedBook.title}</p>
+                  <p className="text-[10px] font-medium text-slate-500">{selectedBook.author}</p>
+                </div>
+              </div>
+            )}
+          </div>
+          <DialogFooter>
+            <Button 
+              className="w-full h-12 font-bold uppercase tracking-widest text-[11px] bg-primary rounded-xl"
+              onClick={handleConfirmReservation}
+              disabled={isReserving}
+            >
+              {isReserving ? <Loader2 className="h-4 w-4 animate-spin" /> : "Confirm Hold Request"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useMemo, useState } from 'react';
@@ -127,14 +126,15 @@ export default function CirculationManagement() {
                   <TableRow>
                     <TableHead className="font-bold text-[10px] uppercase tracking-widest pl-6">Student Information</TableHead>
                     <TableHead className="font-bold text-[10px] uppercase tracking-widest">Requested Resource</TableHead>
+                    <TableHead className="font-bold text-[10px] uppercase tracking-widest text-center">Scheduled Pickup</TableHead>
                     <TableHead className="text-right pr-6 font-bold text-[10px] uppercase tracking-widest">Verification</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {holdsLoading ? (
-                    <TableRow><TableCell colSpan={3} className="text-center py-12"><Loader2 className="h-8 w-8 animate-spin mx-auto text-primary/20" /></TableCell></TableRow>
+                    <TableRow><TableCell colSpan={4} className="text-center py-12"><Loader2 className="h-8 w-8 animate-spin mx-auto text-primary/20" /></TableCell></TableRow>
                   ) : holds?.length === 0 ? (
-                    <TableRow><TableCell colSpan={3} className="text-center py-12 text-slate-300 font-bold uppercase text-[10px] tracking-widest italic">No pending holds.</TableCell></TableRow>
+                    <TableRow><TableCell colSpan={4} className="text-center py-12 text-slate-300 font-bold uppercase text-[10px] tracking-widest italic">No pending holds.</TableCell></TableRow>
                   ) : holds?.map((hold) => (
                     <TableRow key={hold.id} className="hover:bg-slate-50/50 border-slate-50">
                       <TableCell className="pl-6 py-4">
@@ -146,11 +146,14 @@ export default function CirculationManagement() {
                       <TableCell>
                         <div className="flex flex-col">
                           <span className="font-bold text-slate-700">{hold.title}</span>
-                          <div className="flex items-center gap-1.5 mt-1">
-                            <CalendarDays className="h-3 w-3 text-slate-300" />
-                            <span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Requested: {hold.reservationDate}</span>
-                          </div>
+                          <span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Hold ID: {hold.id.split('_').pop()}</span>
                         </div>
+                      </TableCell>
+                      <TableCell className="text-center">
+                         <div className="flex flex-col items-center">
+                            <Badge variant="outline" className="font-bold text-[10px] text-slate-600 border-slate-200">{hold.reservationDate}</Badge>
+                            <span className="text-[10px] font-bold text-primary mt-1">{hold.requestedPickupTime || "No time"}</span>
+                         </div>
                       </TableCell>
                       <TableCell className="text-right pr-6">
                         <Button size="sm" onClick={() => handleApproveHold(hold)} className="gap-2 font-bold text-[10px] uppercase tracking-widest h-9 bg-green-600 rounded-lg shadow-sm">

@@ -1,4 +1,3 @@
-
 {
   "entities": {
     "User": {
@@ -30,9 +29,10 @@
         "callNumber": { "type": "string" },
         "location": { "type": "string" },
         "status": { "type": "string", "enum": ["available", "borrowed", "reserved"] },
-        "summary": { "type": "string" }
+        "summary": { "type": "string" },
+        "quantity": { "type": "number", "description": "Total stock available in library." }
       },
-      "required": ["title", "author", "type", "status"]
+      "required": ["title", "author", "type", "status", "quantity"]
     },
     "BorrowedItem": {
       "title": "Borrowed Item",
@@ -62,10 +62,11 @@
         "userEmail": { "type": "string" },
         "userName": { "type": "string" },
         "reservationDate": { "type": "string", "format": "date" },
+        "requestedPickupTime": { "type": "string", "description": "The time the student plans to pick up the item." },
         "queuePosition": { "type": "number" },
         "imageUrl": { "type": "string" }
       },
-      "required": ["bookId", "title", "reservationDate"]
+      "required": ["bookId", "title", "reservationDate", "requestedPickupTime"]
     }
   },
   "auth": {
