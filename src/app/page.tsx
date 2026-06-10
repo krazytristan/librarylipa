@@ -2,11 +2,8 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Library, ArrowRight, Sparkles, Globe, ShieldCheck, CheckCircle2 } from 'lucide-react';
-import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 export default function Home() {
-  const heroImage = PlaceHolderImages.find(img => img.id === 'hero-library');
-
   return (
     <div className="min-h-screen flex flex-col bg-white">
       {/* Navigation */}
@@ -76,7 +73,7 @@ export default function Home() {
               <div className="absolute inset-0 bg-secondary rounded-3xl -rotate-2 opacity-5" />
               <div className="relative h-full w-full rounded-3xl overflow-hidden shadow-xl border-4 border-white group">
                 <Image 
-                  src={heroImage?.imageUrl || "https://picsum.photos/seed/library1/800/600"} 
+                  src="https://picsum.photos/seed/library1/800/600" 
                   alt="Modern Library" 
                   fill 
                   className="object-cover transition-transform duration-700 group-hover:scale-105"
