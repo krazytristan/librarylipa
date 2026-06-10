@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useMemo, useEffect } from 'react';
@@ -181,9 +182,11 @@ export default function DashboardPage() {
               <NotificationItem title="New Arrivals" time="1d ago" description="15 new CS textbooks added." icon={<Info className="h-3.5 w-3.5" />} />
               <NotificationItem title="System Update" time="2d ago" description="AI Engine v2.5 is now live." icon={<Sparkles className="h-3.5 w-3.5" />} />
               <div className="pt-2">
-                <Button variant="ghost" className="w-full h-9 text-[9px] font-bold text-slate-400 hover:text-primary gap-2 uppercase tracking-widest rounded-lg transition-colors">
-                  View All Archives <ArrowRight className="h-3 w-3" />
-                </Button>
+                <Link href="/dashboard/notifications">
+                  <Button variant="ghost" className="w-full h-9 text-[9px] font-bold text-slate-400 hover:text-primary gap-2 uppercase tracking-widest rounded-lg transition-colors">
+                    View All Archives <ArrowRight className="h-3 w-3" />
+                  </Button>
+                </Link>
               </div>
             </CardContent>
           </Card>

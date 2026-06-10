@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useEffect, useState, useMemo } from 'react';
@@ -111,9 +112,11 @@ export default function DashboardLayout({
                     <AlertMiniItem icon={<Sparkles className="h-3.5 w-3.5" />} title="System Update" desc="AI Engine v2.5 is now live." time="2d ago" />
                   </div>
                   <div className="p-2 border-t border-slate-50 text-center">
-                    <Button variant="ghost" className="w-full text-[10px] font-bold text-slate-400 uppercase tracking-widest h-8 hover:text-primary">
-                      Dismiss All
-                    </Button>
+                    <Link href="/dashboard/notifications">
+                      <Button variant="ghost" className="w-full text-[10px] font-bold text-slate-400 uppercase tracking-widest h-8 hover:text-primary">
+                        View All Archives
+                      </Button>
+                    </Link>
                   </div>
                 </PopoverContent>
               </Popover>
