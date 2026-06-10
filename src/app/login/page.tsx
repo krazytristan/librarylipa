@@ -17,7 +17,7 @@ import { doc, setDoc, serverTimestamp, getDoc } from "firebase/firestore"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/tabs"
 import { Library, Loader2, Mail, Lock, ShieldCheck, Sparkles, AlertCircle, Eye, EyeOff } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
@@ -173,13 +173,13 @@ export default function LoginPage() {
           
           <div className="space-y-10 max-w-md">
             <h2 className="text-5xl font-bold leading-tight tracking-tight">
-              Student <br />
+              Institutional <br />
               <span className="text-accent italic font-serif">access.</span>
             </h2>
             <div className="space-y-6 pt-6 border-t border-white/10">
               <div className="flex items-center gap-4">
                 <ShieldCheck className="h-5 w-5 text-accent" />
-                <span className="font-medium text-sm">Secure Institutional Gateway</span>
+                <span className="font-medium text-sm">Secure Gateway</span>
               </div>
               <div className="flex items-center gap-4">
                 <Sparkles className="h-5 w-5 text-accent" />
@@ -227,7 +227,7 @@ export default function LoginPage() {
                     <Mail className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
                     <Input 
                       type="email" 
-                      placeholder="student@ama.edu.ph" 
+                      placeholder="institutional@ama.edu.ph" 
                       className="h-12 pl-12 bg-white rounded-lg border-slate-200"
                       required 
                       value={email}
@@ -268,11 +268,6 @@ export default function LoginPage() {
                 </Button>
               </form>
 
-              <div className="bg-primary/5 p-4 rounded-xl border border-primary/10">
-                <p className="text-[10px] font-bold text-primary/60 uppercase tracking-widest mb-1">Administrative Access</p>
-                <p className="text-xs text-slate-500">For librarian access, use your verified institutional credentials.</p>
-              </div>
-
               <div className="relative">
                 <div className="absolute inset-0 flex items-center"><span className="w-full border-t border-slate-200" /></div>
                 <div className="relative flex justify-center text-[9px] font-bold uppercase tracking-widest text-slate-400">
@@ -307,7 +302,7 @@ export default function LoginPage() {
                   <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Institutional Email</Label>
                   <Input 
                     type="email" 
-                    placeholder="student@ama.edu.ph" 
+                    placeholder="institutional@ama.edu.ph" 
                     className="h-12 bg-white rounded-lg border-slate-200"
                     required 
                     value={email}
