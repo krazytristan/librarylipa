@@ -65,9 +65,6 @@ export default function DashboardLayout({
                 <SidebarTrigger className="text-slate-600 hover:text-primary" />
               </div>
               <div className="hidden md:flex flex-col">
-                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest leading-none mb-1">
-                  Institutional Console
-                </span>
                 <span className="font-bold text-secondary text-sm">AMA Lipa Library System</span>
               </div>
             </div>
@@ -90,7 +87,7 @@ export default function DashboardLayout({
                     </div>
                     <div className="hidden md:flex flex-col items-start">
                       <span className="text-xs font-bold text-slate-700 leading-none mb-0.5">{user.displayName || user.email?.split('@')[0]}</span>
-                      <span className="text-[9px] font-bold text-slate-400 uppercase tracking-tighter">Verified Student</span>
+                      <span className="text-[9px] font-bold text-slate-400 uppercase tracking-tighter">Verified Member</span>
                     </div>
                     <ChevronDown className="h-3 w-3 text-slate-400" />
                   </Button>
