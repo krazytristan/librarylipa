@@ -11,7 +11,9 @@
         "displayName": { "type": "string" },
         "role": { "type": "string", "enum": ["student", "admin"], "description": "User permissions level." },
         "studentId": { "type": "string", "description": "AMA Student ID number." },
-        "course": { "type": "string" }
+        "course": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "lastLogin": { "type": "string", "format": "date-time" }
       },
       "required": ["uid", "email", "role"]
     },

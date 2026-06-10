@@ -2,21 +2,41 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    // Helper to check if user is authenticated
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
     // Helper to check if user is admin
     function isAdmin() {
-      return request.auth != null && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+      return isSignedIn() && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+
+    // Helper to check if user is accessing their own data
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
     }
 
     // User profiles
     match /users/{userId} {
-      allow read: if request.auth != null && (request.auth.uid == userId || isAdmin());
-      allow write: if request.auth != null && request.auth.uid == userId;
+      allow read: if isSignedIn() && (isOwner(userId) || isAdmin());
+      allow create: if isSignedIn() && isOwner(userId);
+      allow update: if isSignedIn() && isOwner(userId);
+      allow delete: if isAdmin();
+
+      // Nested collections for borrowed items and reservations
+      match /borrowed/{itemId} {
+        allow read, write: if isSignedIn() && (isOwner(userId) || isAdmin());
+      }
+      match /reservations/{resId} {
+        allow read, write: if isSignedIn() && (isOwner(userId) || isAdmin());
+      }
     }
 
     // Catalog items
     match /catalog/{bookId} {
-      allow read: if true; // Publicly searchable
-      allow write: if isAdmin();
+      allow read: if true; // Publicly searchable catalog
+      allow write: if isAdmin(); // Only admins can manage the catalog
     }
   }
 }
