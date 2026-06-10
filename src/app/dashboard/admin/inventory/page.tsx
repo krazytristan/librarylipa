@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useMemo } from 'react';
@@ -22,7 +21,8 @@ import {
   Loader2,
   Trash2,
   Lock,
-  Pencil
+  Pencil,
+  BookOpen
 } from "lucide-react";
 import { 
   AlertDialog,
@@ -137,7 +137,7 @@ export default function InventoryPage() {
     <div className="flex flex-col items-center justify-center h-[80vh] text-center px-6">
       <Lock className="h-12 w-12 text-primary opacity-20 mb-4" />
       <h2 className="text-2xl font-bold text-primary">Access Denied</h2>
-      <p className="text-slate-400 text-sm">Inventory is restricted to authorized staff.</p>
+      <p className="text-slate-400 text-sm">Inventory Control is restricted to authorized personnel.</p>
     </div>
   );
 
@@ -146,7 +146,7 @@ export default function InventoryPage() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold text-primary tracking-tight">Inventory Control</h1>
-          <p className="text-muted-foreground font-medium">Manage library resources and availability.</p>
+          <p className="text-muted-foreground font-medium text-sm">Manage institutional volumes and circulation status.</p>
         </div>
         
         <Dialog open={isAddOpen} onOpenChange={setIsAddOpen}>
@@ -156,23 +156,24 @@ export default function InventoryPage() {
             </Button>
           </DialogTrigger>
           <DialogContent>
-            <DialogHeader><DialogTitle>Register New Volume</DialogTitle></DialogHeader>
+            <DialogHeader><DialogTitle>Register New Resource</DialogTitle></DialogHeader>
             <div className="grid gap-4 py-4">
-              <Input placeholder="Title" value={newBook.title} onChange={e => setNewBook({...newBook, title: e.target.value})} />
-              <Input placeholder="Author" value={newBook.author} onChange={e => setNewBook({...newBook, author: e.target.value})} />
+              <Input placeholder="Resource Title" value={newBook.title} onChange={e => setNewBook({...newBook, title: e.target.value})} />
+              <Input placeholder="Primary Author" value={newBook.author} onChange={e => setNewBook({...newBook, author: e.target.value})} />
+              <Input placeholder="ISBN / Reference" value={newBook.isbn} onChange={e => setNewBook({...newBook, isbn: e.target.value})} />
               <Input placeholder="Call Number" value={newBook.callNumber} onChange={e => setNewBook({...newBook, callNumber: e.target.value})} />
-              <Select value={newBook.status} onValueChange={v => setNewBook({...newBook, status: v})}>
+              <Select value={newBook.type} onValueChange={v => setNewBook({...newBook, type: v})}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="available">Available</SelectItem>
-                  <SelectItem value="borrowed">Borrowed</SelectItem>
-                  <SelectItem value="reserved">Reserved</SelectItem>
+                  <SelectItem value="book">Book</SelectItem>
+                  <SelectItem value="periodical">Periodical</SelectItem>
+                  <SelectItem value="academic paper">Academic Paper</SelectItem>
                 </SelectContent>
               </Select>
             </div>
             <DialogFooter>
               <Button onClick={handleAddBook} disabled={isAdding} className="w-full h-12">
-                {isAdding ? <Loader2 className="animate-spin h-4 w-4" /> : "Finalize Acquisition"}
+                {isAdding ? <Loader2 className="animate-spin h-4 w-4" /> : "Complete Entry"}
               </Button>
             </DialogFooter>
           </DialogContent>
@@ -181,7 +182,7 @@ export default function InventoryPage() {
 
       <Dialog open={isEditOpen} onOpenChange={setIsEditOpen}>
         <DialogContent>
-          <DialogHeader><DialogTitle>Edit Resource Metadata</DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle>Edit Resource Details</DialogTitle></DialogHeader>
           <div className="grid gap-4 py-4">
             <Input placeholder="Title" value={editFormData.title} onChange={e => setEditFormData({...editFormData, title: e.target.value})} />
             <Input placeholder="Author" value={editFormData.author} onChange={e => setEditFormData({...editFormData, author: e.target.value})} />
@@ -205,29 +206,29 @@ export default function InventoryPage() {
 
       <Card className="border-none shadow-xl shadow-slate-200/50 overflow-hidden">
         <CardHeader className="flex flex-row items-center justify-between bg-white border-b border-slate-50 px-6 py-5">
-          <div className="relative w-64 hidden md:block">
+          <div className="relative w-full md:w-80">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            <Input placeholder="Search catalog..." className="pl-10 h-11 bg-slate-50 border-none" value={searchTerm} onChange={e => setSearchTerm(e.target.value)} />
+            <Input placeholder="Search catalog records..." className="pl-10 h-11 bg-slate-50 border-none" value={searchTerm} onChange={e => setSearchTerm(e.target.value)} />
           </div>
         </CardHeader>
         <CardContent className="p-0">
           <Table>
             <TableHeader className="bg-slate-50/50">
               <TableRow>
-                <TableHead className="font-bold text-[10px] uppercase tracking-widest pl-6">Resource & Call Number</TableHead>
+                <TableHead className="font-bold text-[10px] uppercase tracking-widest pl-6">Resource Information</TableHead>
                 <TableHead className="font-bold text-[10px] uppercase tracking-widest">Status</TableHead>
-                <TableHead className="text-right pr-6 font-bold text-[10px] uppercase tracking-widest">Control</TableHead>
+                <TableHead className="text-right pr-6 font-bold text-[10px] uppercase tracking-widest">Controls</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {catalogLoading ? (
                 <TableRow><TableCell colSpan={3} className="text-center py-12"><Loader2 className="h-8 w-8 animate-spin mx-auto text-primary/20" /></TableCell></TableRow>
               ) : filteredCatalog.map((item) => (
-                <TableRow key={item.id} className="hover:bg-slate-50/50 transition-colors">
+                <TableRow key={item.id} className="hover:bg-slate-50/50 transition-colors border-slate-50">
                   <TableCell className="pl-6 py-4">
                     <div className="flex flex-col">
                       <span className="font-bold text-primary">{item.title}</span>
-                      <span className="text-[10px] font-mono text-slate-400 uppercase">{item.callNumber || "NO-CALL-NO"}</span>
+                      <span className="text-[10px] font-mono text-slate-400 uppercase tracking-tighter">{item.callNumber || "NO-REF"}</span>
                     </div>
                   </TableCell>
                   <TableCell>
@@ -245,10 +246,10 @@ export default function InventoryPage() {
                           <Button variant="ghost" size="icon" className="text-slate-300 hover:text-destructive"><Trash2 className="h-4 w-4" /></Button>
                         </AlertDialogTrigger>
                         <AlertDialogContent>
-                          <AlertDialogHeader><AlertDialogTitle>Delete Resource?</AlertDialogTitle><AlertDialogDescription>This will permanently remove {item.title}.</AlertDialogDescription></AlertDialogHeader>
+                          <AlertDialogHeader><AlertDialogTitle>Delete Resource?</AlertDialogTitle><AlertDialogDescription>Permanently remove {item.title} from institutional records?</AlertDialogDescription></AlertDialogHeader>
                           <AlertDialogFooter>
                             <AlertDialogCancel>Abort</AlertDialogCancel>
-                            <AlertDialogAction onClick={() => handleDelete(item.id)} className="bg-destructive">Confirm</AlertDialogAction>
+                            <AlertDialogAction onClick={() => handleDelete(item.id)} className="bg-destructive">Remove Permanently</AlertDialogAction>
                           </AlertDialogFooter>
                         </AlertDialogContent>
                       </AlertDialog>

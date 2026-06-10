@@ -28,11 +28,10 @@ import {
   Lock,
   UserPlus,
   Trash2,
-  UserCheck,
-  UserMinus,
   Pencil,
+  ShieldAlert,
   Mail,
-  ShieldAlert
+  UserCheck
 } from "lucide-react";
 import { 
   AlertDialog,
@@ -94,21 +93,10 @@ export default function UserManagementPage() {
   const uniqueUsers = useMemo(() => {
     if (!allUsers) return [];
     const map = new Map<string, any>();
-    const rolePriority: Record<string, number> = { admin: 3, librarian: 2, student: 1 };
-
     allUsers.forEach(u => {
       const email = u.email?.toLowerCase();
-      if (!email) return;
-      
-      const existing = map.get(email);
-      const currentPriority = rolePriority[u.role] || 0;
-      const existingPriority = existing ? (rolePriority[existing.role] || 0) : -1;
-
-      if (currentPriority > existingPriority) {
-        map.set(email, u);
-      }
+      if (email) map.set(email, u);
     });
-    
     return Array.from(map.values());
   }, [allUsers]);
 
@@ -116,17 +104,21 @@ export default function UserManagementPage() {
     if (!db || !newUser.email || !newUser.displayName) return;
     const exists = allUsers?.some(u => u.email?.toLowerCase() === newUser.email.toLowerCase());
     if (exists) {
-      toast({ variant: "destructive", title: "Registration Failed", description: "Email already exists in institutional records." });
+      toast({ variant: "destructive", title: "Error", description: "This email is already registered." });
       return;
     }
     setIsAdding(true);
-    addDoc(collection(db, "users"), { ...newUser, createdAt: serverTimestamp(), email: newUser.email.toLowerCase() })
+    addDoc(collection(db, "users"), { 
+      ...newUser, 
+      createdAt: serverTimestamp(), 
+      email: newUser.email.toLowerCase() 
+    })
       .then(() => {
-        toast({ title: "Registered", description: `${newUser.displayName} added.` });
+        toast({ title: "Success", description: "Member registered successfully." });
         setNewUser({ displayName: "", email: "", studentId: "", role: "student", course: "" });
         setIsAddOpen(false);
       })
-      .catch(async () => {
+      .catch(() => {
         errorEmitter.emit('permission-error', new FirestorePermissionError({ path: 'users', operation: 'create', requestResourceData: newUser }));
       })
       .finally(() => setIsAdding(false));
@@ -137,10 +129,10 @@ export default function UserManagementPage() {
     setIsUpdating(editingUser.id);
     updateDoc(doc(db, "users", editingUser.id), editFormData)
       .then(() => {
-        toast({ title: "Updated", description: "Member profile synchronized." });
+        toast({ title: "Updated", description: "User profile synchronized." });
         setIsEditOpen(false);
       })
-      .catch(async () => {
+      .catch(() => {
         errorEmitter.emit('permission-error', new FirestorePermissionError({ path: `users/${editingUser.id}`, operation: 'update', requestResourceData: editFormData }));
       })
       .finally(() => setIsUpdating(null));
@@ -149,8 +141,8 @@ export default function UserManagementPage() {
   const handleDeleteUser = async (targetUserId: string) => {
     if (!db) return;
     deleteDoc(doc(db, "users", targetUserId))
-      .then(() => toast({ title: "Deleted", description: "Member removed from database." }))
-      .catch(async () => {
+      .then(() => toast({ title: "Deleted", description: "Member record removed." }))
+      .catch(() => {
         errorEmitter.emit('permission-error', new FirestorePermissionError({ path: `users/${targetUserId}`, operation: 'delete' }));
       });
   };
@@ -171,14 +163,15 @@ export default function UserManagementPage() {
     u.displayName?.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
+  const isSuperAdmin = profile?.role === 'admin' || currentUser?.email?.toLowerCase() === 'admin@ama.edu.ph';
+
   if (profileLoading) return <div className="flex h-[80vh] items-center justify-center"><Loader2 className="h-8 w-8 animate-spin text-primary/20" /></div>;
 
-  const isSuperAdmin = profile?.role === 'admin' || currentUser?.email?.toLowerCase() === 'admin@ama.edu.ph';
   if (!isSuperAdmin) return (
     <div className="flex flex-col items-center justify-center h-[80vh] text-center px-6">
       <Lock className="h-12 w-12 text-primary opacity-20 mb-4" />
-      <h2 className="text-2xl font-bold text-primary">Access Restricted</h2>
-      <p className="text-slate-400 text-sm">User Management is reserved for root administrators.</p>
+      <h2 className="text-2xl font-bold text-primary">Access Denied</h2>
+      <p className="text-slate-400 text-sm">User Management is restricted to root administrators.</p>
     </div>
   );
 
@@ -187,19 +180,19 @@ export default function UserManagementPage() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold text-primary tracking-tight">User Management</h1>
-          <p className="text-muted-foreground font-medium text-sm">Create, update, and manage institutional member accounts.</p>
+          <p className="text-muted-foreground font-medium text-sm">Control institutional access and member roles.</p>
         </div>
         
         <Dialog open={isAddOpen} onOpenChange={setIsAddOpen}>
           <DialogTrigger asChild>
             <Button className="gap-2 h-12 px-6 font-bold shadow-lg shadow-primary/20 bg-primary">
-              <UserPlus className="h-5 w-5" /> Register Member
+              <UserPlus className="h-5 w-5" /> Add New Member
             </Button>
           </DialogTrigger>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>Institutional Registration</DialogTitle>
-              <DialogDescription>Add a new member to the campus library database.</DialogDescription>
+              <DialogTitle>Register Member</DialogTitle>
+              <DialogDescription>Add a new student or staff record to the database.</DialogDescription>
             </DialogHeader>
             <div className="grid gap-4 py-4">
               <Input placeholder="Full Name" value={newUser.displayName} onChange={e => setNewUser({...newUser, displayName: e.target.value})} />
@@ -228,15 +221,15 @@ export default function UserManagementPage() {
           <DialogHeader><DialogTitle>Edit Member Profile</DialogTitle></DialogHeader>
           <div className="grid gap-4 py-4">
             <div className="space-y-1">
-              <label className="text-[10px] font-bold uppercase text-slate-400">Display Name</label>
+              <label className="text-[10px] font-bold uppercase text-slate-400 tracking-widest">Display Name</label>
               <Input value={editFormData.displayName} onChange={e => setEditFormData({...editFormData, displayName: e.target.value})} />
             </div>
             <div className="space-y-1">
-              <label className="text-[10px] font-bold uppercase text-slate-400">Institutional ID</label>
+              <label className="text-[10px] font-bold uppercase text-slate-400 tracking-widest">Institutional ID</label>
               <Input value={editFormData.studentId} onChange={e => setEditFormData({...editFormData, studentId: e.target.value})} />
             </div>
             <div className="space-y-1">
-              <label className="text-[10px] font-bold uppercase text-slate-400">Institutional Role</label>
+              <label className="text-[10px] font-bold uppercase text-slate-400 tracking-widest">Institutional Role</label>
               <Select value={editFormData.role} onValueChange={v => setEditFormData({...editFormData, role: v})}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
@@ -266,16 +259,16 @@ export default function UserManagementPage() {
           <Table>
             <TableHeader className="bg-slate-50/50">
               <TableRow>
-                <TableHead className="font-bold text-[10px] uppercase tracking-widest pl-6">Member Identity & Email</TableHead>
+                <TableHead className="font-bold text-[10px] uppercase tracking-widest pl-6">Member Identity</TableHead>
                 <TableHead className="font-bold text-[10px] uppercase tracking-widest">Role</TableHead>
-                <TableHead className="text-right pr-6 font-bold text-[10px] uppercase tracking-widest">Controls</TableHead>
+                <TableHead className="text-right pr-6 font-bold text-[10px] uppercase tracking-widest">Control</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {usersLoading ? (
                 <TableRow><TableCell colSpan={3} className="text-center py-12"><Loader2 className="h-8 w-8 animate-spin mx-auto text-primary/20" /></TableCell></TableRow>
               ) : filteredUsers.map((member) => (
-                <TableRow key={member.id} className="hover:bg-slate-50/50 border-slate-50">
+                <TableRow key={member.id} className="hover:bg-slate-50/50 transition-colors border-slate-50">
                   <TableCell className="pl-6 py-4">
                     <div className="flex flex-col">
                       <span className="font-bold text-primary">{member.displayName || "Member"}</span>
@@ -288,23 +281,23 @@ export default function UserManagementPage() {
                     </Badge>
                   </TableCell>
                   <TableCell className="text-right pr-6">
-                    {member.uid !== currentUser?.uid && member.email?.toLowerCase() !== 'admin@ama.edu.ph' && (
+                    {member.email?.toLowerCase() !== 'admin@ama.edu.ph' && member.uid !== currentUser?.uid && (
                       <div className="flex items-center justify-end gap-2">
-                        <Button variant="ghost" size="icon" className="h-9 w-9 text-slate-300 hover:text-primary" onClick={() => openEdit(member)}>
+                        <Button variant="ghost" size="icon" className="text-slate-300 hover:text-primary" onClick={() => openEdit(member)}>
                           <Pencil className="h-4 w-4" />
                         </Button>
                         <AlertDialog>
                           <AlertDialogTrigger asChild>
-                            <Button variant="ghost" size="icon" className="h-9 w-9 text-slate-300 hover:text-destructive"><Trash2 className="h-4 w-4" /></Button>
+                            <Button variant="ghost" size="icon" className="text-slate-300 hover:text-destructive"><Trash2 className="h-4 w-4" /></Button>
                           </AlertDialogTrigger>
                           <AlertDialogContent>
                             <AlertDialogHeader>
                               <AlertDialogTitle className="flex items-center gap-2"><ShieldAlert className="h-5 w-5 text-destructive" /> Confirm Deletion</AlertDialogTitle>
-                              <AlertDialogDescription>Permanently remove {member.displayName} and all associated records from the institution?</AlertDialogDescription>
+                              <AlertDialogDescription>Remove {member.displayName} from the institutional database?</AlertDialogDescription>
                             </AlertDialogHeader>
                             <AlertDialogFooter>
                               <AlertDialogCancel>Abort</AlertDialogCancel>
-                              <AlertDialogAction onClick={() => handleDeleteUser(member.id)} className="bg-destructive hover:bg-destructive/90">Permanently Delete</AlertDialogAction>
+                              <AlertDialogAction onClick={() => handleDeleteUser(member.id)} className="bg-destructive">Confirm Delete</AlertDialogAction>
                             </AlertDialogFooter>
                           </AlertDialogContent>
                         </AlertDialog>
@@ -313,11 +306,6 @@ export default function UserManagementPage() {
                   </TableCell>
                 </TableRow>
               ))}
-              {filteredUsers.length === 0 && !usersLoading && (
-                <TableRow>
-                  <TableCell colSpan={3} className="text-center py-12 text-slate-400 font-bold uppercase tracking-widest text-[10px]">No matching records found.</TableCell>
-                </TableRow>
-              )}
             </TableBody>
           </Table>
         </CardContent>
