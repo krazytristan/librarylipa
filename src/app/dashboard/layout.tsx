@@ -94,8 +94,8 @@ export default function DashboardLayout({
 
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" className="h-12 gap-3 px-3 hover:bg-slate-50 rounded-[2rem] transition-all border border-transparent hover:border-slate-200">
-                    <div className="h-10 w-10 rounded-[1.2rem] bg-primary/10 flex items-center justify-center border border-primary/20">
+                  <Button variant="ghost" className="h-12 gap-3 px-3 hover:bg-slate-50 rounded-lg transition-all border border-transparent hover:border-slate-200">
+                    <div className="h-10 w-10 rounded-md bg-primary/10 flex items-center justify-center border border-primary/20">
                       <User className="h-5 w-5 text-primary" />
                     </div>
                     <div className="hidden md:flex flex-col items-start">
@@ -109,7 +109,7 @@ export default function DashboardLayout({
                     <ChevronDown className="h-4 w-4 text-slate-400" />
                   </Button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-72 mt-2 rounded-[2rem] shadow-2xl border-slate-100 p-2">
+                <DropdownMenuContent align="end" className="w-72 mt-2 rounded-lg shadow-2xl border-slate-100 p-2">
                   <DropdownMenuLabel className="font-bold text-[10px] uppercase tracking-widest text-slate-400 px-4 py-3">Member Account</DropdownMenuLabel>
                   <div className="px-4 pb-4">
                     <p className="text-sm font-bold text-slate-900 truncate">{fullName}</p>
@@ -118,14 +118,14 @@ export default function DashboardLayout({
                   </div>
                   <DropdownMenuSeparator />
                   <Link href="/dashboard/profile" className="w-full">
-                    <DropdownMenuItem className="cursor-pointer font-medium text-sm py-3 px-4 rounded-[1.5rem] focus:bg-slate-50">
+                    <DropdownMenuItem className="cursor-pointer font-medium text-sm py-3 px-4 rounded-md focus:bg-slate-50">
                       <User className="mr-3 h-5 w-5 text-slate-400" /> My Profile
                     </DropdownMenuItem>
                   </Link>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem 
                     onClick={handleSignOut}
-                    className="cursor-pointer font-bold text-sm py-3 px-4 rounded-[1.5rem] text-destructive focus:text-destructive focus:bg-destructive/5"
+                    className="cursor-pointer font-bold text-sm py-3 px-4 rounded-md text-destructive focus:text-destructive focus:bg-destructive/5"
                   >
                     <LogOut className="mr-3 h-5 w-5" /> Sign Out
                   </DropdownMenuItem>

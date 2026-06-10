@@ -77,7 +77,7 @@ export default function DashboardPage() {
         </div>
         <div className="flex gap-4">
           <Link href="/dashboard/catalog">
-            <Button className="h-14 px-8 gap-3 font-bold shadow-2xl shadow-primary/20 bg-primary rounded-[2rem]">
+            <Button className="h-12 px-6 gap-3 font-bold shadow-lg shadow-primary/20 bg-primary rounded-lg">
               <Search className="h-5 w-5" /> Explore Catalog
             </Button>
           </Link>
@@ -93,14 +93,14 @@ export default function DashboardPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
         <div className="lg:col-span-2 space-y-8">
-          <Card className="border-none shadow-2xl shadow-slate-200/50 bg-white overflow-hidden rounded-[2.5rem]">
-            <CardHeader className="flex flex-row items-center justify-between pb-6 border-b border-slate-50 px-8 pt-10">
+          <Card className="border-none shadow-xl bg-white overflow-hidden rounded-lg">
+            <CardHeader className="flex flex-row items-center justify-between pb-6 border-b border-slate-50 px-8 pt-8">
               <div>
                 <CardTitle className="text-xl font-bold tracking-tight text-slate-800">Current Borrowings</CardTitle>
                 <CardDescription className="text-[11px] font-bold uppercase tracking-[0.2em] text-slate-400 mt-1">Inventory Sync Active</CardDescription>
               </div>
-              <div className="h-14 w-14 bg-slate-50 rounded-[1.5rem] flex items-center justify-center border border-slate-100">
-                <BookOpen className="h-7 w-7 text-slate-400" />
+              <div className="h-12 w-12 bg-slate-50 rounded-lg flex items-center justify-center border border-slate-100">
+                <BookOpen className="h-6 w-6 text-slate-400" />
               </div>
             </CardHeader>
             <CardContent className="p-0">
@@ -111,7 +111,7 @@ export default function DashboardPage() {
                   {borrowedItems.map(item => (
                     <div key={item.id} className="flex items-center justify-between p-8 hover:bg-slate-50/50 transition-all group cursor-default">
                       <div className="flex items-center gap-6">
-                        <div className="relative h-20 w-14 bg-primary/5 border border-primary/10 rounded-[1rem] overflow-hidden shadow-md">
+                        <div className="relative h-20 w-14 bg-primary/5 border border-primary/10 rounded-md overflow-hidden shadow-md">
                           <Image 
                             src={item.imageUrl || defaultBookCover} 
                             alt={item.title} 
@@ -130,12 +130,12 @@ export default function DashboardPage() {
                           </div>
                         </div>
                       </div>
-                      <Button variant="outline" className="font-bold h-11 px-6 border-slate-200 hover:bg-primary hover:text-white transition-all rounded-[1.5rem] text-[11px] uppercase tracking-widest">RENEW</Button>
+                      <Button variant="outline" className="font-bold h-10 px-6 border-slate-200 hover:bg-primary hover:text-white transition-all rounded-lg text-[11px] uppercase tracking-widest">RENEW</Button>
                     </div>
                   ))}
                 </div>
               ) : (
-                <div className="text-center py-28 text-slate-400 font-bold uppercase tracking-[0.3em] text-xs italic">
+                <div className="text-center py-24 text-slate-400 font-bold uppercase tracking-[0.3em] text-xs italic">
                   No active loans found.
                 </div>
               )}
@@ -144,9 +144,9 @@ export default function DashboardPage() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
             <Link href="/dashboard/catalog" className="group">
-              <Card className="h-full border-none shadow-2xl hover:shadow-primary/10 transition-all duration-500 bg-white relative overflow-hidden p-4 rounded-[2.5rem]">
+              <Card className="h-full border-none shadow-xl hover:shadow-primary/10 transition-all duration-500 bg-white relative overflow-hidden p-4 rounded-lg">
                 <div className="absolute top-0 right-0 p-8 opacity-[0.03] group-hover:opacity-10 transition-opacity">
-                   <Search className="h-32 w-32 text-primary" />
+                   <Search className="h-24 w-24 text-primary" />
                 </div>
                 <CardHeader className="relative z-10">
                   <CardTitle className="font-bold text-2xl text-primary group-hover:translate-x-2 transition-transform">Catalog</CardTitle>
@@ -155,9 +155,9 @@ export default function DashboardPage() {
               </Card>
             </Link>
             <Link href="/dashboard/ai-discovery" className="group">
-              <Card className="h-full border-none shadow-2xl hover:shadow-primary/30 transition-all duration-500 bg-primary text-white relative overflow-hidden p-4 rounded-[2.5rem]">
+              <Card className="h-full border-none shadow-xl hover:shadow-primary/30 transition-all duration-500 bg-primary text-white relative overflow-hidden p-4 rounded-lg">
                 <div className="absolute top-0 right-0 p-8 opacity-10 group-hover:opacity-20 transition-opacity">
-                   <Sparkles className="h-32 w-32" />
+                   <Sparkles className="h-24 w-24" />
                 </div>
                 <CardHeader className="relative z-10">
                   <CardTitle className="font-bold text-2xl group-hover:translate-x-2 transition-transform">AI Assistant</CardTitle>
@@ -169,31 +169,31 @@ export default function DashboardPage() {
         </div>
 
         <div className="space-y-8">
-          <Card className="border-none shadow-2xl shadow-slate-200/50 bg-white overflow-hidden rounded-[2.5rem]">
+          <Card className="border-none shadow-xl bg-white overflow-hidden rounded-lg">
             <CardHeader className="bg-slate-50/30 border-b border-slate-100 px-8 py-6">
               <CardTitle className="flex items-center gap-4 text-primary text-lg font-bold">
                 <Bell className="h-5 w-5" />
                 Notifications
               </CardTitle>
             </CardHeader>
-            <CardContent className="space-y-8 pt-8 px-8">
+            <CardContent className="space-y-6 pt-6 px-8 pb-8">
               <NotificationItem title="Finals Schedule" time="2h ago" description="Library open 24/7 for final exams week." />
               <NotificationItem title="New Arrivals" time="1d ago" description="15 new CS textbooks added." />
               <NotificationItem title="System Update" time="2d ago" description="AI Engine v2.5 is live." />
-              <Button variant="ghost" className="w-full h-12 text-[10px] font-bold text-slate-400 hover:text-primary gap-3 uppercase tracking-widest rounded-[1.5rem]">
+              <Button variant="ghost" className="w-full h-10 text-[10px] font-bold text-slate-400 hover:text-primary gap-3 uppercase tracking-widest rounded-lg">
                 View All <ArrowRight className="h-4 w-4" />
               </Button>
             </CardContent>
           </Card>
           
-          <Card className="border-none shadow-2xl shadow-slate-200/50 bg-secondary text-white rounded-[2.5rem]">
-            <CardContent className="pt-12 px-10 pb-12 space-y-6 text-center">
-              <div className="bg-accent h-16 w-16 rounded-[1.8rem] flex items-center justify-center text-secondary mx-auto shadow-2xl shadow-accent/30">
-                <ShieldCheck className="h-8 w-8" />
+          <Card className="border-none shadow-xl bg-secondary text-white rounded-lg">
+            <CardContent className="pt-10 px-8 pb-10 space-y-4 text-center">
+              <div className="bg-accent h-12 w-12 rounded-lg flex items-center justify-center text-secondary mx-auto shadow-xl shadow-accent/20">
+                <ShieldCheck className="h-6 w-6" />
               </div>
               <div className="space-y-2">
-                <h3 className="text-xl font-bold tracking-tight">Session Secure</h3>
-                <p className="text-white/60 text-[11px] font-bold uppercase tracking-widest leading-relaxed">
+                <h3 className="text-lg font-bold tracking-tight">Session Secure</h3>
+                <p className="text-white/60 text-[10px] font-bold uppercase tracking-widest leading-relaxed">
                   Institutional policies apply to all borrowed materials.
                 </p>
               </div>
@@ -207,10 +207,10 @@ export default function DashboardPage() {
 
 function StatCard({ title, value, icon, trend, isGood }: { title: string, value: string, icon: React.ReactNode, trend: string, isGood?: boolean }) {
   return (
-    <Card className="border-none shadow-2xl bg-white overflow-hidden group hover:shadow-primary/5 transition-all duration-500 rounded-[2.5rem] border-b-4 border-transparent hover:border-primary/20">
+    <Card className="border-none shadow-xl bg-white overflow-hidden group hover:shadow-primary/5 transition-all duration-500 rounded-lg border-b-4 border-transparent hover:border-primary/20">
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-4 px-8 pt-8">
         <CardTitle className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em]">{title}</CardTitle>
-        <div className="p-3 bg-slate-50 rounded-[1.2rem] text-primary group-hover:bg-primary group-hover:text-white transition-all duration-500">{icon}</div>
+        <div className="p-3 bg-slate-50 rounded-lg text-primary group-hover:bg-primary group-hover:text-white transition-all duration-500">{icon}</div>
       </CardHeader>
       <CardContent className="px-8 pb-8">
         <div className="text-4xl font-bold text-slate-900 tracking-tight">{value}</div>
@@ -224,7 +224,7 @@ function StatCard({ title, value, icon, trend, isGood }: { title: string, value:
 
 function NotificationItem({ title, time, description }: { title: string, time: string, description: string }) {
   return (
-    <div className="flex flex-col gap-2 group cursor-pointer rounded-[1.5rem] hover:bg-slate-50 transition-all p-4 -mx-2">
+    <div className="flex flex-col gap-2 group cursor-pointer rounded-lg hover:bg-slate-50 transition-all p-3 -mx-3">
       <div className="flex justify-between items-center">
         <span className="text-base font-bold text-slate-900 group-hover:text-primary transition-colors">{title}</span>
         <span className="text-[9px] text-slate-400 font-bold uppercase tracking-tighter">{time}</span>
