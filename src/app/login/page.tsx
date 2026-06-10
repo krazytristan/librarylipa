@@ -18,7 +18,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Library, Loader2, Quote, Sparkles, CheckCircle2 } from "lucide-react"
+import { Library, Loader2, Sparkles, CheckCircle2 } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
 import { PlaceHolderImages } from "@/lib/placeholder-images"
 
@@ -110,12 +110,12 @@ export default function LoginPage() {
   return (
     <div className="min-h-screen flex bg-white overflow-hidden">
       {/* Left Pane: Visuals & Branding */}
-      <div className="hidden lg:flex lg:w-1/2 relative bg-primary">
+      <div className="hidden lg:flex lg:w-1/2 relative bg-secondary">
         <Image 
           src={loginImage?.imageUrl || "https://picsum.photos/seed/books/800/1200"}
           alt="Academic Background"
           fill
-          className="object-cover opacity-20"
+          className="object-cover opacity-10"
           data-ai-hint="academic books"
         />
         <div className="relative z-10 w-full flex flex-col justify-between p-16 text-white">
@@ -137,9 +137,9 @@ export default function LoginPage() {
             </div>
             
             <div className="grid grid-cols-1 gap-4 pt-8 border-t border-white/20">
-              <AuthFeature icon={<CheckCircle2 className="h-5 w-5" />} text="Access 4,000+ Digitized Resources" />
-              <AuthFeature icon={<Sparkles className="h-5 w-5" />} text="AI-Powered Research Discovery" />
-              <AuthFeature icon={<Library className="h-5 w-5" />} text="Seamless Online Reservations" />
+              <AuthFeature icon={<CheckCircle2 className="h-5 w-5 text-accent" />} text="Access 4,000+ Digitized Resources" />
+              <AuthFeature icon={<Sparkles className="h-5 w-5 text-accent" />} text="AI-Powered Research Discovery" />
+              <AuthFeature icon={<Library className="h-5 w-5 text-accent" />} text="Seamless Online Reservations" />
             </div>
           </div>
           
@@ -147,7 +147,7 @@ export default function LoginPage() {
             AMA Computer College Lipa Campus
           </div>
         </div>
-        <div className="absolute inset-0 bg-gradient-to-br from-primary via-primary to-accent/80 mix-blend-multiply" />
+        <div className="absolute inset-0 bg-gradient-to-br from-secondary via-secondary to-primary/80 mix-blend-multiply" />
       </div>
 
       {/* Right Pane: Auth Forms */}
@@ -163,20 +163,20 @@ export default function LoginPage() {
           </div>
 
           <div className="space-y-2 text-center lg:text-left">
-            <h1 className="text-3xl font-headline font-extrabold text-slate-900 tracking-tight">Welcome to the Portal</h1>
+            <h1 className="text-3xl font-headline font-extrabold text-secondary tracking-tight">Welcome to the Portal</h1>
             <p className="text-slate-500 font-medium">Please enter your student credentials to continue.</p>
           </div>
 
           <Tabs defaultValue="login" className="w-full">
             <TabsList className="grid w-full grid-cols-2 mb-8 h-12 p-1 bg-slate-200/50 rounded-xl">
-              <TabsTrigger value="login" className="font-headline font-bold rounded-lg data-[state=active]:bg-white data-[state=active]:shadow-sm">Sign In</TabsTrigger>
-              <TabsTrigger value="register" className="font-headline font-bold rounded-lg data-[state=active]:bg-white data-[state=active]:shadow-sm">Register</TabsTrigger>
+              <TabsTrigger value="login" className="font-headline font-bold rounded-lg data-[state=active]:bg-white data-[state=active]:shadow-sm data-[state=active]:text-primary">Sign In</TabsTrigger>
+              <TabsTrigger value="register" className="font-headline font-bold rounded-lg data-[state=active]:bg-white data-[state=active]:shadow-sm data-[state=active]:text-primary">Register</TabsTrigger>
             </TabsList>
             
             <TabsContent value="login" className="space-y-6">
               <form onSubmit={handleLogin} className="space-y-4">
                 <div className="space-y-2">
-                  <Label htmlFor="email" className="font-bold text-slate-700">Student Email</Label>
+                  <Label htmlFor="email" className="font-bold text-secondary">Student Email</Label>
                   <Input 
                     id="email" 
                     type="email" 
@@ -189,7 +189,7 @@ export default function LoginPage() {
                 </div>
                 <div className="space-y-2">
                   <div className="flex justify-between items-center">
-                    <Label htmlFor="password" className="font-bold text-slate-700">Password</Label>
+                    <Label htmlFor="password" className="font-bold text-secondary">Password</Label>
                     <button type="button" className="text-xs font-bold text-primary hover:underline">Forgot Password?</button>
                   </div>
                   <Input 
@@ -201,7 +201,7 @@ export default function LoginPage() {
                     onChange={(e) => setPassword(e.target.value)}
                   />
                 </div>
-                <Button type="submit" className="w-full h-14 text-lg font-headline rounded-2xl shadow-xl shadow-primary/20" disabled={isLoading}>
+                <Button type="submit" className="w-full h-14 text-lg font-headline rounded-2xl shadow-xl shadow-primary/20 bg-primary hover:bg-primary/90" disabled={isLoading}>
                   {isLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : "Sign In to Library"}
                 </Button>
               </form>
@@ -215,7 +215,7 @@ export default function LoginPage() {
                 </div>
               </div>
 
-              <Button type="button" variant="outline" className="w-full h-14 font-headline rounded-2xl bg-white border-slate-200 hover:bg-slate-50 gap-3" onClick={handleGoogleSignIn}>
+              <Button type="button" variant="outline" className="w-full h-14 font-headline rounded-2xl bg-white border-slate-200 hover:bg-slate-50 gap-3 text-secondary" onClick={handleGoogleSignIn}>
                 <svg className="h-5 w-5" viewBox="0 0 24 24">
                   <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
                   <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
@@ -229,7 +229,7 @@ export default function LoginPage() {
             <TabsContent value="register" className="space-y-6">
               <form onSubmit={handleRegister} className="space-y-4">
                 <div className="space-y-2">
-                  <Label htmlFor="name" className="font-bold text-slate-700">Full Name</Label>
+                  <Label htmlFor="name" className="font-bold text-secondary">Full Name</Label>
                   <Input 
                     id="name" 
                     placeholder="Juan Dela Cruz" 
@@ -240,7 +240,7 @@ export default function LoginPage() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="reg-email" className="font-bold text-slate-700">Institutional Email</Label>
+                  <Label htmlFor="reg-email" className="font-bold text-secondary">Institutional Email</Label>
                   <Input 
                     id="reg-email" 
                     type="email" 
@@ -252,7 +252,7 @@ export default function LoginPage() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="reg-password" className="font-bold text-slate-700">Create Password</Label>
+                  <Label htmlFor="reg-password" className="font-bold text-secondary">Create Password</Label>
                   <Input 
                     id="reg-password" 
                     type="password" 
@@ -262,7 +262,7 @@ export default function LoginPage() {
                     onChange={(e) => setPassword(e.target.value)}
                   />
                 </div>
-                <Button type="submit" className="w-full h-14 text-lg font-headline rounded-2xl shadow-xl shadow-primary/20 mt-4" disabled={isLoading}>
+                <Button type="submit" className="w-full h-14 text-lg font-headline rounded-2xl shadow-xl shadow-primary/20 mt-4 bg-primary hover:bg-primary/90" disabled={isLoading}>
                   {isLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : "Create Researcher Profile"}
                 </Button>
               </form>

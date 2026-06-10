@@ -52,15 +52,15 @@ export function AppSidebar() {
   return (
     <Sidebar variant="sidebar" collapsible="icon">
       <SidebarHeader className="p-4 flex flex-row items-center gap-2">
-        <div className="bg-primary rounded-md p-1.5 shadow-lg shadow-primary/20">
-          <Library className="h-6 w-6 text-white" />
+        <div className="bg-white rounded-md p-1.5 shadow-lg shadow-black/20">
+          <Library className="h-6 w-6 text-primary" />
         </div>
-        <div className="flex flex-col group-data-[collapsible=icon]:hidden">
-          <span className="font-headline font-extrabold text-lg text-primary tracking-tighter">AMALipaLibrary</span>
-          <span className="text-[10px] uppercase font-bold text-muted-foreground tracking-widest">AMA Lipa Campus</span>
+        <div className="flex flex-col group-data-[collapsible=icon]:hidden text-white">
+          <span className="font-headline font-extrabold text-lg tracking-tighter">AMALipaLibrary</span>
+          <span className="text-[10px] uppercase font-bold text-accent tracking-widest">AMA Lipa Campus</span>
         </div>
       </SidebarHeader>
-      <SidebarSeparator />
+      <SidebarSeparator className="bg-white/10" />
       <SidebarContent>
         <SidebarMenu className="px-2 py-4">
           {NAV_ITEMS.map((item) => (
@@ -69,7 +69,7 @@ export function AppSidebar() {
                 asChild 
                 isActive={pathname === item.href}
                 tooltip={item.title}
-                className="transition-all duration-200"
+                className="transition-all duration-200 text-white/70 hover:text-accent hover:bg-white/5 data-[active=true]:bg-accent data-[active=true]:text-secondary"
               >
                 <Link href={item.href} className="flex items-center gap-3">
                   <item.icon className="h-5 w-5" />
@@ -80,18 +80,18 @@ export function AppSidebar() {
           ))}
         </SidebarMenu>
       </SidebarContent>
-      <SidebarFooter className="p-4">
+      <SidebarFooter className="p-4 border-t border-white/10">
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton className="w-full justify-start gap-3 h-12" asChild>
+            <SidebarMenuButton className="w-full justify-start gap-3 h-12 text-white/80" asChild>
               <div className="flex items-center">
-                <UserCircle className="h-6 w-6 text-primary" />
+                <UserCircle className="h-6 w-6 text-accent" />
                 <div className="flex flex-col group-data-[collapsible=icon]:hidden">
                   <span className="text-xs font-bold truncate max-w-[120px]">
                     {user?.displayName || user?.email || "Guest"}
                   </span>
-                  <span className="text-[10px] text-muted-foreground uppercase font-bold">
-                    Logged In
+                  <span className="text-[10px] text-accent/60 uppercase font-bold">
+                    Scholar
                   </span>
                 </div>
               </div>
@@ -100,7 +100,7 @@ export function AppSidebar() {
           <SidebarMenuItem>
              <SidebarMenuButton 
                 onClick={handleSignOut}
-                className="w-full justify-start gap-3 text-destructive hover:text-destructive hover:bg-destructive/5"
+                className="w-full justify-start gap-3 text-red-400 hover:text-red-300 hover:bg-red-400/10"
               >
                 <LogOut className="h-5 w-5" />
                 <span className="font-headline font-bold group-data-[collapsible=icon]:hidden">Sign Out</span>
