@@ -46,8 +46,19 @@ export default function LoginPage() {
     if (!isReady) return
     setIsLoading(true)
     try {
-      await signInWithEmailAndPassword(auth, email, password)
-      router.push("/dashboard")
+      const userCredential = await signInWithEmailAndPassword(auth, email, password)
+      const user = userCredential.user
+      
+      // Fetch user profile to check role for redirection
+      const userRef = doc(db, "users", user.uid)
+      const userSnap = await getDoc(userRef)
+      const userData = userSnap.data()
+
+      if (userData?.role === 'admin') {
+        router.push("/dashboard/admin")
+      } else {
+        router.push("/dashboard")
+      }
     } catch (error: any) {
       toast({
         variant: "destructive",
@@ -69,16 +80,22 @@ export default function LoginPage() {
       
       await updateProfile(user, { displayName: name })
       
-      // Default to student role for new registrations
+      // Special case for admin email
+      const isAdmin = email.toLowerCase() === 'admin@ama.edu.ph'
+      
       await setDoc(doc(db, "users", user.uid), {
         uid: user.uid,
         email: user.email,
         displayName: name,
-        role: "student",
+        role: isAdmin ? "admin" : "student",
         createdAt: serverTimestamp()
       })
 
-      router.push("/dashboard")
+      if (isAdmin) {
+        router.push("/dashboard/admin")
+      } else {
+        router.push("/dashboard")
+      }
     } catch (error: any) {
       toast({
         variant: "destructive",
@@ -97,24 +114,33 @@ export default function LoginPage() {
       const result = await signInWithPopup(auth, provider)
       const user = result.user
       
-      // Check if profile exists, if not create as student
       const userRef = doc(db, "users", user.uid);
       const userSnap = await getDoc(userRef);
       
+      let role = "student"
       if (!userSnap.exists()) {
+        // Special case for admin email during Google Sign In
+        const isAdmin = user.email?.toLowerCase() === 'admin@ama.edu.ph'
+        role = isAdmin ? "admin" : "student"
+        
         await setDoc(userRef, {
           uid: user.uid,
           email: user.email,
           displayName: user.displayName,
-          role: "student",
+          role: role,
           createdAt: serverTimestamp(),
           lastLogin: serverTimestamp()
         })
       } else {
+        role = userSnap.data()?.role || "student"
         await setDoc(userRef, { lastLogin: serverTimestamp() }, { merge: true })
       }
 
-      router.push("/dashboard")
+      if (role === 'admin') {
+        router.push("/dashboard/admin")
+      } else {
+        router.push("/dashboard")
+      }
     } catch (error: any) {
       toast({
         variant: "destructive",
@@ -202,16 +228,6 @@ export default function LoginPage() {
             <h1 className="text-3xl font-bold text-secondary tracking-tight">System Access</h1>
             <p className="text-slate-500 text-sm font-medium">Verify your identity to enter the archives.</p>
           </div>
-
-          {mounted && (!isReady) && (
-            <Alert variant="destructive" className="bg-destructive/5 border-destructive/20">
-              <AlertCircle className="h-4 w-4" />
-              <AlertTitle className="font-bold">Configuration Required</AlertTitle>
-              <AlertDescription className="text-xs">
-                Firebase is initializing. If this persists, check your configuration.
-              </AlertDescription>
-            </Alert>
-          )}
 
           <Tabs defaultValue="login" className="w-full">
             <TabsList className="grid w-full grid-cols-2 mb-8 h-12 p-1 bg-slate-200 rounded-xl">
