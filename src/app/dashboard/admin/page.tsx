@@ -46,6 +46,13 @@ export default function AdminDashboard() {
   const { data: users, loading: usersLoading } = useCollection<any>(usersQuery);
   const { data: catalog, loading: catalogLoading } = useCollection<any>(catalogQuery);
 
+  // Deduplicate users by email to get true institutional member count
+  const uniqueUsersCount = useMemo(() => {
+    if (!users) return 0;
+    const uniqueEmails = new Set(users.map(u => u.email?.toLowerCase()).filter(Boolean));
+    return uniqueEmails.size;
+  }, [users]);
+
   // Derived real-time metrics
   const activeLoans = useMemo(() => {
     return catalog?.filter(item => item.status === 'borrowed').length || 0;
@@ -96,9 +103,9 @@ export default function AdminDashboard() {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
         <MetricCard 
           title="Total Members" 
-          value={usersLoading ? "..." : (users?.length || 0).toString()} 
+          value={usersLoading ? "..." : uniqueUsersCount.toString()} 
           icon={<Users className="h-4 w-4" />} 
-          trend="Live Registry" 
+          trend="Unique Registry" 
         />
         <MetricCard 
           title="Catalog Volume" 
