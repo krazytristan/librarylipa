@@ -93,11 +93,35 @@ export default function UserManagementPage() {
 
   const { data: allUsers, loading: usersLoading } = useCollection<any>(usersQuery);
 
+  // Deduplicate users by email for display
+  const uniqueUsers = useMemo(() => {
+    if (!allUsers) return [];
+    const map = new Map<string, any>();
+    
+    // Priority: admin > librarian > student
+    const rolePriority: Record<string, number> = { admin: 3, librarian: 2, student: 1 };
+
+    allUsers.forEach(u => {
+      const email = u.email?.toLowerCase();
+      if (!email) return;
+      
+      const existing = map.get(email);
+      const currentPriority = rolePriority[u.role] || 0;
+      const existingPriority = existing ? (rolePriority[existing.role] || 0) : -1;
+
+      if (currentPriority > existingPriority) {
+        map.set(email, u);
+      }
+    });
+    
+    return Array.from(map.values());
+  }, [allUsers]);
+
   const handleAddUser = async () => {
     if (!db || !newUser.email || !newUser.displayName) return;
     const exists = allUsers?.some(u => u.email?.toLowerCase() === newUser.email.toLowerCase());
     if (exists) {
-      toast({ variant: "destructive", title: "Registration Failed", description: "Email already exists." });
+      toast({ variant: "destructive", title: "Registration Failed", description: "Email already exists in institutional records." });
       return;
     }
     setIsAdding(true);
@@ -154,11 +178,11 @@ export default function UserManagementPage() {
     setIsEditOpen(true);
   };
 
-  const filteredUsers = allUsers?.filter(u => 
+  const filteredUsers = uniqueUsers.filter(u => 
     u.email?.toLowerCase().includes(searchTerm.toLowerCase()) ||
     u.displayName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
     u.studentId?.toLowerCase().includes(searchTerm.toLowerCase())
-  ) || [];
+  );
 
   if (profileLoading) return <div className="flex h-[80vh] items-center justify-center"><Loader2 className="h-8 w-8 animate-spin text-primary/20" /></div>;
 
@@ -265,7 +289,7 @@ export default function UserManagementPage() {
                     </Badge>
                   </TableCell>
                   <TableCell className="text-right pr-6">
-                    {member.uid !== currentUser?.uid && member.email !== 'admin@ama.edu.ph' && (
+                    {member.uid !== currentUser?.uid && member.email?.toLowerCase() !== 'admin@ama.edu.ph' && (
                       <div className="flex items-center justify-end gap-2">
                         <Button variant="ghost" size="icon" className="h-9 w-9 text-slate-300 hover:text-primary" onClick={() => openEdit(member)}>
                           <Pencil className="h-4 w-4" />
