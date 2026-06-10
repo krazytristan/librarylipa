@@ -259,7 +259,6 @@ export default function LoginPage() {
           
           <div className="space-y-12 max-w-lg">
             <div className="space-y-4">
-              <Badge className="bg-primary text-white font-bold tracking-widest text-[9px] uppercase px-3 py-1 mb-2">Institutional Node</Badge>
               <h2 className="text-6xl font-bold leading-[0.95] tracking-tighter">
                 Archival <br />
                 <span className="text-accent italic font-serif">precision.</span>
