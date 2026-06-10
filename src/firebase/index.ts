@@ -18,7 +18,7 @@ export function initializeFirebase() {
   const isConfigValid = firebaseConfig.apiKey && firebaseConfig.apiKey !== '' && firebaseConfig.apiKey !== 'undefined';
 
   if (!isConfigValid) {
-    console.warn("AMALipaLibrary: Firebase configuration is missing. Add your API keys to Project Settings in the sidebar to enable login.");
+    console.warn("AMALipaLibrary: Firebase configuration is missing. Add your API keys to Project Settings to enable authentication.");
     return { firebaseApp: null as any, firestore: null as any, auth: null as any };
   }
 
