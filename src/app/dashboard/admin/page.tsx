@@ -19,23 +19,32 @@ import {
   Package, 
   Plus, 
   Search, 
-  MoreHorizontal, 
   ArrowUpRight, 
   ShieldCheck, 
   Loader2,
-  Trash2
+  Trash2,
+  Lock
 } from "lucide-react";
-import { useFirestore, useCollection } from "@/firebase";
+import { useFirestore, useCollection, useUser, useDoc } from "@/firebase";
 import { collection, addDoc, deleteDoc, doc, query, orderBy } from "firebase/firestore";
 import { useToast } from "@/hooks/use-toast";
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
 
 export default function AdminPage() {
+  const { user } = useUser();
   const db = useFirestore();
   const { toast } = useToast();
   const [searchTerm, setSearchTerm] = useState("");
   const [isAdding, setIsAdding] = useState(false);
+
+  // User Role Check
+  const userRef = useMemo(() => {
+    if (!db || !user) return null;
+    return doc(db, "users", user.uid);
+  }, [db, user]);
+
+  const { data: profile, loading: profileLoading } = useDoc<any>(userRef);
 
   // Firestore Collection
   const catalogQuery = useMemo(() => {
@@ -43,7 +52,7 @@ export default function AdminPage() {
     return query(collection(db, "catalog"), orderBy("title", "asc"));
   }, [db]);
 
-  const { data: catalog, loading } = useCollection<any>(catalogQuery);
+  const { data: catalog, loading: catalogLoading } = useCollection<any>(catalogQuery);
 
   // New Book State
   const [newBook, setNewBook] = useState({
@@ -102,8 +111,28 @@ export default function AdminPage() {
     item.callNumber?.toLowerCase().includes(searchTerm.toLowerCase())
   ) || [];
 
+  if (profileLoading) {
+    return (
+      <div className="flex h-[80vh] items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-primary/20" />
+      </div>
+    );
+  }
+
+  if (profile?.role !== 'admin') {
+    return (
+      <div className="flex flex-col items-center justify-center h-[80vh] space-y-4">
+        <div className="bg-primary/5 p-6 rounded-3xl">
+          <Lock className="h-12 w-12 text-primary opacity-20" />
+        </div>
+        <h2 className="text-2xl font-bold text-primary">Institutional Access Denied</h2>
+        <p className="text-slate-400 text-sm font-medium">Inventory controls are restricted to verified librarians and admin staff.</p>
+      </div>
+    );
+  }
+
   return (
-    <div className="space-y-8">
+    <div className="space-y-8 animate-in fade-in duration-500">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold text-primary tracking-tight">Inventory Control</h1>
@@ -163,7 +192,7 @@ export default function AdminPage() {
       </div>
 
       <Card className="border-none shadow-xl shadow-slate-200/50 overflow-hidden">
-        <CardHeader className="flex flex-row items-center justify-between bg-white border-b border-slate-50">
+        <CardHeader className="flex flex-row items-center justify-between bg-white border-b border-slate-50 px-6 py-5">
           <div>
             <CardTitle className="text-xl font-bold">Collection Master List</CardTitle>
             <CardDescription className="font-medium">Manage stock levels, location, and conditions.</CardDescription>
@@ -189,7 +218,7 @@ export default function AdminPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {loading ? (
+              {catalogLoading ? (
                 <TableRow>
                   <TableCell colSpan={4} className="text-center py-12">
                     <Loader2 className="h-8 w-8 animate-spin mx-auto text-primary/20" />
@@ -229,7 +258,7 @@ export default function AdminPage() {
                 ))
               ) : (
                 <TableRow>
-                  <TableCell colSpan={4} className="text-center py-20 text-slate-400 font-bold">
+                  <TableCell colSpan={4} className="text-center py-20 text-slate-400 font-bold uppercase tracking-widest text-[10px] italic">
                     No resources found in the archives.
                   </TableCell>
                 </TableRow>

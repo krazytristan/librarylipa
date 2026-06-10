@@ -12,6 +12,8 @@ import {
   CalendarCheck,
   Package,
 } from 'lucide-react';
+import { doc } from 'firebase/firestore';
+import { useUser, useFirestore, useDoc } from '@/firebase';
 
 import {
   Sidebar,
@@ -24,16 +26,31 @@ import {
 } from '@/components/ui/sidebar';
 
 const NAV_ITEMS = [
-  { title: 'Dashboard', icon: LayoutDashboard, href: '/dashboard' },
-  { title: 'Catalog', icon: Search, href: '/dashboard/catalog' },
-  { title: 'AI Discovery', icon: Sparkles, href: '/dashboard/ai-discovery' },
-  { title: 'Bibliography', icon: BookOpen, href: '/dashboard/bibliography' },
-  { title: 'Reservations', icon: CalendarCheck, href: '/dashboard/reservations' },
-  { title: 'Inventory', icon: Package, href: '/dashboard/admin' },
+  { title: 'Dashboard', icon: LayoutDashboard, href: '/dashboard', roles: ['student', 'admin'] },
+  { title: 'Catalog', icon: Search, href: '/dashboard/catalog', roles: ['student', 'admin'] },
+  { title: 'AI Discovery', icon: Sparkles, href: '/dashboard/ai-discovery', roles: ['student', 'admin'] },
+  { title: 'Bibliography', icon: BookOpen, href: '/dashboard/bibliography', roles: ['student', 'admin'] },
+  { title: 'Reservations', icon: CalendarCheck, href: '/dashboard/reservations', roles: ['student', 'admin'] },
+  { title: 'Inventory', icon: Package, href: '/dashboard/admin', roles: ['admin'] },
 ];
 
 export function AppSidebar() {
   const pathname = usePathname();
+  const { user } = useUser();
+  const db = useFirestore();
+
+  const userRef = React.useMemo(() => {
+    if (!db || !user) return null;
+    return doc(db, 'users', user.uid);
+  }, [db, user]);
+
+  const { data: profile, loading: profileLoading } = useDoc<any>(userRef);
+
+  const filteredItems = React.useMemo(() => {
+    if (profileLoading) return [];
+    const role = profile?.role || 'student';
+    return NAV_ITEMS.filter(item => item.roles.includes(role));
+  }, [profile, profileLoading]);
 
   return (
     <Sidebar variant="sidebar" collapsible="icon" className="border-r border-slate-200">
@@ -49,7 +66,7 @@ export function AppSidebar() {
       <SidebarSeparator className="bg-slate-100" />
       <SidebarContent className="p-3">
         <SidebarMenu>
-          {NAV_ITEMS.map((item) => (
+          {filteredItems.map((item) => (
             <SidebarMenuItem key={item.href} className="mb-1">
               <SidebarMenuButton 
                 asChild 
