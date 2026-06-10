@@ -11,7 +11,7 @@ import {
   Mail, 
   ShieldCheck, 
   GraduationCap, 
-  IdentificationCard, 
+  IdCard, 
   Save, 
   Loader2,
   Calendar
@@ -159,7 +159,7 @@ export default function ProfilePage() {
                     <div className="space-y-2">
                       <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Student ID</Label>
                       <div className="relative">
-                        <IdentificationCard className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-300" />
+                        <IdCard className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-300" />
                         <Input 
                           className="pl-10 h-12 bg-slate-50 border-none rounded-xl"
                           value={formData.studentId}
