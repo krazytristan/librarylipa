@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useEffect, useState, useMemo } from 'react';
@@ -7,7 +6,7 @@ import Link from 'next/link';
 import { useUser, useAuth, useFirestore, useDoc } from '@/firebase';
 import { SidebarProvider, SidebarInset, SidebarTrigger } from '@/components/ui/sidebar';
 import { AppSidebar } from '@/components/dashboard/app-sidebar';
-import { Bell, User, Loader2, ShieldCheck, LogOut, ChevronDown, Mail } from 'lucide-react';
+import { Bell, User, Loader2, ShieldCheck, LogOut, ChevronDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { signOut } from 'firebase/auth';
 import { doc } from 'firebase/firestore';
@@ -66,6 +65,7 @@ export default function DashboardLayout({
   if (!user) return null;
 
   const displayRole = profileLoading ? 'Loading...' : (profile?.role || (user.email === 'admin@ama.edu.ph' ? 'admin' : 'student'));
+  const fullName = profile?.displayName || user.displayName || user.email;
 
   return (
     <SidebarProvider>
@@ -99,7 +99,9 @@ export default function DashboardLayout({
                       <User className="h-4 w-4 text-primary" />
                     </div>
                     <div className="hidden md:flex flex-col items-start">
-                      <span className="text-[10px] font-bold text-slate-700 leading-none mb-0.5">{user.email}</span>
+                      <span className="text-[10px] font-bold text-slate-700 leading-none mb-0.5 truncate max-w-[120px]">
+                        {fullName}
+                      </span>
                       <span className="text-[9px] font-bold text-primary uppercase tracking-tighter">
                         {displayRole}
                       </span>
@@ -110,8 +112,9 @@ export default function DashboardLayout({
                 <DropdownMenuContent align="end" className="w-64 mt-1 rounded-xl shadow-xl border-slate-100">
                   <DropdownMenuLabel className="font-bold text-xs uppercase tracking-widest text-slate-400 p-4">Member Account</DropdownMenuLabel>
                   <div className="px-4 pb-4">
-                    <p className="text-sm font-bold text-slate-900 truncate">{user.email}</p>
-                    <p className="text-[10px] font-bold text-primary uppercase tracking-widest mt-1">{displayRole}</p>
+                    <p className="text-sm font-bold text-slate-900 truncate">{fullName}</p>
+                    <p className="text-[10px] font-medium text-slate-400 truncate">{user.email}</p>
+                    <p className="text-[10px] font-bold text-primary uppercase tracking-widest mt-2">{displayRole}</p>
                   </div>
                   <DropdownMenuSeparator />
                   <Link href="/dashboard/profile" className="w-full">
