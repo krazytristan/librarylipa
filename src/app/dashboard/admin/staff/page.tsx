@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useMemo } from 'react';
@@ -7,27 +8,54 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { 
-  UsersRound, 
+  Dialog, 
+  DialogContent, 
+  DialogHeader, 
+  DialogTitle, 
+  DialogTrigger,
+  DialogFooter,
+  DialogDescription
+} from "@/components/ui/dialog";
+import { 
+  Select, 
+  SelectContent, 
+  SelectItem, 
+  SelectTrigger, 
+  SelectValue 
+} from "@/components/ui/select";
+import { 
   Search, 
   ShieldCheck, 
   Loader2,
   Lock,
   UserPlus,
   UserMinus,
-  Mail
+  Mail,
+  UserCheck
 } from "lucide-react";
 import { useFirestore, useCollection, useUser, useDoc } from "@/firebase";
-import { collection, updateDoc, doc, query, orderBy } from "firebase/firestore";
+import { collection, updateDoc, doc, query, orderBy, addDoc, serverTimestamp } from "firebase/firestore";
 import { useToast } from "@/hooks/use-toast";
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
 
-export default function StaffManagementPage() {
+export default function UserManagementPage() {
   const { user } = useUser();
   const db = useFirestore();
   const { toast } = useToast();
   const [searchTerm, setSearchTerm] = useState("");
   const [isUpdating, setIsUpdating] = useState<string | null>(null);
+  const [isAdding, setIsAdding] = useState(false);
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+
+  // New User Form State
+  const [newUser, setNewUser] = useState({
+    displayName: "",
+    email: "",
+    studentId: "",
+    role: "student",
+    course: ""
+  });
 
   // User Role Check (Admin only)
   const userRef = useMemo(() => {
@@ -40,14 +68,13 @@ export default function StaffManagementPage() {
   // Real-time collection of all institutional members
   const usersQuery = useMemo(() => {
     if (!db) return null;
-    // We order by email to ensure a stable, non-duplicated list based on unique document IDs
     return query(collection(db, "users"), orderBy("email", "asc"));
   }, [db]);
 
   const { data: allUsers, loading: usersLoading } = useCollection<any>(usersQuery);
 
   const handleToggleRole = async (targetUserId: string, currentRole: string) => {
-    if (!db || (profile?.role !== 'admin' && user?.email?.toLowerCase() !== 'admin@ama.edu.ph')) return;
+    if (!db || !isSuperAdmin) return;
     
     setIsUpdating(targetUserId);
     const newRole = currentRole === 'librarian' ? 'student' : 'librarian';
@@ -57,7 +84,7 @@ export default function StaffManagementPage() {
       .then(() => {
         toast({ 
           title: "Role Synchronized", 
-          description: `Member promoted to ${newRole} in real-time.` 
+          description: `Member status updated to ${newRole}.` 
         });
       })
       .catch(async (err) => {
@@ -71,13 +98,45 @@ export default function StaffManagementPage() {
       .finally(() => setIsUpdating(null));
   };
 
+  const handleAddUser = async () => {
+    if (!db || !newUser.email || !newUser.displayName) return;
+    
+    // Duplication Check
+    const exists = allUsers?.some(u => u.email?.toLowerCase() === newUser.email.toLowerCase());
+    if (exists) {
+      toast({
+        variant: "destructive",
+        title: "Registration Failed",
+        description: "This email is already registered in the institutional records."
+      });
+      return;
+    }
+
+    setIsAdding(true);
+    addDoc(collection(db, "users"), {
+      ...newUser,
+      createdAt: serverTimestamp(),
+      email: newUser.email.toLowerCase()
+    })
+      .then(() => {
+        toast({ title: "Member Registered", description: `${newUser.displayName} has been added to the system.` });
+        setNewUser({ displayName: "", email: "", studentId: "", role: "student", course: "" });
+        setIsDialogOpen(false);
+      })
+      .catch(async (err) => {
+        const permsError = new FirestorePermissionError({
+          path: 'users',
+          operation: 'create',
+          requestResourceData: newUser
+        });
+        errorEmitter.emit('permission-error', permsError);
+      })
+      .finally(() => setIsAdding(false));
+  };
+
   const filteredUsers = useMemo(() => {
     if (!allUsers) return [];
-    // Ensure uniqueness via a Map keyed by ID (redundant but safe for 'no duplicates' requirement)
-    const uniqueMap = new Map();
-    allUsers.forEach(u => uniqueMap.set(u.id, u));
-    
-    return Array.from(uniqueMap.values()).filter(u => 
+    return allUsers.filter(u => 
       u.email?.toLowerCase().includes(searchTerm.toLowerCase()) ||
       u.displayName?.toLowerCase().includes(searchTerm.toLowerCase())
     );
@@ -101,7 +160,7 @@ export default function StaffManagementPage() {
           <Lock className="h-12 w-12 text-primary opacity-20" />
         </div>
         <h2 className="text-2xl font-bold text-primary tracking-tight">Access Restricted</h2>
-        <p className="text-slate-400 text-sm font-medium max-w-sm">Staff management is exclusively reserved for institutional administrators.</p>
+        <p className="text-slate-400 text-sm font-medium max-w-sm">User management is exclusively reserved for institutional administrators.</p>
         <div className="pt-4">
           <Badge variant="outline" className="text-[10px] font-bold text-slate-300 uppercase tracking-widest px-4 py-1.5 border-slate-200">
             Auth: {user?.email}
@@ -115,20 +174,64 @@ export default function StaffManagementPage() {
     <div className="space-y-8 animate-in fade-in duration-500 font-sans">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-primary tracking-tight">Staff Management</h1>
-          <p className="text-muted-foreground font-medium">Real-time control over institutional permissions and roles.</p>
+          <h1 className="text-3xl font-bold text-primary tracking-tight">User Management</h1>
+          <p className="text-muted-foreground font-medium">Register and manage institutional roles and permissions.</p>
         </div>
-        <div className="flex items-center gap-2 px-4 py-2 bg-slate-100 rounded-xl border border-slate-200">
-          <ShieldCheck className="h-4 w-4 text-primary" />
-          <span className="text-[10px] font-bold uppercase text-slate-500 tracking-widest">Administrator Console</span>
-        </div>
+        
+        <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+          <DialogTrigger asChild>
+            <Button className="gap-2 h-12 px-6 font-bold shadow-lg shadow-primary/20 bg-primary">
+              <UserPlus className="h-5 w-5" /> Add Institutional Member
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="sm:max-w-[450px]">
+            <DialogHeader>
+              <DialogTitle className="text-primary font-bold">New Member Registration</DialogTitle>
+              <DialogDescription>Create a new profile in the AMALipa database.</DialogDescription>
+            </DialogHeader>
+            <div className="grid gap-4 py-4">
+              <div className="space-y-1">
+                <label className="text-[10px] font-bold uppercase text-slate-400">Full Name</label>
+                <Input value={newUser.displayName} onChange={e => setNewUser({...newUser, displayName: e.target.value})} placeholder="e.g. Juan Dela Cruz" />
+              </div>
+              <div className="space-y-1">
+                <label className="text-[10px] font-bold uppercase text-slate-400">Institutional Email</label>
+                <Input type="email" value={newUser.email} onChange={e => setNewUser({...newUser, email: e.target.value})} placeholder="institutional@ama.edu.ph" />
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-1">
+                  <label className="text-[10px] font-bold uppercase text-slate-400">Student ID (Optional)</label>
+                  <Input value={newUser.studentId} onChange={e => setNewUser({...newUser, studentId: e.target.value})} placeholder="2024-XXXXX" />
+                </div>
+                <div className="space-y-1">
+                  <label className="text-[10px] font-bold uppercase text-slate-400">Initial Role</label>
+                  <Select value={newUser.role} onValueChange={v => setNewUser({...newUser, role: v})}>
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="student">Student</SelectItem>
+                      <SelectItem value="librarian">Librarian</SelectItem>
+                      <SelectItem value="admin">Admin</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+            </div>
+            <DialogFooter>
+              <Button onClick={handleAddUser} disabled={isAdding || !newUser.email || !newUser.displayName} className="w-full h-12">
+                {isAdding ? <Loader2 className="animate-spin h-4 w-4" /> : "Complete Registration"}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
       </div>
 
       <Card className="border-none shadow-xl shadow-slate-200/50 overflow-hidden">
         <CardHeader className="flex flex-col md:flex-row md:items-center justify-between bg-white border-b border-slate-50 px-6 py-5 gap-4">
           <div>
-            <CardTitle className="text-xl font-bold">Member Registry</CardTitle>
-            <CardDescription className="font-medium">Promote students to Librarian status to manage the archives.</CardDescription>
+            <CardTitle className="text-xl font-bold">Member Directory</CardTitle>
+            <CardDescription className="font-medium">Direct control over institutional permissions.</CardDescription>
           </div>
           <div className="relative w-full md:w-80">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -144,10 +247,10 @@ export default function StaffManagementPage() {
           <Table>
             <TableHeader className="bg-slate-50/50">
               <TableRow>
-                <TableHead className="font-bold text-xs uppercase tracking-widest pl-6">Member Information</TableHead>
-                <TableHead className="font-bold text-xs uppercase tracking-widest">Current Role</TableHead>
+                <TableHead className="font-bold text-xs uppercase tracking-widest pl-6">Information</TableHead>
+                <TableHead className="font-bold text-xs uppercase tracking-widest">Role</TableHead>
                 <TableHead className="font-bold text-xs uppercase tracking-widest">Institutional Email</TableHead>
-                <TableHead className="text-right pr-6 font-bold text-xs uppercase tracking-widest">Permissions Control</TableHead>
+                <TableHead className="text-right pr-6 font-bold text-xs uppercase tracking-widest">Control</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -191,7 +294,7 @@ export default function StaffManagementPage() {
                           ) : member.role === 'librarian' ? (
                             <><UserMinus className="h-3.5 w-3.5 mr-2" /> Revoke Staff</>
                           ) : (
-                            <><UserPlus className="h-3.5 w-3.5 mr-2" /> Appoint Librarian</>
+                            <><UserCheck className="h-3.5 w-3.5 mr-2" /> Appoint Librarian</>
                           )}
                         </Button>
                       ) : (
