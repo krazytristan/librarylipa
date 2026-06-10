@@ -1,75 +1,127 @@
+'use client';
 
-"use client"
-
-import { useEffect } from "react"
-import { useRouter } from "next/navigation"
-import { useUser } from "@/firebase"
-import { SidebarProvider, SidebarInset, SidebarTrigger } from "@/components/ui/sidebar"
-import { AppSidebar } from "@/components/dashboard/app-sidebar"
-import { Bell, User, Loader2, ShieldCheck } from "lucide-react"
-import { Button } from "@/components/ui/button"
+import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { useUser, useAuth } from '@/firebase';
+import { SidebarProvider, SidebarInset, SidebarTrigger } from '@/components/ui/sidebar';
+import { AppSidebar } from '@/components/dashboard/app-sidebar';
+import { Bell, User, Loader2, ShieldCheck, LogOut, ChevronDown } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { signOut } from 'firebase/auth';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 
 export default function DashboardLayout({
   children,
 }: {
-  children: React.ReactNode
+  children: React.ReactNode;
 }) {
-  const { user, loading } = useUser()
-  const router = useRouter()
+  const { user, loading } = useUser();
+  const auth = useAuth();
+  const router = useRouter();
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   useEffect(() => {
     if (!loading && !user) {
-      router.push("/login")
+      router.push('/login');
     }
-  }, [user, loading, router])
+  }, [user, loading, router]);
 
-  if (loading) {
+  const handleSignOut = async () => {
+    if (auth) {
+      await signOut(auth);
+      router.push('/login');
+    }
+  };
+
+  if (!mounted || loading) {
     return (
       <div className="h-screen w-screen flex items-center justify-center bg-slate-50">
         <Loader2 className="h-10 w-10 animate-spin text-primary" />
       </div>
-    )
+    );
   }
 
-  if (!user) return null
+  if (!user) return null;
 
   return (
     <SidebarProvider>
-      <div className="flex h-screen w-full overflow-hidden bg-slate-50">
+      <div className="flex h-screen w-full overflow-hidden bg-slate-50 font-sans">
         <AppSidebar />
-        <SidebarInset className="flex flex-col">
-          <header className="flex h-20 shrink-0 items-center justify-between border-b px-8 bg-white/80 backdrop-blur-xl z-10 sticky top-0">
-            <div className="flex items-center gap-6">
-              <SidebarTrigger className="hover:text-primary transition-colors" />
-              <div className="h-8 w-px bg-slate-200 hidden md:block" />
+        <SidebarInset className="flex flex-col overflow-hidden">
+          <header className="flex h-16 shrink-0 items-center justify-between border-b px-6 bg-white z-20 sticky top-0 shadow-sm">
+            <div className="flex items-center gap-4">
+              <div className="md:hidden">
+                <SidebarTrigger className="text-slate-600 hover:text-primary" />
+              </div>
               <div className="hidden md:flex flex-col">
-                <h1 className="text-academic-label leading-none mb-1">
+                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest leading-none mb-1">
                   Institutional Console
-                </h1>
-                <span className="font-headline font-black text-secondary tracking-tighter uppercase text-sm">AMALipaLibrary System</span>
+                </span>
+                <span className="font-bold text-secondary text-sm">AMA Lipa Library System</span>
               </div>
             </div>
-            <div className="flex items-center gap-5">
+
+            <div className="flex items-center gap-4">
               <div className="hidden lg:flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-100 border border-slate-200">
-                <ShieldCheck className="h-4 w-4 text-green-600" />
-                <span className="text-[10px] font-black uppercase text-slate-500 tracking-wider">Session Secure</span>
+                <ShieldCheck className="h-3.5 w-3.5 text-green-600" />
+                <span className="text-[10px] font-bold uppercase text-slate-500 tracking-wider">Session Secure</span>
               </div>
-              <Button variant="ghost" size="icon" className="relative text-slate-500 hover:text-primary transition-all">
-                <Bell className="h-6 w-6" />
-                <span className="absolute top-2.5 right-2.5 h-2.5 w-2.5 bg-primary rounded-full border-2 border-white" />
+              
+              <Button variant="ghost" size="icon" className="text-slate-500 hover:bg-slate-50 rounded-full h-9 w-9">
+                <Bell className="h-5 w-5" />
               </Button>
-              <div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center border-2 border-primary/20 hover:scale-105 transition-transform cursor-pointer">
-                <User className="h-5 w-5 text-primary" />
-              </div>
+
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" className="h-10 gap-2 px-2 hover:bg-slate-50 rounded-xl transition-all border border-transparent hover:border-slate-200">
+                    <div className="h-8 w-8 rounded-lg bg-primary/10 flex items-center justify-center border border-primary/20">
+                      <User className="h-4 w-4 text-primary" />
+                    </div>
+                    <div className="hidden md:flex flex-col items-start">
+                      <span className="text-xs font-bold text-slate-700 leading-none mb-0.5">{user.displayName || user.email?.split('@')[0]}</span>
+                      <span className="text-[9px] font-bold text-slate-400 uppercase tracking-tighter">Verified Scholar</span>
+                    </div>
+                    <ChevronDown className="h-3 w-3 text-slate-400" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-56 mt-1 rounded-xl shadow-xl border-slate-100">
+                  <DropdownMenuLabel className="font-bold text-xs uppercase tracking-widest text-slate-400">My Account</DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem className="cursor-pointer font-medium text-sm py-2.5 rounded-lg focus:bg-slate-50">
+                    <User className="mr-2 h-4 w-4 text-slate-400" /> Profile Settings
+                  </DropdownMenuItem>
+                  <DropdownMenuItem className="cursor-pointer font-medium text-sm py-2.5 rounded-lg focus:bg-slate-50">
+                    <ShieldCheck className="mr-2 h-4 w-4 text-slate-400" /> Security
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem 
+                    onClick={handleSignOut}
+                    className="cursor-pointer font-bold text-sm py-2.5 rounded-lg text-destructive focus:text-destructive focus:bg-destructive/5"
+                  >
+                    <LogOut className="mr-2 h-4 w-4" /> Sign Out
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             </div>
           </header>
-          <main className="flex-1 overflow-y-auto p-8 md:p-12">
-            <div className="mx-auto max-w-7xl">
+          <main className="flex-1 overflow-y-auto p-6 md:p-10 scrollbar-hide">
+            <div className="mx-auto max-w-7xl w-full">
               {children}
             </div>
           </main>
         </SidebarInset>
       </div>
     </SidebarProvider>
-  )
+  );
 }

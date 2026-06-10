@@ -1,10 +1,9 @@
-
 'use client';
 
 import { useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Search, Sparkles, BookOpen, Clock, Calendar, Bell, ShieldCheck, Loader2 } from "lucide-react";
+import { Search, Sparkles, BookOpen, Clock, Calendar, Bell, ShieldCheck, Loader2, ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { useUser, useFirestore, useCollection } from "@/firebase";
 import { collection, query, orderBy, limit } from "firebase/firestore";
@@ -13,7 +12,6 @@ export default function DashboardPage() {
   const { user, loading: userLoading } = useUser();
   const db = useFirestore();
 
-  // Queries for real data
   const borrowedQuery = useMemo(() => {
     if (!db || !user) return null;
     return query(collection(db, "users", user.uid, "borrowed"));
@@ -29,51 +27,48 @@ export default function DashboardPage() {
 
   if (userLoading) {
     return (
-      <div className="flex h-[80vh] items-center justify-center">
+      <div className="flex h-full items-center justify-center py-20">
         <Loader2 className="h-8 w-8 animate-spin text-primary/20" />
       </div>
     );
   }
 
   return (
-    <div className="space-y-10">
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
-        <div className="space-y-2">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/5 border border-primary/10 text-primary text-[9px] font-bold uppercase tracking-wider">
-            Verified Academic Profile
-          </div>
-          <h1 className="text-4xl font-bold text-slate-900 tracking-tight">
-            Hello, <span className="text-primary">{user?.displayName?.split(' ')[0] || "Scholar"}</span>
+    <div className="space-y-10 animate-in fade-in duration-500">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div className="space-y-1">
+          <h1 className="text-3xl font-bold text-slate-900 tracking-tight">
+            Scholarly Feed
           </h1>
-          <p className="text-slate-500 font-medium text-lg leading-relaxed max-w-xl">
-            Welcome to your academic command center. Track your research and library status in real-time.
+          <p className="text-slate-500 font-medium text-sm">
+            Welcome back, <span className="text-primary font-bold">{user?.displayName?.split(' ')[0] || "Scholar"}</span>. Here is your academic status.
           </p>
         </div>
         <div className="flex gap-3">
           <Link href="/dashboard/catalog">
-            <Button className="h-12 px-8 gap-2 font-bold shadow-lg shadow-primary/20 bg-primary">
+            <Button className="h-11 px-6 gap-2 font-bold shadow-lg shadow-primary/20 bg-primary">
               <Search className="h-4 w-4" /> Explore Catalog
             </Button>
           </Link>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <StatCard title="Books Held" value={borrowedItems?.length.toString() || "0"} icon={<Clock className="h-5 w-5" />} trend="Active Loans" />
-        <StatCard title="In Queue" value={reservations?.length.toString() || "0"} icon={<Calendar className="h-5 w-5" />} trend="Next Holds" />
-        <StatCard title="Status" value="Good" icon={<ShieldCheck className="h-5 w-5" />} trend="Institutional Standing" isGood />
-        <StatCard title="Points" value="120" icon={<Sparkles className="h-5 w-5" />} trend="Library Rewards" />
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
+        <StatCard title="Active Loans" value={borrowedItems?.length.toString() || "0"} icon={<Clock className="h-4 w-4" />} trend="Borrowed" />
+        <StatCard title="Reservations" value={reservations?.length.toString() || "0"} icon={<Calendar className="h-4 w-4" />} trend="In Queue" />
+        <StatCard title="Academic Status" value="Good" icon={<ShieldCheck className="h-4 w-4" />} trend="Institutional" isGood />
+        <StatCard title="Member Points" value="120" icon={<Sparkles className="h-4 w-4" />} trend="Reward" />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        <div className="lg:col-span-2 space-y-8">
-          <Card className="border-none shadow-xl shadow-slate-200/50 bg-white overflow-hidden">
-            <CardHeader className="flex flex-row items-center justify-between pb-6 border-b border-slate-50">
+        <div className="lg:col-span-2 space-y-6">
+          <Card className="border-none shadow-xl shadow-slate-200/50 bg-white overflow-hidden rounded-2xl">
+            <CardHeader className="flex flex-row items-center justify-between pb-4 border-b border-slate-50 px-6 pt-6">
               <div>
-                <CardTitle className="text-xl font-bold tracking-tight">Active Borrowings</CardTitle>
-                <CardDescription className="font-medium">Track your active loans and upcoming due dates.</CardDescription>
+                <CardTitle className="text-lg font-bold tracking-tight text-slate-800">Current Borrowings</CardTitle>
+                <CardDescription className="text-[11px] font-bold uppercase tracking-widest text-slate-400">Inventory Sync Active</CardDescription>
               </div>
-              <div className="h-10 w-10 bg-slate-50 rounded-xl flex items-center justify-center">
+              <div className="h-10 w-10 bg-slate-50 rounded-xl flex items-center justify-center border border-slate-100">
                 <BookOpen className="h-5 w-5 text-slate-400" />
               </div>
             </CardHeader>
@@ -85,25 +80,25 @@ export default function DashboardPage() {
                   {borrowedItems.map(item => (
                     <div key={item.id} className="flex items-center justify-between p-6 hover:bg-slate-50/50 transition-all group cursor-default">
                       <div className="flex items-center gap-5">
-                        <div className="h-14 w-11 bg-primary/5 border border-primary/10 rounded-lg flex items-center justify-center shadow-sm">
-                          <BookOpen className="h-6 w-6 text-primary" />
+                        <div className="h-12 w-9 bg-primary/5 border border-primary/10 rounded-lg flex items-center justify-center shadow-sm group-hover:bg-primary transition-colors">
+                          <BookOpen className="h-5 w-5 text-primary group-hover:text-white" />
                         </div>
                         <div>
-                          <p className="font-bold text-slate-900 text-lg group-hover:text-primary transition-colors">{item.title}</p>
+                          <p className="font-bold text-slate-900 text-base group-hover:text-primary transition-colors">{item.title}</p>
                           <div className="flex items-center gap-2 mt-1">
-                             <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest bg-slate-100 px-2 py-0.5 rounded">Due: {item.dueDate}</span>
-                             <span className={`text-[10px] font-bold uppercase tracking-widest ${item.status === 'overdue' ? 'text-destructive' : 'text-green-600'}`}>
-                               {item.status || 'Normal'}
+                             <span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest bg-slate-100 px-2 py-0.5 rounded">Due: {item.dueDate}</span>
+                             <span className={`text-[9px] font-bold uppercase tracking-widest ${item.status === 'overdue' ? 'text-destructive' : 'text-green-600'}`}>
+                               {item.status || 'Active'}
                              </span>
                           </div>
                         </div>
                       </div>
-                      <Button variant="outline" size="sm" className="font-bold h-10 px-6 border-slate-200 hover:bg-primary hover:text-white transition-all rounded-xl">Renew</Button>
+                      <Button variant="outline" size="sm" className="font-bold h-9 px-5 border-slate-200 hover:bg-primary hover:text-white transition-all rounded-lg text-[11px]">RENEW</Button>
                     </div>
                   ))}
                 </div>
               ) : (
-                <div className="text-center py-20 text-slate-400 font-bold uppercase tracking-widest text-sm italic">
+                <div className="text-center py-20 text-slate-400 font-bold uppercase tracking-widest text-xs italic">
                   No active loans found in your record.
                 </div>
               )}
@@ -111,54 +106,57 @@ export default function DashboardPage() {
           </Card>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-             <Link href="/dashboard/catalog" className="group">
-              <Card className="h-full border-none shadow-lg hover:shadow-2xl transition-all duration-300 bg-white relative overflow-hidden p-2">
+            <Link href="/dashboard/catalog" className="group">
+              <Card className="h-full border-none shadow-lg hover:shadow-xl transition-all duration-300 bg-white relative overflow-hidden p-2 rounded-2xl">
                 <div className="absolute top-0 right-0 p-6 opacity-[0.03] group-hover:opacity-10 transition-opacity">
-                   <Search className="h-32 w-32 text-primary" />
+                   <Search className="h-24 w-24 text-primary" />
                 </div>
                 <CardHeader>
-                  <CardTitle className="font-bold text-primary group-hover:translate-x-1 transition-transform">Catalog Explorer</CardTitle>
-                  <CardDescription className="font-medium text-slate-500">Search the entire digitized collection of AMA Lipa.</CardDescription>
+                  <CardTitle className="font-bold text-primary group-hover:translate-x-1 transition-transform">Catalog</CardTitle>
+                  <CardDescription className="text-xs font-medium text-slate-500">Search 4,000+ digitized volumes.</CardDescription>
                 </CardHeader>
               </Card>
             </Link>
             <Link href="/dashboard/ai-discovery" className="group">
-              <Card className="h-full border-none shadow-lg hover:shadow-2xl transition-all duration-300 bg-primary text-white relative overflow-hidden p-2">
+              <Card className="h-full border-none shadow-lg hover:shadow-xl transition-all duration-300 bg-primary text-white relative overflow-hidden p-2 rounded-2xl">
                 <div className="absolute top-0 right-0 p-6 opacity-10 group-hover:opacity-20 transition-opacity">
-                   <Sparkles className="h-32 w-32" />
+                   <Sparkles className="h-24 w-24" />
                 </div>
                 <CardHeader>
-                  <CardTitle className="font-bold group-hover:translate-x-1 transition-transform">AI Research Assistant</CardTitle>
-                  <CardDescription className="text-white/80 font-medium">Get high-precision resource recommendations.</CardDescription>
+                  <CardTitle className="font-bold group-hover:translate-x-1 transition-transform">AI Assistant</CardTitle>
+                  <CardDescription className="text-white/80 text-xs font-medium">Smart resource recommendations.</CardDescription>
                 </CardHeader>
               </Card>
             </Link>
           </div>
         </div>
 
-        <div className="space-y-8">
-          <Card className="border-none shadow-xl shadow-slate-200/50 bg-white overflow-hidden">
-            <CardHeader className="bg-slate-50/30 border-b border-slate-100">
-              <CardTitle className="flex items-center gap-3 text-primary text-lg font-bold">
-                <Bell className="h-5 w-5" />
-                Institutional Feed
+        <div className="space-y-6">
+          <Card className="border-none shadow-xl shadow-slate-200/50 bg-white overflow-hidden rounded-2xl">
+            <CardHeader className="bg-slate-50/30 border-b border-slate-100 px-6 py-5">
+              <CardTitle className="flex items-center gap-3 text-primary text-base font-bold">
+                <Bell className="h-4 w-4" />
+                Notifications
               </CardTitle>
             </CardHeader>
-            <CardContent className="space-y-6 pt-6">
-              <NotificationItem title="Finals Schedule" time="2h ago" description="Library will be open 24/7 during final exams week." />
-              <NotificationItem title="New Arrivals" time="1d ago" description="15 new computer science textbooks have been added." />
-              <NotificationItem title="System Update" time="2d ago" description="AI Research engine version 2.5 is now live." />
+            <CardContent className="space-y-6 pt-6 px-6">
+              <NotificationItem title="Finals Schedule" time="2h ago" description="Library open 24/7 for final exams week." />
+              <NotificationItem title="New Arrivals" time="1d ago" description="15 new CS textbooks added." />
+              <NotificationItem title="System Update" time="2d ago" description="AI Engine v2.5 is live." />
+              <Button variant="ghost" className="w-full text-xs font-bold text-slate-400 hover:text-primary gap-2">
+                View All <ArrowRight className="h-3 w-3" />
+              </Button>
             </CardContent>
           </Card>
           
-          <Card className="border-none shadow-xl shadow-slate-200/50 bg-secondary text-white">
-            <CardContent className="pt-8 space-y-4">
-              <div className="bg-accent h-10 w-10 rounded-xl flex items-center justify-center text-secondary">
+          <Card className="border-none shadow-xl shadow-slate-200/50 bg-secondary text-white rounded-2xl">
+            <CardContent className="pt-8 px-8 pb-8 space-y-4 text-center">
+              <div className="bg-accent h-12 w-12 rounded-2xl flex items-center justify-center text-secondary mx-auto shadow-lg shadow-accent/20">
                 <ShieldCheck className="h-6 w-6" />
               </div>
-              <h3 className="text-xl font-bold tracking-tight">Session Secured</h3>
-              <p className="text-white/60 text-sm font-medium leading-relaxed">
-                Your scholarly session is encrypted and verified. Institutional policies apply to all borrowed materials.
+              <h3 className="text-lg font-bold tracking-tight">Session Secure</h3>
+              <p className="text-white/60 text-xs font-medium leading-relaxed">
+                Institutional policies apply to all borrowed materials.
               </p>
             </CardContent>
           </Card>
@@ -170,12 +168,12 @@ export default function DashboardPage() {
 
 function StatCard({ title, value, icon, trend, isGood }: { title: string, value: string, icon: React.ReactNode, trend: string, isGood?: boolean }) {
   return (
-    <Card className="border-none shadow-lg bg-white overflow-hidden group hover:shadow-xl transition-all">
-      <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+    <Card className="border-none shadow-lg bg-white overflow-hidden group hover:shadow-xl transition-all rounded-2xl border-b-2 border-transparent hover:border-primary/20">
+      <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 px-6 pt-6">
         <CardTitle className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{title}</CardTitle>
-        <div className="p-2.5 bg-slate-50 rounded-xl text-primary group-hover:bg-primary group-hover:text-white transition-all">{icon}</div>
+        <div className="p-2 bg-slate-50 rounded-lg text-primary group-hover:bg-primary group-hover:text-white transition-all">{icon}</div>
       </CardHeader>
-      <CardContent>
+      <CardContent className="px-6 pb-6">
         <div className="text-3xl font-bold text-slate-900 tracking-tight">{value}</div>
         <p className={`text-[10px] font-bold mt-2 uppercase tracking-widest ${isGood ? 'text-green-600' : 'text-slate-400'}`}>
           {trend}
@@ -187,12 +185,12 @@ function StatCard({ title, value, icon, trend, isGood }: { title: string, value:
 
 function NotificationItem({ title, time, description }: { title: string, time: string, description: string }) {
   return (
-    <div className="flex flex-col gap-2 group cursor-pointer p-2 rounded-xl hover:bg-slate-50 transition-all">
+    <div className="flex flex-col gap-1 group cursor-pointer rounded-lg hover:bg-slate-50 transition-all p-2 -mx-2">
       <div className="flex justify-between items-center">
         <span className="text-sm font-bold text-slate-900 group-hover:text-primary transition-colors">{title}</span>
-        <span className="text-[10px] text-slate-400 font-bold uppercase tracking-tighter">{time}</span>
+        <span className="text-[9px] text-slate-400 font-bold uppercase tracking-tighter">{time}</span>
       </div>
-      <p className="text-xs text-slate-500 leading-relaxed font-medium">{description}</p>
+      <p className="text-[11px] text-slate-500 leading-relaxed font-medium line-clamp-2">{description}</p>
     </div>
   );
 }
