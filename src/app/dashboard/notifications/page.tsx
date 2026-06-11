@@ -87,9 +87,9 @@ export default function NotificationsPage() {
             <Link href="/dashboard" className="text-slate-400 hover:text-primary transition-colors">
               <ArrowLeft className="h-4 w-4" />
             </Link>
-            <h1 className="text-2xl font-bold text-primary tracking-tight">Institutional Alert Center</h1>
+            <h1 className="text-2xl font-bold text-secondary tracking-tight">Notifications</h1>
           </div>
-          <p className="text-muted-foreground font-medium text-xs">Stay informed with live updates from AMA Lipa Campus Library.</p>
+          <p className="text-slate-500 font-medium text-xs">Stay informed with live institutional updates.</p>
         </div>
         <div className="flex items-center gap-2">
            <Button 
@@ -99,7 +99,7 @@ export default function NotificationsPage() {
             onClick={handleMarkAllRead}
             disabled={!notifications?.some(n => !n.read)}
            >
-             Mark All Read
+             Mark all read
            </Button>
         </div>
       </div>
@@ -109,16 +109,16 @@ export default function NotificationsPage() {
           <div className="py-20 flex justify-center"><Loader2 className="h-8 w-8 animate-spin text-primary/10" /></div>
         ) : notifications && notifications.length > 0 ? (
           notifications.map((notif) => (
-            <Card key={notif.id} className={`border-none shadow-md hover:shadow-lg transition-all rounded-lg overflow-hidden group ${!notif.read ? 'bg-white' : 'bg-slate-50/50'}`}>
+            <Card key={notif.id} className={`border-none shadow-md hover:shadow-lg transition-all rounded-2xl overflow-hidden group ${!notif.read ? 'bg-white' : 'bg-slate-50/50'}`}>
               <CardContent className="p-0">
                 <div className="flex items-start gap-4 p-6">
-                  <div className={`p-3 rounded-lg border shrink-0 ${getColor(notif.type)}`}>
+                  <div className={`p-3 rounded-xl border shrink-0 ${getColor(notif.type)}`}>
                     {getIcon(notif.type)}
                   </div>
                   <div className="flex-1 space-y-1">
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2">
-                        <Badge variant="secondary" className="text-[8px] font-bold uppercase tracking-widest bg-slate-100 rounded-sm">
+                        <Badge variant="secondary" className="text-[8px] font-bold uppercase tracking-widest bg-slate-100 rounded-lg">
                           {notif.type}
                         </Badge>
                         {!notif.read && <div className="h-1.5 w-1.5 rounded-full bg-primary" />}

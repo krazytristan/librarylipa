@@ -44,7 +44,7 @@ const NAV_ITEMS = [
   { title: 'Bibliography hub', icon: BookOpen, href: '/dashboard/bibliography', roles: ['student', 'librarian', 'admin'] },
   { title: 'Reservations', icon: CalendarCheck, href: '/dashboard/reservations', roles: ['student'] },
   { title: 'Loan history', icon: HistoryIcon, href: '/dashboard/history', roles: ['student'] },
-  { title: 'Alert center', icon: Bell, href: '/dashboard/notifications', roles: ['student', 'librarian', 'admin'] },
+  { title: 'Notifications', icon: Bell, href: '/dashboard/notifications', roles: ['student', 'librarian', 'admin'] },
   { title: 'My profile', icon: User, href: '/dashboard/profile', roles: ['student', 'librarian', 'admin'] },
 ];
 
