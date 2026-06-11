@@ -19,7 +19,7 @@
     --secondary: 222 47% 11%;
     --secondary-foreground: 210 40% 98%;
     
-    /* Academic Yellow */
+    /* Academic Gold */
     --accent: 48 96% 53%;
     --accent-foreground: 222 47% 11%;
     
@@ -60,11 +60,6 @@
   
   * {
     @apply border-border;
-    scrollbar-width: none !important;
-    -ms-overflow-style: none !important;
-  }
-
-  div, main, section, aside, nav {
     scrollbar-width: none !important;
     -ms-overflow-style: none !important;
   }
