@@ -85,8 +85,8 @@ export default function DashboardPage() {
           <h1 className="text-3xl font-bold text-secondary tracking-tight">
             Greetings, {profile?.displayName?.split(' ')[0] || "Scholar"}
           </h1>
-          <p className="text-slate-400 text-[10px] font-bold tracking-wider flex items-center gap-2">
-            <Library className="h-3 w-3 text-primary" />
+          <p className="text-slate-400 text-xs font-medium flex items-center gap-2">
+            <Library className="h-3.5 w-3.5 text-primary" />
             AMA Lipa Library System Portal
           </p>
         </div>
@@ -122,7 +122,7 @@ export default function DashboardPage() {
           color="bg-blue-50/50 border-blue-100/30 text-blue-700" 
         />
         <MetricNode 
-          title="Network synchronization" 
+          title="Network sync" 
           value="Online" 
           icon={<ShieldCheck className="h-4 w-4" />} 
           color="bg-emerald-50/50 border-emerald-100/30 text-emerald-700" 
@@ -138,12 +138,12 @@ export default function DashboardPage() {
               </div>
               <div className="space-y-3">
                 <h3 className="text-2xl font-bold tracking-tight">AI Discovery Node</h3>
-                <p className="text-white/50 text-xs leading-relaxed font-medium">
+                <p className="text-white/50 text-sm leading-relaxed font-medium">
                   Map institutional knowledge instantly using semantic intelligence across all AMA nodes.
                 </p>
               </div>
               <Link href="/dashboard/ai-discovery" className="block pt-2">
-                <Button className="w-full h-14 bg-accent text-secondary hover:bg-white transition-all font-bold text-[10px] tracking-widest rounded-xl shadow-xl shadow-accent/20 border-none">
+                <Button className="w-full h-14 bg-accent text-secondary hover:bg-white transition-all font-bold text-xs rounded-xl shadow-xl shadow-accent/20 border-none">
                   Initialize discovery
                 </Button>
               </Link>
@@ -156,8 +156,8 @@ export default function DashboardPage() {
           <Card className="border-none shadow-sm rounded-2xl overflow-hidden bg-white">
             <CardHeader className="p-8 border-b border-slate-50 flex flex-row items-center justify-between">
               <div className="space-y-1">
-                <CardTitle className="text-xs font-bold tracking-wider text-secondary">Circulation ledger</CardTitle>
-                <CardDescription className="text-[10px] font-medium text-slate-400">Institutional possession tracking.</CardDescription>
+                <CardTitle className="text-sm font-bold text-secondary">Circulation ledger</CardTitle>
+                <CardDescription className="text-xs font-medium text-slate-400">Institutional possession tracking.</CardDescription>
               </div>
               <Activity className="h-4 w-4 text-slate-100" />
             </CardHeader>
@@ -175,9 +175,9 @@ export default function DashboardPage() {
                         <div className="space-y-1.5">
                           <p className="font-bold text-secondary text-base truncate max-w-[280px]">{item.title}</p>
                           <div className="flex flex-wrap items-center gap-2">
-                             <Badge variant="outline" className="text-[8px] font-bold py-0.5 px-2 h-auto border-slate-100 bg-slate-50/50">Lipa Node sync</Badge>
-                             <span className="text-[10px] font-bold text-primary flex items-center gap-1.5">
-                               <Clock className="h-3 w-3" /> Due: {item.dueDate}
+                             <Badge variant="outline" className="text-[10px] font-bold py-0.5 px-2 h-auto border-slate-100 bg-slate-50/50">Lipa node sync</Badge>
+                             <span className="text-[11px] font-bold text-primary flex items-center gap-1.5">
+                               <Clock className="h-3.5 w-3.5" /> Due: {item.dueDate}
                              </span>
                           </div>
                         </div>
@@ -187,12 +187,12 @@ export default function DashboardPage() {
                           variant="ghost" 
                           size="sm" 
                           onClick={() => handleRenewRequest(item)}
-                          className="h-11 px-6 text-[10px] font-bold tracking-wider text-slate-400 hover:text-primary"
+                          className="h-11 px-6 text-xs font-bold text-slate-400 hover:text-primary"
                         >
                           Extension
                         </Button>
                         <Link href="/dashboard/reservations">
-                          <Button size="sm" className="h-11 px-6 text-[10px] font-bold tracking-wider rounded-lg">Verification</Button>
+                          <Button size="sm" className="h-11 px-6 text-xs font-bold rounded-lg">Verification</Button>
                         </Link>
                       </div>
                     </div>
@@ -201,19 +201,19 @@ export default function DashboardPage() {
               ) : (
                 <div className="text-center py-24 px-6 space-y-4">
                   <BookOpen className="h-10 w-10 text-slate-100 mx-auto" />
-                  <p className="text-[10px] font-bold tracking-wider text-slate-200 italic">No active circulation</p>
+                  <p className="text-xs font-bold text-slate-200 italic">No active circulation</p>
                 </div>
               )}
             </CardContent>
           </Card>
 
           <div className="bg-slate-50 p-8 rounded-2xl border border-slate-100 flex items-start gap-6 group hover:bg-white hover:shadow-lg transition-all duration-500">
-            <div className="h-10 w-10 rounded-lg bg-white shadow-sm flex items-center justify-center text-primary shrink-0 group-hover:scale-110">
+            <div className="h-10 w-10 rounded-lg bg-white shadow-sm flex items-center justify-center text-primary shrink-0 group-hover:scale-110 transition-transform">
               <TrendingUp className="h-5 w-5" />
             </div>
             <div className="space-y-1">
               <h4 className="text-sm font-bold text-secondary">Institutional engagement</h4>
-              <p className="text-[10px] text-slate-500 leading-relaxed font-medium">
+              <p className="text-xs text-slate-500 leading-relaxed font-medium">
                 Your research activity is helping to map institutional knowledge trends across the AMA network.
               </p>
             </div>
@@ -223,7 +223,7 @@ export default function DashboardPage() {
         <div className="lg:col-span-4 space-y-8">
           <Card className="border-none shadow-sm rounded-2xl overflow-hidden bg-white">
             <CardHeader className="p-8 border-b border-slate-50">
-              <h3 className="text-xs font-bold tracking-wider text-secondary flex items-center gap-3">
+              <h3 className="text-sm font-bold text-secondary flex items-center gap-3">
                 <FileText className="h-4 w-4 text-primary" /> Research modules
               </h3>
             </CardHeader>
@@ -238,7 +238,7 @@ export default function DashboardPage() {
             <CardHeader className="p-8 border-b border-slate-50">
               <div className="flex items-center gap-3">
                 <Bell className="h-4 w-4 text-primary" />
-                <CardTitle className="text-xs font-bold tracking-wider text-secondary">Institutional alerts</CardTitle>
+                <CardTitle className="text-sm font-bold text-secondary">Institutional alerts</CardTitle>
               </div>
             </CardHeader>
             <CardContent className="p-2 space-y-1 flex-1">
@@ -250,18 +250,18 @@ export default function DashboardPage() {
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="flex justify-between items-center gap-3">
-                        <span className="text-[11px] font-bold text-secondary truncate">{alert.title}</span>
-                        <span className="text-[8px] font-bold text-slate-300 tracking-tighter">
+                        <span className="text-xs font-bold text-secondary truncate">{alert.title}</span>
+                        <span className="text-[10px] font-bold text-slate-300">
                           {alert.createdAt ? new Date(alert.createdAt.toDate()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : "..."}
                         </span>
                       </div>
-                      <p className="text-[10px] text-slate-500 line-clamp-2 mt-1.5 font-medium italic leading-relaxed">{alert.message}</p>
+                      <p className="text-[11px] text-slate-500 line-clamp-2 mt-1.5 font-medium italic leading-relaxed">{alert.message}</p>
                     </div>
                   </div>
                 ))
               ) : (
                 <div className="py-24 text-center">
-                  <p className="text-[9px] font-bold tracking-wider text-slate-200 italic">Ledger clear</p>
+                  <p className="text-xs font-bold text-slate-200 italic">Ledger clear</p>
                 </div>
               )}
             </CardContent>
@@ -280,7 +280,7 @@ function MetricNode({ title, value, icon, color }: { title: string, value: strin
           <div className="p-3.5 rounded-lg bg-white/60 text-slate-400 group-hover:text-primary transition-all shadow-sm">
             {icon}
           </div>
-          <p className="text-[9px] font-bold text-slate-400 tracking-wider">{title}</p>
+          <p className="text-[11px] font-bold text-slate-400">{title}</p>
         </div>
         <h3 className="text-3xl font-bold text-secondary tracking-tight group-hover:translate-x-1 transition-transform">{value}</h3>
       </CardContent>
@@ -296,7 +296,7 @@ function QuickActionItem({ href, title, desc, icon }: { href: string, title: str
       </div>
       <div className="space-y-1">
         <p className="text-xs font-bold text-secondary group-hover:text-primary transition-colors">{title}</p>
-        <p className="text-[10px] text-slate-400 font-medium">{desc}</p>
+        <p className="text-[11px] text-slate-400 font-medium">{desc}</p>
       </div>
     </Link>
   );

@@ -19,7 +19,6 @@ import {
   ChevronsLeft,
   ChevronsRight,
   Database,
-  Layers,
   Hash
 } from "lucide-react";
 import Image from "next/image";
@@ -39,16 +38,10 @@ import {
 
 const ITEMS_PER_PAGE = 3;
 
-/**
- * A small utility component to generate a visual barcode representation based on ISBN.
- * Removed rounding for a sharper, authentic institutional label look.
- */
 function ISBNBarcode({ isbn }: { isbn: string }) {
   if (!isbn) return null;
-  // Clean hyphens and non-digits for pattern generation
   const cleanIsbn = isbn.replace(/[^0-9X]/g, '');
   const lines = cleanIsbn.split('').map((char, i) => {
-    // Determine a width based on the digit (1-3px)
     const width = (parseInt(char, 16) % 3) + 1;
     return (
       <rect 
@@ -67,7 +60,7 @@ function ISBNBarcode({ isbn }: { isbn: string }) {
       <svg width={cleanIsbn.length * 3.5} height="14" className="opacity-90">
         {lines}
       </svg>
-      <span className="text-[5px] font-mono font-bold text-black tracking-tighter uppercase">{isbn}</span>
+      <span className="text-[6px] font-mono font-bold text-black tracking-tighter">{isbn}</span>
     </div>
   );
 }
@@ -172,20 +165,20 @@ export default function CatalogExplorer() {
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div className="space-y-1">
           <h1 className="text-2xl font-bold text-secondary tracking-tight">Institutional catalog</h1>
-          <div className="flex items-center gap-2 text-slate-400 font-bold text-[9px] tracking-widest uppercase">
-            <Library className="h-3 w-3 text-primary" />
+          <div className="flex items-center gap-2 text-slate-400 font-bold text-[10px] tracking-tight">
+            <Library className="h-3.5 w-3.5 text-primary" />
             Lipa campus holdings
           </div>
         </div>
         <div className="flex items-center gap-3 px-4 py-2 bg-white border border-slate-100 rounded-xl shadow-sm">
           <div className="flex items-center gap-2">
             <div className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
-            <span className="text-[9px] font-bold text-slate-500 tracking-widest uppercase">Node active</span>
+            <span className="text-[10px] font-bold text-slate-500 tracking-tight">Node active</span>
           </div>
           <div className="h-3 w-px bg-slate-100" />
           <div className="flex items-center gap-2">
-            <Database className="h-3 w-3 text-primary" />
-            <span className="text-[9px] font-bold text-slate-500 tracking-widest uppercase">{catalog?.length || 0} Records</span>
+            <Database className="h-3.5 w-3.5 text-primary" />
+            <span className="text-[10px] font-bold text-slate-500 tracking-tight">{catalog?.length || 0} Records</span>
           </div>
         </div>
       </div>
@@ -202,13 +195,13 @@ export default function CatalogExplorer() {
             />
           </div>
           <div className="flex items-center gap-3 w-full lg:w-auto shrink-0">
-             <div className="flex items-center gap-2 text-[9px] font-bold text-slate-400 tracking-widest uppercase">
+             <div className="flex items-center gap-2 text-[10px] font-bold text-slate-400 tracking-tight">
                <Filter className="h-3.5 w-3.5" />
                Filter:
              </div>
              <div className="flex gap-1.5">
-               <Badge variant="secondary" className="bg-primary/5 text-primary border-none px-4 py-1.5 rounded-lg text-[9px] font-bold tracking-widest cursor-pointer hover:bg-primary hover:text-white transition-all">Lipa main</Badge>
-               <Badge variant="outline" className="text-slate-300 border-slate-100 px-4 py-1.5 rounded-lg text-[9px] font-bold tracking-widest cursor-pointer hover:border-primary hover:text-primary transition-all">Graduate</Badge>
+               <Badge variant="secondary" className="bg-primary/5 text-primary border-none px-4 py-1.5 rounded-lg text-[10px] font-bold tracking-tight cursor-pointer hover:bg-primary hover:text-white transition-all">Lipa main</Badge>
+               <Badge variant="outline" className="text-slate-300 border-slate-100 px-4 py-1.5 rounded-lg text-[10px] font-bold tracking-tight cursor-pointer hover:border-primary hover:text-primary transition-all">Graduate</Badge>
              </div>
           </div>
         </div>
@@ -218,7 +211,7 @@ export default function CatalogExplorer() {
         {loading ? (
           <div className="py-24 flex flex-col items-center justify-center gap-4">
             <Loader2 className="h-10 w-10 animate-spin text-primary/10" />
-            <p className="text-[9px] font-bold text-slate-300 tracking-widest uppercase">Synchronizing archives...</p>
+            <p className="text-xs font-bold text-slate-300 tracking-tight">Synchronizing archives...</p>
           </div>
         ) : currentItems.length > 0 ? (
           <div className="flex flex-col gap-4">
@@ -230,7 +223,6 @@ export default function CatalogExplorer() {
               return (
                 <Card key={item.id} className="border-none shadow-sm bg-white rounded-2xl overflow-hidden hover:shadow-lg transition-all duration-300 group border border-slate-50">
                   <CardContent className="p-0 flex flex-col md:flex-row">
-                    {/* Compact Image Section with Sharp Barcode */}
                     <div className="relative w-full md:w-40 h-52 md:h-auto shrink-0 overflow-hidden bg-slate-100">
                       <Image 
                         src={item.imageUrl || defaultBookCover} 
@@ -240,31 +232,29 @@ export default function CatalogExplorer() {
                         sizes="(max-width: 768px) 100vw, 160px"
                       />
                       <div className="absolute top-3 left-3">
-                        <Badge className={`text-[7px] font-bold tracking-widest py-1 px-2 rounded-md shadow-md border-none uppercase ${isAvailable ? 'bg-emerald-500 text-white' : 'bg-primary text-white'}`}>
+                        <Badge className={`text-[9px] font-bold tracking-tight py-1 px-2 rounded-md shadow-md border-none ${isAvailable ? 'bg-emerald-500 text-white' : 'bg-primary text-white'}`}>
                           {item.status}
                         </Badge>
                       </div>
-                      {/* Barcode Overlay based on ISBN - Sharp edges */}
                       <ISBNBarcode isbn={item.isbn || "978000000000"} />
                     </div>
                     
-                    {/* Compact Details Section */}
                     <div className="flex-1 p-6 flex flex-col justify-between gap-4">
                       <div className="space-y-2">
                         <div className="flex flex-wrap items-center gap-3">
-                          <Badge variant="outline" className="text-[8px] font-bold tracking-widest py-0.5 px-2 border-slate-100 text-slate-400 rounded-lg bg-slate-50/50 uppercase">
+                          <Badge variant="outline" className="text-[9px] font-bold tracking-tight py-0.5 px-2 border-slate-100 text-slate-400 rounded-lg bg-slate-50/50">
                             {item.type || 'Resource'}
                           </Badge>
-                          <div className="flex items-center gap-1.5 text-[9px] font-bold text-slate-400">
-                            <MapPin className="h-3 w-3 text-primary/50" />
+                          <div className="flex items-center gap-1.5 text-[10px] font-bold text-slate-400">
+                            <MapPin className="h-3.5 w-3.5 text-primary/50" />
                             {item.location || "Stacks"}
                           </div>
                         </div>
                         <div className="space-y-0.5">
                           <h3 className="font-bold text-lg text-secondary leading-tight group-hover:text-primary transition-colors">{item.title}</h3>
-                          <p className="text-[11px] font-bold text-primary italic">By {item.author}</p>
+                          <p className="text-xs font-bold text-primary italic">By {item.author}</p>
                         </div>
-                        <p className="text-[10px] text-slate-500 line-clamp-2 leading-relaxed font-medium">
+                        <p className="text-[11px] text-slate-500 line-clamp-2 leading-relaxed font-medium">
                           {item.summary || "Institutional resource part of the Lipa Campus core collection. Access is available for verified research."}
                         </p>
                       </div>
@@ -272,25 +262,25 @@ export default function CatalogExplorer() {
                       <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 border-t border-slate-50">
                         <div className="flex items-center gap-6">
                           <div className="space-y-0.5">
-                            <span className="text-[7px] font-bold text-slate-300 tracking-widest uppercase block">ISBN</span>
-                            <span className="text-[9px] font-mono font-bold text-secondary">{item.isbn || "N/A"}</span>
+                            <span className="text-[9px] font-bold text-slate-300 tracking-tight block">ISBN</span>
+                            <span className="text-[10px] font-mono font-bold text-secondary">{item.isbn || "N/A"}</span>
                           </div>
                           <div className="space-y-0.5">
-                            <span className="text-[7px] font-bold text-slate-300 tracking-widest uppercase block">Call Number</span>
-                            <span className="text-[9px] font-mono font-bold text-primary">{item.callNumber || "N/A"}</span>
+                            <span className="text-[9px] font-bold text-slate-300 tracking-tight block">Call number</span>
+                            <span className="text-[10px] font-mono font-bold text-primary">{item.callNumber || "N/A"}</span>
                           </div>
                           <div className="space-y-0.5">
-                            <span className="text-[7px] font-bold text-slate-300 tracking-widest uppercase block">Stock</span>
-                            <span className="text-[10px] font-bold text-secondary">{item.quantity} units</span>
+                            <span className="text-[9px] font-bold text-slate-300 tracking-tight block">Stock</span>
+                            <span className="text-[11px] font-bold text-secondary">{item.quantity} units</span>
                           </div>
                         </div>
                         <Button 
-                          className="w-full sm:w-auto h-11 px-6 rounded-xl font-bold text-[9px] uppercase tracking-wider transition-all hover:scale-[1.02] shadow-sm bg-secondary hover:bg-primary text-white border-none" 
+                          className="w-full sm:w-auto h-11 px-6 rounded-xl font-bold text-xs transition-all hover:scale-[1.02] shadow-sm bg-secondary hover:bg-primary text-white border-none" 
                           disabled={!isAvailable || alreadyHeld || alreadyBorrowed}
                           onClick={() => { setSelectedBook(item); setReserveDialogOpen(true); }}
                         >
                           {alreadyHeld ? "Current hold" : alreadyBorrowed ? "In possession" : "Establish hold"}
-                          <ChevronRight className="h-3.5 w-3.5 ml-1.5 opacity-50" />
+                          <ChevronRight className="h-4 w-4 ml-1.5 opacity-50" />
                         </Button>
                       </div>
                     </div>
@@ -299,7 +289,6 @@ export default function CatalogExplorer() {
               );
             })}
 
-            {/* Compact Pagination */}
             {totalPages > 1 && (
               <div className="flex items-center justify-center gap-2 pt-6">
                 <Button 
@@ -309,7 +298,7 @@ export default function CatalogExplorer() {
                   onClick={() => handlePageChange(1)}
                   disabled={currentPage === 1}
                 >
-                  <ChevronsLeft className="h-3 w-3 text-slate-400" />
+                  <ChevronsLeft className="h-4 w-4 text-slate-400" />
                 </Button>
                 <Button 
                   variant="outline" 
@@ -318,7 +307,7 @@ export default function CatalogExplorer() {
                   onClick={() => handlePageChange(currentPage - 1)}
                   disabled={currentPage === 1}
                 >
-                  <ChevronLeft className="h-3 w-3 text-slate-400" />
+                  <ChevronLeft className="h-4 w-4 text-slate-400" />
                 </Button>
                 
                 <div className="flex items-center gap-1 px-2">
@@ -326,7 +315,7 @@ export default function CatalogExplorer() {
                     <Button
                       key={page}
                       variant={currentPage === page ? "default" : "ghost"}
-                      className={`h-8 w-8 rounded-lg font-bold text-[9px] transition-all ${currentPage === page ? 'bg-primary text-white shadow-md' : 'text-slate-400 hover:bg-slate-50'}`}
+                      className={`h-8 w-8 rounded-lg font-bold text-[10px] transition-all ${currentPage === page ? 'bg-primary text-white shadow-md' : 'text-slate-400 hover:bg-slate-50'}`}
                       onClick={() => handlePageChange(page)}
                     >
                       {page}
@@ -341,7 +330,7 @@ export default function CatalogExplorer() {
                   onClick={() => handlePageChange(currentPage + 1)}
                   disabled={currentPage === totalPages}
                 >
-                  <ChevronRight className="h-3 w-3 text-slate-400" />
+                  <ChevronRight className="h-4 w-4 text-slate-400" />
                 </Button>
                 <Button 
                   variant="outline" 
@@ -350,7 +339,7 @@ export default function CatalogExplorer() {
                   onClick={() => handlePageChange(totalPages)}
                   disabled={currentPage === totalPages}
                 >
-                  <ChevronsRight className="h-3 w-3 text-slate-400" />
+                  <ChevronsRight className="h-4 w-4 text-slate-400" />
                 </Button>
               </div>
             )}
@@ -361,49 +350,48 @@ export default function CatalogExplorer() {
               <BookMarked className="h-8 w-8" />
             </div>
             <div className="space-y-1">
-              <p className="text-[9px] font-bold text-slate-400 tracking-widest uppercase">No records found</p>
-              <p className="text-[11px] font-medium text-slate-300 italic">Adjust search parameters to re-scan the node.</p>
+              <p className="text-[11px] font-bold text-slate-400 tracking-tight">No records found</p>
+              <p className="text-xs font-medium text-slate-300 italic">Adjust search parameters to re-scan the node.</p>
             </div>
           </div>
         )}
       </div>
 
-      {/* Confirmation Dialog */}
       <Dialog open={reserveDialogOpen} onOpenChange={setReserveDialogOpen}>
-        <DialogContent className="max-w-[400px] p-0 overflow-hidden border-none rounded-[2rem] shadow-2xl">
+        <DialogContent className="max-w-[400px] p-0 overflow-hidden border-none rounded-2xl shadow-2xl">
           <div className="bg-primary p-10 text-white text-center space-y-2">
             <div className="h-14 w-14 bg-white/10 rounded-2xl flex items-center justify-center mx-auto mb-3">
               <BookMarked className="h-7 w-7 text-accent" />
             </div>
             <DialogTitle className="text-xl font-bold tracking-tight text-white">Confirm reservation</DialogTitle>
-            <p className="text-white/60 text-[8px] font-bold tracking-[0.2em] uppercase">Institutional node sync</p>
+            <p className="text-white/60 text-[10px] font-bold tracking-tight">Institutional node sync</p>
           </div>
           <div className="p-8 space-y-6">
             <div className="bg-slate-50 p-5 rounded-xl border border-slate-100 flex items-start gap-4">
               <AlertCircle className="h-4 w-4 text-primary shrink-0 mt-0.5" />
               <div className="space-y-1">
-                <p className="text-[9px] font-bold text-secondary tracking-widest uppercase">Possession window</p>
-                <p className="text-[10px] text-slate-500 leading-relaxed font-medium italic">
-                  Present institutional ID at Lipa Main circulation desk within 24h to finalize.
+                <p className="text-[10px] font-bold text-secondary tracking-tight">Possession window</p>
+                <p className="text-[11px] text-slate-500 leading-relaxed font-medium italic">
+                  Present institutional ID at Lipa main circulation desk within 24h to finalize.
                 </p>
               </div>
             </div>
             
             <div className="space-y-3 pt-1">
                <div className="flex justify-between items-start gap-4">
-                 <span className="text-[9px] font-bold text-slate-300 tracking-widest uppercase">Resource</span>
+                 <span className="text-[10px] font-bold text-slate-300 tracking-tight">Resource</span>
                  <span className="text-xs font-bold text-secondary text-right line-clamp-2 leading-snug">{selectedBook?.title}</span>
                </div>
                <div className="flex justify-between items-center">
-                 <span className="text-[9px] font-bold text-slate-300 tracking-widest uppercase">Status</span>
-                 <span className="text-[9px] font-bold text-emerald-600 flex items-center gap-1.5 tracking-widest uppercase">
-                   <Library className="h-3 w-3" /> Secure sync
+                 <span className="text-[10px] font-bold text-slate-300 tracking-tight">Status</span>
+                 <span className="text-[10px] font-bold text-emerald-600 flex items-center gap-1.5 tracking-tight">
+                   <Library className="h-3.5 w-3.5" /> Secure sync
                  </span>
                </div>
             </div>
 
             <Button 
-              className="w-full h-12 rounded-xl font-bold text-[10px] uppercase tracking-wider shadow-lg shadow-primary/20 transition-all bg-primary text-white border-none" 
+              className="w-full h-12 rounded-xl font-bold text-xs tracking-tight shadow-lg shadow-primary/20 transition-all bg-primary text-white border-none" 
               onClick={handleConfirmReservation} 
               disabled={isReserving}
             >
