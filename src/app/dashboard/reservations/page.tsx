@@ -92,7 +92,6 @@ export default function ReservationsPage() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        {/* Active Holds Section */}
         <Card className="border-none shadow-sm bg-white rounded-2xl overflow-hidden flex flex-col">
           <CardHeader className="bg-blue-50 border-b border-blue-100 p-6 flex flex-row items-center justify-between">
             <div className="space-y-1">
@@ -108,8 +107,8 @@ export default function ReservationsPage() {
               <Table>
                 <TableHeader className="bg-slate-50/30">
                   <TableRow className="border-slate-100">
-                    <TableHead className="text-[9px] font-bold text-slate-400 pl-6 h-10 uppercase tracking-tight">Resource</TableHead>
-                    <TableHead className="text-right text-[9px] font-bold text-slate-400 pr-6 h-10 uppercase tracking-tight">Action</TableHead>
+                    <TableHead className="text-[9px] font-bold text-slate-400 pl-6 h-10">Resource</TableHead>
+                    <TableHead className="text-right text-[9px] font-bold text-slate-400 pr-6 h-10">Action</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -157,7 +156,6 @@ export default function ReservationsPage() {
           </CardContent>
         </Card>
 
-        {/* Active Loans Section */}
         <Card className="border-none shadow-sm bg-white rounded-2xl overflow-hidden flex flex-col">
           <CardHeader className="bg-red-50 border-b border-red-100 p-6 flex flex-row items-center justify-between">
             <div className="space-y-1">
@@ -173,8 +171,8 @@ export default function ReservationsPage() {
                <Table>
                 <TableHeader className="bg-slate-50/30">
                   <TableRow className="border-slate-100">
-                    <TableHead className="text-[9px] font-bold text-slate-400 pl-6 h-10 uppercase tracking-tight">Resource</TableHead>
-                    <TableHead className="text-right text-[9px] font-bold text-slate-400 pr-6 h-10 uppercase tracking-tight">Action</TableHead>
+                    <TableHead className="text-[9px] font-bold text-slate-400 pl-6 h-10">Resource</TableHead>
+                    <TableHead className="text-right text-[9px] font-bold text-slate-400 pr-6 h-10">Action</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -213,12 +211,15 @@ export default function ReservationsPage() {
         </Card>
       </div>
 
-      {/* Institutional Horizontal Slip Dialog */}
       <Dialog open={isSlipOpen} onOpenChange={setIsSlipOpen}>
         <DialogContent className="max-w-3xl p-0 overflow-hidden border-none rounded-2xl shadow-2xl">
-          {selectedSlip ? (
+          {!selectedSlip ? (
+            <div className="p-24 text-center">
+              <DialogTitle className="sr-only">Loading slip data</DialogTitle>
+              <Loader2 className="h-8 w-8 animate-spin mx-auto text-primary/20" />
+            </div>
+          ) : (
             <div className="flex flex-col md:flex-row bg-white">
-              {/* Left Branding/QR Section */}
               <div className="w-full md:w-1/3 bg-primary p-10 flex flex-col items-center justify-center text-white space-y-8">
                 <div className="h-14 w-14 bg-white/10 rounded-2xl flex items-center justify-center">
                   <Library className="h-7 w-7 text-accent" />
@@ -227,12 +228,12 @@ export default function ReservationsPage() {
                    <div className="bg-white p-4 rounded-none shadow-xl border border-white/20">
                      <QrCode className="h-28 w-28 text-slate-800" />
                    </div>
-                   <span className="text-[9px] font-mono font-bold text-white/40 tracking-[0.2em] block uppercase">
+                   <span className="text-[9px] font-mono font-bold text-white/40 block">
                      {selectedSlip.id.substring(0, 12).toUpperCase()}
                    </span>
                 </div>
                 <div className="text-center space-y-1">
-                   <p className="text-[10px] font-bold tracking-widest uppercase opacity-70">Archive node sync</p>
+                   <p className="text-[10px] font-bold opacity-70">Archive node sync</p>
                    <div className="flex items-center justify-center gap-1.5">
                      <div className="h-1 w-1 rounded-full bg-accent animate-pulse" />
                      <span className="text-[8px] font-bold text-accent uppercase tracking-tighter">Live verification active</span>
@@ -240,11 +241,10 @@ export default function ReservationsPage() {
                 </div>
               </div>
 
-              {/* Right Details Section */}
               <div className="flex-1 p-8 md:p-12 space-y-10">
                 <div className="space-y-2">
-                  <h2 className="text-2xl font-bold text-secondary tracking-tight">Institutional slip</h2>
-                  <p className="text-[10px] font-bold text-primary uppercase tracking-[0.15em]">
+                  <DialogTitle className="text-2xl font-bold text-secondary tracking-tight">Institutional slip</DialogTitle>
+                  <p className="text-[10px] font-bold text-primary italic">
                     {selectedSlip.slipType === 'hold' ? 'Hold verification record' : 'Loan confirmation record'}
                   </p>
                 </div>
@@ -292,10 +292,6 @@ export default function ReservationsPage() {
                   </Button>
                 </div>
               </div>
-            </div>
-          ) : (
-            <div className="p-24 text-center">
-              <Loader2 className="h-8 w-8 animate-spin mx-auto text-primary/20" />
             </div>
           )}
         </DialogContent>
