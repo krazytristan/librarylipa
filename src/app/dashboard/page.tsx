@@ -54,13 +54,11 @@ export default function DashboardPage() {
   const reservationsQuery = useMemo(() => (db && user ? query(collection(db, "users", user.uid, "reservations")) : null), [db, user]);
   const citationsQuery = useMemo(() => (db && user ? query(collection(db, "users", user.uid, "citations")) : null), [db, user]);
   const notificationsQuery = useMemo(() => (db && user ? query(collection(db, "notifications"), where("recipientId", "in", ["staff", user.uid]), orderBy("createdAt", "desc"), limit(6)) : null), [db, user]);
-  const arrivalsQuery = useMemo(() => (db ? query(collection(db, "catalog"), orderBy("title", "desc"), limit(4)) : null), [db]);
 
   const { data: borrowedItems, loading: borrowedLoading } = useCollection<any>(borrowedQuery);
   const { data: reservations } = useCollection<any>(reservationsQuery);
   const { data: citations } = useCollection<any>(citationsQuery);
   const { data: alerts } = useCollection<any>(notificationsQuery);
-  const { data: arrivals } = useCollection<any>(arrivalsQuery);
 
   const handleRenewRequest = async (item: any) => {
     if (!db || !user) return;
@@ -116,7 +114,7 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      {/* Metric Pulse Nodes */}
+      {/* Metric Pulse Nodes - Light Color Background */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         <MetricNode title="Active Loans" value={borrowedItems?.length || 0} icon={<Clock className="h-4 w-4" />} />
         <MetricNode title="Hold Registry" value={reservations?.length || 0} icon={<Bookmark className="h-4 w-4" />} />
@@ -180,26 +178,6 @@ export default function DashboardPage() {
               )}
             </CardContent>
           </Card>
-
-          {/* New Catalog Arrivals */}
-          <div className="space-y-6">
-             <div className="flex items-center justify-between px-2">
-                <h3 className="text-[11px] font-bold uppercase tracking-[0.2em] text-secondary">Institutional Arrivals</h3>
-                <Link href="/dashboard/catalog" className="text-[10px] font-bold text-primary hover:text-primary/80 transition-colors uppercase tracking-widest flex items-center gap-2">
-                  Catalog Node <ArrowRight className="h-3 w-3" />
-                </Link>
-             </div>
-             <div className="grid grid-cols-2 sm:grid-cols-4 gap-6">
-                {arrivals?.map((book: any) => (
-                  <Card key={book.id} className="border-none shadow-sm rounded-2xl overflow-hidden group bg-white hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
-                    <div className="relative aspect-[3/4]">
-                      <Image src={book.imageUrl || defaultBookCover} alt={book.title} fill className="object-cover" />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent group-hover:from-black/40 transition-colors" />
-                    </div>
-                  </Card>
-                ))}
-             </div>
-          </div>
         </div>
 
         {/* Intelligence Sidebar */}
@@ -276,10 +254,10 @@ export default function DashboardPage() {
 
 function MetricNode({ title, value, icon }: { title: string, value: string | number, icon: React.ReactNode }) {
   return (
-    <Card className="border-none shadow-sm rounded-2xl bg-white border border-slate-50/50 overflow-hidden group hover:shadow-lg transition-all duration-300">
+    <Card className="border-none shadow-sm rounded-2xl bg-slate-50/50 border border-slate-100/50 overflow-hidden group hover:shadow-lg transition-all duration-300">
       <CardContent className="p-6">
         <div className="flex items-center justify-between mb-5">
-          <div className="p-2.5 rounded-xl bg-slate-50 text-slate-400 group-hover:text-primary transition-colors">
+          <div className="p-2.5 rounded-xl bg-white text-slate-400 group-hover:text-primary transition-colors shadow-sm">
             {icon}
           </div>
           <p className="text-[9px] font-bold text-slate-400 uppercase tracking-[0.2em]">{title}</p>
