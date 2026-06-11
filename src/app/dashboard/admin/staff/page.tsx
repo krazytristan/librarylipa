@@ -99,7 +99,7 @@ export default function UserManagementPage() {
     <div className="space-y-8 animate-in fade-in duration-500 font-sans max-w-6xl mx-auto pb-16">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div className="space-y-1">
-          <h1 className="text-2xl font-bold text-secondary tracking-tight">Member registry</h1>
+          <h1 className="text-2xl font-bold text-secondary tracking-tight">User management</h1>
           <div className="flex items-center gap-2 text-slate-400 font-bold text-xs tracking-tight">
             <UsersRound className="h-3.5 w-3.5 text-primary" />
             Institutional access control

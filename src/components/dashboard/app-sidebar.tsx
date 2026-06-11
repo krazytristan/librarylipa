@@ -38,7 +38,7 @@ const NAV_ITEMS = [
   { title: 'System overview', icon: BarChart3, href: '/dashboard/admin', roles: ['admin', 'librarian'] },
   { title: 'Inventory control', icon: Package, href: '/dashboard/admin/inventory', roles: ['admin', 'librarian'] },
   { title: 'Borrow approval', icon: RefreshCcw, href: '/dashboard/admin/circulation', roles: ['admin', 'librarian'] },
-  { title: 'Member registry', icon: UsersRound, href: '/dashboard/admin/staff', roles: ['admin'] },
+  { title: 'User management', icon: UsersRound, href: '/dashboard/admin/staff', roles: ['admin'] },
   { title: 'Global catalog', icon: Search, href: '/dashboard/catalog', roles: ['student'] },
   { title: 'Ai discovery', icon: Sparkles, href: '/dashboard/ai-discovery', roles: ['student', 'librarian', 'admin'] },
   { title: 'Bibliography hub', icon: BookOpen, href: '/dashboard/bibliography', roles: ['student', 'librarian', 'admin'] },

@@ -88,7 +88,7 @@ export default function AdminDashboard() {
              <CardContent className="p-8 grid grid-cols-1 md:grid-cols-2 gap-4">
                <ShortcutCard title="Inventory control" desc="Manage volumes and stock." icon={<RefreshCcw className="h-4 w-4" />} href="/dashboard/admin/inventory" />
                <ShortcutCard title="Borrow approval" desc="Verify holds and returns." icon={<ClipboardCheck className="h-4 w-4" />} href="/dashboard/admin/circulation" />
-               <ShortcutCard title="Member registry" desc="Manage access roles." icon={<ShieldCheck className="h-4 w-4" />} href="/dashboard/admin/staff" />
+               <ShortcutCard title="User management" desc="Manage access roles." icon={<ShieldCheck className="h-4 w-4" />} href="/dashboard/admin/staff" />
                <ShortcutCard title="Ai discovery discovery" desc="Deep search analytics." icon={<Sparkles className="h-4 w-4" />} href="/dashboard/ai-discovery" />
              </CardContent>
            </Card>
