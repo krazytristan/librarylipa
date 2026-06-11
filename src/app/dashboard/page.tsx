@@ -103,7 +103,7 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      {/* Modern 4-Grid Horizontal Metrics - Standardized 1rem Radius */}
+      {/* 4-Grid Horizontal Metrics */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         <MetricNode title="Active Circulation" value={borrowedItems?.length || 0} icon={<Clock className="h-4 w-4" />} color="bg-slate-50" />
         <MetricNode title="Hold Registry" value={reservations?.length || 0} icon={<Bookmark className="h-4 w-4" />} color="bg-slate-50" />
@@ -114,10 +114,10 @@ export default function DashboardPage() {
       {/* Main Content Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         
-        {/* Left Column: AI Discovery & Circulation */}
+        {/* Left Column */}
         <div className="lg:col-span-8 space-y-8">
           
-          {/* High-Impact AI Discovery Node - 1rem radius */}
+          {/* AI Discovery Hub */}
           <Card className="border-none shadow-2xl bg-secondary text-white p-10 rounded-lg relative overflow-hidden group">
             <div className="relative z-10 space-y-8">
               <div className="h-14 w-14 rounded-xl bg-white/10 flex items-center justify-center">
@@ -140,7 +140,7 @@ export default function DashboardPage() {
             </div>
           </Card>
 
-          {/* Circulation Ledger Module - 1rem radius */}
+          {/* Circulation Ledger */}
           <Card className="border-none shadow-sm rounded-lg overflow-hidden bg-white">
             <CardHeader className="p-8 border-b border-slate-50 flex flex-row items-center justify-between">
               <div className="space-y-1">
@@ -194,12 +194,25 @@ export default function DashboardPage() {
               )}
             </CardContent>
           </Card>
+
+          {/* Institutional Engagement Badge */}
+          <div className="bg-slate-50 p-8 rounded-lg border border-slate-100 flex items-start gap-6 group hover:bg-white hover:shadow-lg transition-all duration-500">
+            <div className="h-10 w-10 rounded-lg bg-white shadow-sm flex items-center justify-center text-primary shrink-0 group-hover:scale-110">
+              <TrendingUp className="h-5 w-5" />
+            </div>
+            <div className="space-y-1">
+              <h4 className="text-sm font-bold text-secondary">Institutional Engagement</h4>
+              <p className="text-[10px] text-slate-500 leading-relaxed font-medium">
+                Your research activity is helping to map institutional knowledge trends across the AMA Network.
+              </p>
+            </div>
+          </div>
         </div>
 
-        {/* Right Column: Research Modules & Alerts */}
+        {/* Right Column */}
         <div className="lg:col-span-4 space-y-8">
           
-          {/* Modern Research Modules Block - 1rem radius */}
+          {/* Research Modules */}
           <Card className="border-none shadow-sm rounded-lg overflow-hidden bg-white">
             <CardHeader className="p-8 border-b border-slate-50">
               <h3 className="text-[10px] font-bold uppercase tracking-[0.2em] text-secondary flex items-center gap-3">
@@ -213,7 +226,7 @@ export default function DashboardPage() {
             </CardContent>
           </Card>
 
-          {/* Institutional Alert Ledger Module - 1rem radius */}
+          {/* Institutional Alert Ledger */}
           <Card className="border-none shadow-sm rounded-lg overflow-hidden bg-white flex flex-col min-h-[420px]">
             <CardHeader className="p-8 border-b border-slate-50">
               <div className="flex items-center gap-3">
@@ -246,19 +259,6 @@ export default function DashboardPage() {
               )}
             </CardContent>
           </Card>
-
-          {/* Engagement Badge */}
-          <div className="bg-slate-50 p-8 rounded-lg border border-slate-100 flex items-start gap-6 group hover:bg-white hover:shadow-lg transition-all duration-500">
-            <div className="h-10 w-10 rounded-lg bg-white shadow-sm flex items-center justify-center text-primary shrink-0 group-hover:scale-110">
-              <TrendingUp className="h-5 w-5" />
-            </div>
-            <div className="space-y-1">
-              <h4 className="text-sm font-bold text-secondary">Institutional Engagement</h4>
-              <p className="text-[10px] text-slate-500 leading-relaxed font-medium">
-                Your research activity is helping to map institutional knowledge trends across the AMA Network.
-              </p>
-            </div>
-          </div>
         </div>
       </div>
     </div>
