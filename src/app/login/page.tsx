@@ -269,8 +269,8 @@ export default function LoginPage() {
               <Library className="h-7 w-7 text-white" />
             </div>
             <div className="flex flex-col">
-              <span className="font-bold text-2xl tracking-tighter leading-none">AMA Lipa Library System</span>
-              <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-accent opacity-90">Institutional Hub</span>
+              <span className="font-bold text-lg tracking-tighter leading-none uppercase">AMA Computer College Lipa Campus</span>
+              <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-accent opacity-90 mt-1">Library Management system</span>
             </div>
           </Link>
           
@@ -326,7 +326,7 @@ export default function LoginPage() {
           <div className="space-y-2 text-center lg:text-left">
             <div className="inline-flex lg:hidden mb-6 items-center gap-3">
                <div className="bg-primary p-2 rounded-lg"><Library className="h-5 w-5 text-white" /></div>
-               <span className="font-bold text-primary tracking-tighter text-lg leading-tight">AMA Lipa Library</span>
+               <span className="font-bold text-primary tracking-tighter text-lg leading-tight uppercase">AMA Computer College Lipa Campus</span>
             </div>
             <h1 className="text-4xl font-bold text-secondary tracking-tight">System Gateway</h1>
             <p className="text-slate-500 text-sm font-medium">Verify your institutional identity to proceed.</p>

@@ -72,9 +72,9 @@ export function AppSidebar() {
         <div className="bg-primary rounded-xl p-2.5 shadow-lg shadow-primary/20 shrink-0">
           <Library className="h-5 w-5 text-white" />
         </div>
-        <div className="flex flex-col group-data-[collapsible=icon]:hidden">
-          <span className="font-bold text-secondary text-sm tracking-tight leading-none whitespace-nowrap">Ama lipa</span>
-          <span className="text-[9px] uppercase font-bold text-primary tracking-widest leading-none mt-1.5 whitespace-nowrap">Library system</span>
+        <div className="flex flex-col group-data-[collapsible=icon]:hidden overflow-hidden">
+          <span className="font-bold text-secondary text-[10px] tracking-tight leading-none truncate uppercase">AMA Computer College</span>
+          <span className="text-[8px] uppercase font-bold text-primary tracking-widest leading-none mt-1.5 truncate">Lipa Campus, Library system</span>
         </div>
       </SidebarHeader>
       

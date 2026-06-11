@@ -116,7 +116,7 @@ export default function DashboardLayout({
             <div className="flex items-center gap-4">
               <SidebarTrigger className="md:hidden text-secondary hover:text-primary h-9 w-9 rounded-lg bg-slate-50 transition-colors" />
               <div className="flex flex-col">
-                <span className="font-bold text-secondary text-sm md:text-base tracking-tight leading-none uppercase text-nowrap">Ama lipa library system</span>
+                <span className="font-bold text-secondary text-sm md:text-base tracking-tight leading-none uppercase text-nowrap italic">AMA Computer College Lipa Campus, Library Management system</span>
                 <span className="text-[8px] md:text-[9px] font-bold text-primary uppercase tracking-widest mt-1 whitespace-nowrap">Institutional node 01</span>
               </div>
             </div>
