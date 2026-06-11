@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useMemo, useState } from "react";
@@ -31,7 +30,7 @@ import {
   Library
 } from "lucide-react";
 import { useUser, useFirestore, useCollection } from "@/firebase";
-import { collection, query, doc, deleteDoc, updateDoc } from "firebase/firestore";
+import { collection, query, doc, deleteDoc, updateDoc, increment } from "firebase/firestore";
 import { useToast } from "@/hooks/use-toast";
 
 export default function ReservationsPage() {
@@ -59,7 +58,13 @@ export default function ReservationsPage() {
     try {
       await deleteDoc(doc(db, "users", user.uid, "reservations", resId));
       await deleteDoc(doc(db, "holds", resId));
-      await updateDoc(doc(db, "catalog", bookId), { status: 'available' });
+      
+      // Restore catalog status and quantity
+      await updateDoc(doc(db, "catalog", bookId), { 
+        status: 'available',
+        quantity: increment(1)
+      });
+      
       toast({ title: "Hold Cancelled", description: "Resource has been released back to the catalog." });
     } catch (err) {
       toast({ variant: "destructive", title: "Error", description: "Could not cancel hold." });

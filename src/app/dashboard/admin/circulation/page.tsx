@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useMemo, useState } from 'react';
@@ -24,7 +23,7 @@ import {
   History as HistoryIcon
 } from "lucide-react";
 import { useFirestore, useCollection, useUser, useDoc } from "@/firebase";
-import { collection, query, doc, deleteDoc, updateDoc, setDoc, serverTimestamp, addDoc } from "firebase/firestore";
+import { collection, query, doc, deleteDoc, updateDoc, setDoc, serverTimestamp, addDoc, increment } from "firebase/firestore";
 import { useToast } from "@/hooks/use-toast";
 
 export default function CirculationManagement() {
@@ -65,7 +64,7 @@ export default function CirculationManagement() {
       await deleteDoc(doc(db, "holds", hold.id));
       await deleteDoc(doc(db, "users", hold.userId, "reservations", hold.id));
       
-      // 3. Update Catalog
+      // 3. Update Catalog Status (Quantity was already decremented at reservation)
       await updateDoc(doc(db, "catalog", hold.bookId), { status: 'borrowed' });
 
       // 4. Notify Student of Approval
@@ -90,7 +89,12 @@ export default function CirculationManagement() {
     try {
       await deleteDoc(doc(db, "holds", hold.id));
       await deleteDoc(doc(db, "users", hold.userId, "reservations", hold.id));
-      await updateDoc(doc(db, "catalog", hold.bookId), { status: 'available' });
+      
+      // Restore catalog status and quantity
+      await updateDoc(doc(db, "catalog", hold.bookId), { 
+        status: 'available',
+        quantity: increment(1)
+      });
 
       // Notify Student of Disapproval
       await addDoc(collection(db, "notifications"), {
@@ -134,8 +138,11 @@ export default function CirculationManagement() {
       await deleteDoc(doc(db, "circulation", loan.id));
       await deleteDoc(doc(db, "users", loan.userId, "borrowed", loan.id));
       
-      // 3. Reset Catalog
-      await updateDoc(doc(db, "catalog", loan.bookId), { status: 'available' });
+      // 3. Reset Catalog Status and Increment Quantity
+      await updateDoc(doc(db, "catalog", loan.bookId), { 
+        status: 'available',
+        quantity: increment(1)
+      });
 
       // 4. Notify Student of Return
       await addDoc(collection(db, "notifications"), {

@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useMemo } from 'react';
@@ -10,7 +9,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Search, Filter, BookOpen, ExternalLink, Loader2, CalendarDays, BookMarked, Clock } from "lucide-react";
 import Image from "next/image";
 import { useFirestore, useCollection, useUser } from "@/firebase";
-import { collection, query, orderBy, doc, setDoc, updateDoc, serverTimestamp, addDoc } from "firebase/firestore";
+import { collection, query, orderBy, doc, setDoc, updateDoc, serverTimestamp, addDoc, increment } from "firebase/firestore";
 import { useToast } from "@/hooks/use-toast";
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
@@ -86,8 +85,11 @@ export default function CatalogExplorer() {
       await setDoc(userResRef, reservationData);
       await setDoc(centralHoldRef, reservationData);
       
-      // 2. Update Book Status
-      await updateDoc(bookRef, { status: 'reserved' });
+      // 2. Update Book Status & Decrement Quantity
+      await updateDoc(bookRef, { 
+        status: selectedBook.quantity <= 1 ? 'reserved' : 'available',
+        quantity: increment(-1)
+      });
 
       // 3. Notify Staff (Librarians/Admins)
       await addDoc(collection(db, "notifications"), {
