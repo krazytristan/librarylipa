@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useMemo } from 'react';
@@ -42,6 +41,7 @@ const ITEMS_PER_PAGE = 3;
 
 /**
  * A small utility component to generate a visual barcode representation based on ISBN.
+ * Removed rounding for a sharper, authentic institutional label look.
  */
 function ISBNBarcode({ isbn }: { isbn: string }) {
   if (!isbn) return null;
@@ -63,7 +63,7 @@ function ISBNBarcode({ isbn }: { isbn: string }) {
   });
 
   return (
-    <div className="absolute bottom-2 right-2 bg-white/90 backdrop-blur-sm p-1 rounded-sm flex flex-col items-center gap-0.5 shadow-sm border border-white/20 select-none pointer-events-none">
+    <div className="absolute bottom-2 right-2 bg-white/95 backdrop-blur-sm p-1 rounded-none flex flex-col items-center gap-0.5 shadow-sm border border-white/20 select-none pointer-events-none">
       <svg width={cleanIsbn.length * 3.5} height="14" className="opacity-90">
         {lines}
       </svg>
@@ -230,7 +230,7 @@ export default function CatalogExplorer() {
               return (
                 <Card key={item.id} className="border-none shadow-sm bg-white rounded-2xl overflow-hidden hover:shadow-lg transition-all duration-300 group border border-slate-50">
                   <CardContent className="p-0 flex flex-col md:flex-row">
-                    {/* Compact Image Section with Barcode */}
+                    {/* Compact Image Section with Sharp Barcode */}
                     <div className="relative w-full md:w-40 h-52 md:h-auto shrink-0 overflow-hidden bg-slate-100">
                       <Image 
                         src={item.imageUrl || defaultBookCover} 
@@ -244,7 +244,7 @@ export default function CatalogExplorer() {
                           {item.status}
                         </Badge>
                       </div>
-                      {/* Barcode Overlay based on ISBN */}
+                      {/* Barcode Overlay based on ISBN - Sharp edges */}
                       <ISBNBarcode isbn={item.isbn || "978000000000"} />
                     </div>
                     
@@ -285,7 +285,7 @@ export default function CatalogExplorer() {
                           </div>
                         </div>
                         <Button 
-                          className="w-full sm:w-auto h-10 px-6 rounded-xl font-bold text-[9px] uppercase tracking-wider transition-all hover:scale-[1.02] shadow-sm bg-secondary hover:bg-primary text-white border-none" 
+                          className="w-full sm:w-auto h-11 px-6 rounded-xl font-bold text-[9px] uppercase tracking-wider transition-all hover:scale-[1.02] shadow-sm bg-secondary hover:bg-primary text-white border-none" 
                           disabled={!isAvailable || alreadyHeld || alreadyBorrowed}
                           onClick={() => { setSelectedBook(item); setReserveDialogOpen(true); }}
                         >
