@@ -92,7 +92,7 @@ export function AppSidebar() {
               >
                 <Link href={item.href} className="flex items-center gap-4">
                   <item.icon className="h-4 w-4 shrink-0" />
-                  <span className="font-bold text-[11px] uppercase tracking-wider group-data-[collapsible=icon]:hidden">{item.title}</span>
+                  <span className="font-bold text-[11px] tracking-tight group-data-[collapsible=icon]:hidden">{item.title}</span>
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
