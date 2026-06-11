@@ -114,7 +114,7 @@ export default function DashboardLayout({
         <SidebarInset className="flex flex-col overflow-hidden bg-slate-50/50">
           <header className="flex h-16 shrink-0 items-center justify-between border-b px-6 md:px-10 bg-white sticky top-0 z-40 shadow-sm border-slate-100">
             <div className="flex items-center gap-4">
-              <SidebarTrigger className="text-secondary hover:text-primary h-9 w-9 rounded-lg bg-slate-50 transition-colors" />
+              <SidebarTrigger className="md:hidden text-secondary hover:text-primary h-9 w-9 rounded-lg bg-slate-50 transition-colors" />
             </div>
 
             <div className="flex items-center gap-3">
@@ -166,13 +166,16 @@ export default function DashboardLayout({
 
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" className="h-10 gap-2 px-2 hover:bg-slate-50 rounded-lg border border-transparent hover:border-slate-100 transition-all">
+                  <Button variant="ghost" className="h-10 gap-3 px-2 hover:bg-slate-50 rounded-lg border border-transparent hover:border-slate-100 transition-all">
                     <div className="h-8 w-8 rounded-lg bg-slate-50 flex items-center justify-center border border-slate-100 text-primary">
                       <User className="h-3.5 w-3.5" />
                     </div>
                     <div className="hidden md:flex flex-col items-start text-left">
-                      <span className="text-xs font-bold text-secondary truncate max-w-[80px]">
-                        {fullName}
+                      <span className="text-xs font-bold text-secondary truncate max-w-[120px]">
+                        {fullName.toUpperCase()}
+                      </span>
+                      <span className="text-[10px] font-medium text-slate-400 lowercase truncate max-w-[120px]">
+                        {user.email}
                       </span>
                     </div>
                     <ChevronDown className="h-3 w-3 text-slate-300" />

@@ -73,7 +73,7 @@ export function AppSidebar() {
           <Library className="h-5 w-5 text-white" />
         </div>
         <div className="flex flex-col group-data-[collapsible=icon]:hidden overflow-hidden">
-          <span className="font-bold text-secondary text-xs tracking-tight leading-none truncate">
+          <span className="font-bold text-secondary text-xs tracking-tight leading-none">
             AMA Computer College Lipa Campus, Library Management System
           </span>
         </div>
