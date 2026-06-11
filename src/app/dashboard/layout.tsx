@@ -161,7 +161,7 @@ export default function DashboardLayout({
                   <div className="p-3 bg-slate-50/50 border-t border-slate-100">
                     <Link href="/dashboard/notifications" className="w-full">
                       <Button variant="ghost" className="w-full text-[9px] font-bold text-slate-400 uppercase tracking-widest h-8 hover:text-primary">
-                        View all
+                        View all notifications
                       </Button>
                     </Link>
                   </div>
@@ -183,10 +183,10 @@ export default function DashboardLayout({
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-56 mt-2 rounded-lg shadow-xl border-slate-100 p-1">
-                  <DropdownMenuLabel className="font-bold text-[8px] uppercase tracking-widest text-slate-400 px-3 py-2">Account</DropdownMenuLabel>
-                  <div className="px-3 pb-3 border-b border-slate-50 mb-1">
-                    <p className="text-xs font-bold text-secondary truncate">{fullName}</p>
-                    <p className="text-[9px] font-medium text-slate-400 truncate">{user.email}</p>
+                  <DropdownMenuLabel className="font-bold text-[8px] uppercase tracking-widest text-slate-400 px-3 py-2 text-center border-b border-slate-50">Identity node</DropdownMenuLabel>
+                  <div className="px-3 py-4 flex flex-col items-center border-b border-slate-50 mb-1">
+                    <p className="text-xs font-bold text-secondary text-center leading-tight mb-1">{fullName?.toUpperCase()}</p>
+                    <p className="text-[9px] font-medium text-slate-400 text-center lowercase">{user.email?.toLowerCase()}</p>
                   </div>
                   <Link href="/dashboard/profile">
                     <DropdownMenuItem className="cursor-pointer font-bold text-[10px] py-2.5 px-3 rounded-md hover:bg-slate-50 gap-3 mb-1 uppercase tracking-widest">
