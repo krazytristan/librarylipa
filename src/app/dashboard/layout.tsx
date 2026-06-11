@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { useUser, useAuth, useFirestore, useDoc, useCollection } from '@/firebase';
 import { SidebarProvider, SidebarInset, SidebarTrigger } from '@/components/ui/sidebar';
 import { AppSidebar } from '@/components/dashboard/app-sidebar';
-import { Bell, User, Loader2, ShieldCheck, LogOut, ChevronDown, BookMarked, RotateCcw, Sparkles } from 'lucide-react';
+import { Bell, User, Loader2, LogOut, ChevronDown, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { signOut } from 'firebase/auth';
 import { doc, query, collection, where, orderBy, limit } from 'firebase/firestore';
@@ -14,7 +14,6 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
@@ -147,7 +146,7 @@ export default function DashboardLayout({
                         {fullName.toUpperCase()}
                       </span>
                       <span className="text-[10px] font-medium text-slate-400 lowercase truncate max-w-[200px]">
-                        {user.email}
+                        {user.email?.toLowerCase()}
                       </span>
                     </div>
                     <ChevronDown className="h-3 w-3 text-slate-300" />
@@ -156,7 +155,7 @@ export default function DashboardLayout({
                 <DropdownMenuContent align="end" className="w-60 mt-2 rounded-2xl shadow-xl border-slate-100 p-1 overflow-hidden">
                   <div className="px-3 py-6 flex flex-col items-center border-b border-slate-50 mb-1 bg-slate-50/30">
                     <p className="text-sm font-bold text-secondary text-center leading-tight mb-1 truncate w-full px-2">{fullName.toUpperCase()}</p>
-                    <p className="text-[10px] font-medium text-slate-400 text-center lowercase truncate w-full px-2">{user.email}</p>
+                    <p className="text-[10px] font-medium text-slate-400 text-center lowercase truncate w-full px-2">{user.email?.toLowerCase()}</p>
                   </div>
                   <Link href="/dashboard/profile">
                     <DropdownMenuItem className="cursor-pointer font-bold text-xs py-2.5 px-3 rounded-xl hover:bg-slate-50 gap-3 mb-1 transition-all">

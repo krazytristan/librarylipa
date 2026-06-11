@@ -13,8 +13,7 @@ import {
   RotateCcw,
   CalendarCheck,
   Mail,
-  BookOpen,
-  ArrowRight
+  BookOpen
 } from "lucide-react";
 import { useFirestore, useCollection, useUser, useDoc } from "@/firebase";
 import { collection, query, doc, deleteDoc, setDoc, serverTimestamp, addDoc, updateDoc, increment } from "firebase/firestore";

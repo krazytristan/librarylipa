@@ -15,8 +15,7 @@ import {
   Mail,
   UsersRound,
   IdCard,
-  Trash2,
-  AlertCircle
+  Trash2
 } from "lucide-react";
 import { 
   Dialog, 
