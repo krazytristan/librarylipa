@@ -73,7 +73,7 @@ export function AppSidebar() {
           <Library className="h-5 w-5 text-white" />
         </div>
         <div className="flex flex-col group-data-[collapsible=icon]:hidden overflow-hidden">
-          <span className="font-bold text-secondary text-xs tracking-tight leading-none">
+          <span className="font-bold text-secondary text-[11px] tracking-tight leading-tight">
             AMA Computer College Lipa Campus, Library Management System
           </span>
         </div>
@@ -107,7 +107,7 @@ export function AppSidebar() {
             <ShieldCheck className="h-4 w-4" />
           </div>
           <div className="space-y-1">
-            <p className="text-[10px] font-bold text-secondary leading-none">Library management system</p>
+            <p className="text-[10px] font-bold text-secondary leading-none">Library Management System</p>
             <p className="text-[10px] font-medium text-slate-400 leading-relaxed">Archival sync verified.</p>
           </div>
         </div>

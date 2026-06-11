@@ -170,11 +170,11 @@ export default function DashboardLayout({
                     <div className="h-8 w-8 rounded-lg bg-slate-50 flex items-center justify-center border border-slate-100 text-primary">
                       <User className="h-3.5 w-3.5" />
                     </div>
-                    <div className="hidden md:flex flex-col items-start text-left">
-                      <span className="text-xs font-bold text-secondary truncate max-w-[120px]">
+                    <div className="hidden md:flex flex-col items-end text-right">
+                      <span className="text-xs font-bold text-secondary truncate max-w-[200px]">
                         {fullName.toUpperCase()}
                       </span>
-                      <span className="text-[10px] font-medium text-slate-400 lowercase truncate max-w-[120px]">
+                      <span className="text-[10px] font-medium text-slate-400 lowercase truncate max-w-[200px]">
                         {user.email}
                       </span>
                     </div>
