@@ -73,7 +73,9 @@ export function AppSidebar() {
           <Library className="h-5 w-5 text-white" />
         </div>
         <div className="flex flex-col group-data-[collapsible=icon]:hidden overflow-hidden">
-          <span className="font-bold text-secondary text-xs tracking-tight leading-none truncate">AMA Computer College Lipa Campus, Library Management System</span>
+          <span className="font-bold text-secondary text-xs tracking-tight leading-none truncate">
+            AMA Computer College Lipa Campus, Library Management System
+          </span>
         </div>
       </SidebarHeader>
       
@@ -87,7 +89,7 @@ export function AppSidebar() {
                 asChild 
                 isActive={pathname === item.href}
                 tooltip={item.title}
-                className="h-11 rounded-lg px-4 transition-all text-slate-400 hover:text-primary hover:bg-slate-50 data-[active=true]:bg-primary data-[active=true]:text-white data-[active=true]:shadow-lg data-[active=true]:shadow-primary/20"
+                className="h-11 rounded-xl px-4 transition-all text-slate-400 hover:text-primary hover:bg-slate-50 data-[active=true]:bg-primary data-[active=true]:text-white data-[active=true]:shadow-lg data-[active=true]:shadow-primary/20"
               >
                 <Link href={item.href} className="flex items-center gap-4">
                   <item.icon className="h-4 w-4 shrink-0" />
@@ -105,8 +107,8 @@ export function AppSidebar() {
             <ShieldCheck className="h-4 w-4" />
           </div>
           <div className="space-y-1">
-            <p className="text-[10px] font-bold text-secondary leading-none">Library management system</p>
-            <p className="text-[10px] font-medium text-slate-400 leading-relaxed italic">Archival sync verified.</p>
+            <p className="text-[10px] font-bold text-secondary leading-none">Library Management System</p>
+            <p className="text-[10px] font-medium text-slate-400 leading-relaxed">Archival sync verified.</p>
           </div>
         </div>
       </SidebarFooter>
