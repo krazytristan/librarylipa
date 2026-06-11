@@ -92,19 +92,23 @@ export default function DashboardPage() {
   };
 
   return (
-    <div className="space-y-8 animate-in fade-in duration-500 font-sans max-w-7xl mx-auto pb-12">
+    <div className="space-y-8 animate-in fade-in duration-700 font-sans max-w-7xl mx-auto pb-12">
+      {/* Institutional Header Section */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div className="space-y-1">
-          <h1 className="text-2xl font-bold text-secondary tracking-tight">
+          <h1 className="text-2xl md:text-3xl font-bold text-secondary tracking-tight">
             Hello, {profile?.displayName?.split(' ')[0] || "Scholar"}
           </h1>
-          <p className="text-slate-400 text-xs font-medium uppercase tracking-widest">AMA Lipa Library Portal</p>
+          <p className="text-slate-400 text-[10px] font-bold uppercase tracking-[0.2em] flex items-center gap-2">
+            <Library className="h-3 w-3 text-primary" />
+            AMA Lipa Library System Portal
+          </p>
         </div>
-        <div className="relative w-full md:w-80">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-300" />
+        <div className="relative w-full md:w-80 group">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-300 group-focus-within:text-primary transition-colors" />
           <Input 
-            placeholder="Search catalog..." 
-            className="h-10 pl-10 bg-white border-slate-100 rounded-lg text-sm"
+            placeholder="Search catalog discovery..." 
+            className="h-11 pl-10 bg-white border-slate-100 rounded-xl text-sm shadow-sm focus:ring-primary/10 transition-all"
             value={localSearch}
             onChange={(e) => setLocalSearch(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && router.push(`/dashboard/catalog?q=${encodeURIComponent(localSearch)}`)}
@@ -112,77 +116,85 @@ export default function DashboardPage() {
         </div>
       </div>
 
+      {/* Metric Pulse Nodes */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-        <MetricCard title="Active Loans" value={borrowedItems?.length || 0} icon={<Clock className="h-5 w-5" />} />
-        <MetricCard title="Active Holds" value={reservations?.length || 0} icon={<Bookmark className="h-5 w-5" />} />
-        <MetricCard title="Saved Citations" value={citations?.length || 0} icon={<Quote className="h-5 w-5" />} />
-        <MetricCard title="Node Status" value="Online" icon={<ShieldCheck className="h-5 w-5" />} />
+        <MetricNode title="Active Loans" value={borrowedItems?.length || 0} icon={<Clock className="h-4 w-4" />} />
+        <MetricNode title="Hold Registry" value={reservations?.length || 0} icon={<Bookmark className="h-4 w-4" />} />
+        <MetricNode title="Bibliography" value={citations?.length || 0} icon={<Quote className="h-4 w-4" />} />
+        <MetricNode title="Sync Status" value="Online" icon={<ShieldCheck className="h-4 w-4 text-green-500" />} />
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-        <div className="lg:col-span-8 space-y-8">
-          <Card className="border-none shadow-sm rounded-xl overflow-hidden bg-white">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
+        {/* Primary Command Deck */}
+        <div className="lg:col-span-8 space-y-10">
+          <Card className="border-none shadow-md rounded-2xl overflow-hidden bg-white">
             <CardHeader className="p-6 border-b border-slate-50 flex flex-row items-center justify-between bg-white">
-              <div>
-                <CardTitle className="text-sm font-bold uppercase tracking-widest text-secondary">Active Circulation</CardTitle>
-                <CardDescription className="text-[10px] font-medium text-slate-400">Current possession records.</CardDescription>
+              <div className="space-y-1">
+                <CardTitle className="text-xs font-bold uppercase tracking-[0.15em] text-secondary">Circulation Ledger</CardTitle>
+                <CardDescription className="text-[10px] font-medium text-slate-400">Possession and deadline tracking.</CardDescription>
               </div>
               <Activity className="h-4 w-4 text-slate-100" />
             </CardHeader>
             <CardContent className="p-0">
               {borrowedLoading ? (
-                <div className="p-12 text-center"><Loader2 className="h-6 w-6 animate-spin mx-auto opacity-10" /></div>
+                <div className="p-16 text-center"><Loader2 className="h-6 w-6 animate-spin mx-auto opacity-10" /></div>
               ) : borrowedItems && borrowedItems.length > 0 ? (
                 <div className="divide-y divide-slate-50">
                   {borrowedItems.map(item => (
-                    <div key={item.id} className="flex items-center justify-between p-6 hover:bg-slate-50/50 transition-all gap-4">
-                      <div className="flex items-center gap-4">
-                        <div className="relative h-12 w-8 rounded shadow-sm border border-slate-100 overflow-hidden shrink-0">
+                    <div key={item.id} className="flex items-center justify-between p-6 hover:bg-slate-50/50 transition-all gap-6 group">
+                      <div className="flex items-center gap-5">
+                        <div className="relative h-14 w-10 rounded-lg shadow-sm border border-slate-100 overflow-hidden shrink-0 group-hover:scale-105 transition-transform duration-300">
                           <Image src={item.imageUrl || defaultBookCover} alt={item.title} fill className="object-cover" />
                         </div>
-                        <div className="space-y-0.5">
+                        <div className="space-y-1">
                           <p className="font-bold text-secondary text-sm truncate max-w-[200px]">{item.title}</p>
-                          <Badge variant="outline" className="text-[9px] font-bold py-0 h-4 border-slate-100">Due: {item.dueDate}</Badge>
+                          <div className="flex items-center gap-2">
+                             <Badge variant="outline" className="text-[8px] font-bold py-0.5 px-2 h-auto border-slate-100 bg-slate-50/50">Node Sync: Valid</Badge>
+                             <span className="text-[9px] font-bold text-primary">Due: {item.dueDate}</span>
+                          </div>
                         </div>
                       </div>
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-3">
                         <Button 
                           variant="ghost" 
                           size="sm" 
                           onClick={() => handleRenewRequest(item)}
-                          className="h-8 px-3 text-[9px] font-bold uppercase tracking-widest text-slate-400 hover:text-primary"
+                          className="h-9 px-4 text-[9px] font-bold uppercase tracking-widest text-slate-400 hover:text-primary transition-colors"
                         >
-                          Renew
+                          Request Extension
                         </Button>
                         <Link href="/dashboard/reservations">
-                          <Button size="sm" className="h-8 px-4 text-[9px] font-bold uppercase tracking-widest rounded-lg">Details</Button>
+                          <Button size="sm" className="h-9 px-5 text-[9px] font-bold uppercase tracking-widest rounded-xl shadow-lg shadow-primary/10">Possession Slip</Button>
                         </Link>
                       </div>
                     </div>
                   ))}
                 </div>
               ) : (
-                <div className="text-center py-20 px-6">
-                  <BookOpen className="h-8 w-8 mx-auto mb-2 opacity-10" />
-                  <p className="text-[10px] font-bold uppercase tracking-widest text-slate-300 italic">No active loans.</p>
+                <div className="text-center py-24 px-6 space-y-4">
+                  <div className="h-12 w-12 rounded-2xl bg-slate-50 flex items-center justify-center mx-auto">
+                    <BookOpen className="h-6 w-6 text-slate-200" />
+                  </div>
+                  <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-300 italic">Circulation node clear</p>
                 </div>
               )}
             </CardContent>
           </Card>
 
-          <div className="space-y-4">
+          {/* New Catalog Arrivals */}
+          <div className="space-y-6">
              <div className="flex items-center justify-between px-2">
-                <h3 className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Institutional Arrivals</h3>
-                <Link href="/dashboard/catalog" className="text-[9px] font-bold text-primary hover:underline uppercase tracking-widest flex items-center gap-1">
+                <h3 className="text-[11px] font-bold uppercase tracking-[0.2em] text-secondary">Institutional Arrivals</h3>
+                <Link href="/dashboard/catalog" className="text-[10px] font-bold text-primary hover:text-primary/80 transition-colors uppercase tracking-widest flex items-center gap-2">
                   Catalog Node <ArrowRight className="h-3 w-3" />
                 </Link>
              </div>
-             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+             <div className="grid grid-cols-2 sm:grid-cols-4 gap-6">
                 {arrivals?.map((book: any) => (
-                  <Card key={book.id} className="border-none shadow-sm rounded-lg overflow-hidden group bg-white hover:shadow-md transition-all">
+                  <Card key={book.id} className="border-none shadow-sm rounded-2xl overflow-hidden group bg-white hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
                     <div className="relative aspect-[3/4]">
                       <Image src={book.imageUrl || defaultBookCover} alt={book.title} fill className="object-cover" />
-                      <div className="absolute inset-0 bg-black/5 group-hover:bg-transparent transition-colors" />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent group-hover:from-black/40 transition-colors" />
                     </div>
                   </Card>
                 ))}
@@ -190,64 +202,68 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        <div className="lg:col-span-4 space-y-8">
-          <Card className="border-none shadow-sm bg-primary text-white p-8 rounded-xl relative overflow-hidden group">
-            <div className="relative z-10 space-y-4">
-              <Sparkles className="h-6 w-6 text-accent" />
-              <div className="space-y-1">
-                <h3 className="text-lg font-bold tracking-tight">AI Discovery</h3>
-                <p className="text-white/60 text-xs leading-relaxed">
-                  Bridge institutional knowledge nodes instantly.
+        {/* Intelligence Sidebar */}
+        <div className="lg:col-span-4 space-y-10">
+          <Card className="border-none shadow-xl bg-primary text-white p-8 rounded-2xl relative overflow-hidden group">
+            <div className="relative z-10 space-y-6">
+              <div className="h-12 w-12 rounded-xl bg-white/10 flex items-center justify-center">
+                <Sparkles className="h-6 w-6 text-accent" />
+              </div>
+              <div className="space-y-2">
+                <h3 className="text-xl font-bold tracking-tight">AI Discovery Node</h3>
+                <p className="text-white/60 text-[11px] leading-relaxed font-medium">
+                  Utilize semantic intelligence to bridge institutional knowledge fragments instantly.
                 </p>
               </div>
-              <Link href="/dashboard/ai-discovery" className="block">
-                <Button variant="outline" className="w-full h-10 border-white/20 text-white hover:bg-white hover:text-primary text-[10px] font-bold uppercase tracking-widest rounded-lg">
-                  Launch Engine
+              <Link href="/dashboard/ai-discovery" className="block pt-2">
+                <Button className="w-full h-12 bg-accent text-secondary hover:bg-white transition-all font-bold text-[10px] uppercase tracking-[0.2em] rounded-xl shadow-lg shadow-accent/20">
+                  Initialize Discovery
                 </Button>
               </Link>
             </div>
-            <div className="absolute bottom-0 right-0 p-12 opacity-[0.05] pointer-events-none">
+            <div className="absolute bottom-0 right-0 p-12 opacity-[0.03] pointer-events-none">
               <Library className="h-48 w-48" />
             </div>
           </Card>
 
-          <Card className="border-none shadow-sm rounded-xl overflow-hidden bg-white">
+          <Card className="border-none shadow-md rounded-2xl overflow-hidden bg-white">
             <CardHeader className="p-6 border-b border-slate-50">
-              <h3 className="text-[10px] font-bold uppercase tracking-widest text-secondary flex items-center gap-2">
-                <FileText className="h-3.5 w-3.5 text-primary" /> Research Quick-Actions
+              <h3 className="text-[10px] font-bold uppercase tracking-[0.2em] text-secondary flex items-center gap-3">
+                <FileText className="h-4 w-4 text-primary" /> Research Modules
               </h3>
             </CardHeader>
-            <CardContent className="p-4 space-y-2">
-               <QuickActionLink href="/dashboard/bibliography" title="Citation Builder" desc="APA/MLA standards." icon={<Quote className="h-3.5 w-3.5" />} />
-               <QuickActionLink href="/dashboard/ai-discovery" title="Thesis Mapping" desc="Semantic topic analysis." icon={<Sparkles className="h-3.5 w-3.5" />} />
-               <QuickActionLink href="/dashboard/catalog" title="Hold Registry" desc="Reserve physical volumes." icon={<BookmarkPlus className="h-3.5 w-3.5" />} />
+            <CardContent className="p-3 space-y-2">
+               <QuickActionItem href="/dashboard/bibliography" title="Citation Builder" desc="APA/MLA Academic Standards" icon={<Quote className="h-3.5 w-3.5" />} />
+               <QuickActionItem href="/dashboard/ai-discovery" title="Semantic Discovery" desc="Deep Research Mapping" icon={<Sparkles className="h-3.5 w-3.5" />} />
+               <QuickActionItem href="/dashboard/catalog" title="Node Registry" desc="Global Catalog Discovery" icon={<Search className="h-3.5 w-3.5" />} />
             </CardContent>
           </Card>
 
-          <Card className="border-none shadow-sm rounded-xl overflow-hidden bg-white flex flex-col min-h-[300px]">
-            <CardHeader className="p-6 border-b border-slate-50 bg-white">
+          {/* Intelligence Stream */}
+          <Card className="border-none shadow-md rounded-2xl overflow-hidden bg-white flex flex-col min-h-[350px]">
+            <CardHeader className="p-6 border-b border-slate-50">
               <div className="flex items-center gap-3">
                 <Bell className="h-4 w-4 text-primary" />
-                <CardTitle className="text-[10px] font-bold uppercase tracking-widest text-secondary">Institutional Feed</CardTitle>
+                <CardTitle className="text-[10px] font-bold uppercase tracking-[0.2em] text-secondary">Institutional Alert Ledger</CardTitle>
               </div>
             </CardHeader>
             <CardContent className="p-2 space-y-1 flex-1">
               {alerts && alerts.length > 0 ? (
                 alerts.map(alert => (
-                  <div key={alert.id} className="p-4 hover:bg-slate-50 rounded-lg transition-all flex items-start gap-4">
-                    <div className="mt-1 shrink-0"><CheckCircle2 className="h-3.5 w-3.5 text-primary opacity-20" /></div>
+                  <div key={alert.id} className="p-4 hover:bg-slate-50 rounded-xl transition-all flex items-start gap-4 group">
+                    <div className="mt-1.5 shrink-0"><CheckCircle2 className="h-3 w-3 text-primary opacity-20 group-hover:opacity-100 transition-opacity" /></div>
                     <div className="min-w-0 flex-1">
-                      <div className="flex justify-between items-center gap-2">
+                      <div className="flex justify-between items-center gap-3">
                         <span className="text-[10px] font-bold text-secondary truncate">{alert.title}</span>
-                        <span className="text-[8px] font-bold text-slate-300 uppercase shrink-0">{formatTime(alert.createdAt)}</span>
+                        <span className="text-[8px] font-bold text-slate-300 uppercase shrink-0 tracking-tighter">{formatTime(alert.createdAt)}</span>
                       </div>
-                      <p className="text-[10px] text-slate-500 line-clamp-1 mt-0.5">{alert.message}</p>
+                      <p className="text-[10px] text-slate-500 line-clamp-1 mt-1 font-medium italic opacity-70">{alert.message}</p>
                     </div>
                   </div>
                 ))
               ) : (
-                <div className="py-20 text-center">
-                  <p className="text-[9px] font-bold uppercase tracking-widest text-slate-200 italic">Feed Clear</p>
+                <div className="py-24 text-center">
+                  <p className="text-[9px] font-bold uppercase tracking-[0.4em] text-slate-200 italic">Ledger clear</p>
                 </div>
               )}
             </CardContent>
@@ -258,31 +274,31 @@ export default function DashboardPage() {
   );
 }
 
-function MetricCard({ title, value, icon }: { title: string, value: string | number, icon: React.ReactNode }) {
+function MetricNode({ title, value, icon }: { title: string, value: string | number, icon: React.ReactNode }) {
   return (
-    <Card className="border-none shadow-sm rounded-xl bg-white border border-slate-50 overflow-hidden group hover:shadow-md transition-all">
+    <Card className="border-none shadow-sm rounded-2xl bg-white border border-slate-50/50 overflow-hidden group hover:shadow-lg transition-all duration-300">
       <CardContent className="p-6">
-        <div className="flex items-center justify-between mb-4">
-          <div className="p-2.5 rounded-lg bg-slate-50 text-slate-400 group-hover:text-primary transition-colors">
+        <div className="flex items-center justify-between mb-5">
+          <div className="p-2.5 rounded-xl bg-slate-50 text-slate-400 group-hover:text-primary transition-colors">
             {icon}
           </div>
-          <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">{title}</p>
+          <p className="text-[9px] font-bold text-slate-400 uppercase tracking-[0.2em]">{title}</p>
         </div>
-        <h3 className="text-2xl font-bold text-secondary tracking-tight">{value}</h3>
+        <h3 className="text-2xl font-bold text-secondary tracking-tight group-hover:translate-x-1 transition-transform">{value}</h3>
       </CardContent>
     </Card>
   );
 }
 
-function QuickActionLink({ href, title, desc, icon }: { href: string, title: string, desc: string, icon: React.ReactNode }) {
+function QuickActionItem({ href, title, desc, icon }: { href: string, title: string, desc: string, icon: React.ReactNode }) {
   return (
-    <Link href={href} className="flex items-center gap-3 p-3 rounded-lg hover:bg-slate-50 transition-colors group">
-      <div className="p-2 bg-slate-50 rounded-lg text-slate-400 group-hover:text-primary transition-colors">
+    <Link href={href} className="flex items-center gap-4 p-4 rounded-xl hover:bg-slate-50 transition-all group">
+      <div className="p-2.5 bg-slate-50 rounded-xl text-slate-400 group-hover:text-primary transition-all shadow-sm">
         {icon}
       </div>
-      <div>
-        <p className="text-[11px] font-bold text-secondary">{title}</p>
-        <p className="text-[9px] text-slate-400">{desc}</p>
+      <div className="space-y-0.5">
+        <p className="text-[11px] font-bold text-secondary group-hover:text-primary transition-colors">{title}</p>
+        <p className="text-[9px] text-slate-400 font-medium">{desc}</p>
       </div>
     </Link>
   );
