@@ -34,18 +34,18 @@ import {
 } from '@/components/ui/sidebar';
 
 const NAV_ITEMS = [
-  { title: 'Student Dashboard', icon: LayoutDashboard, href: '/dashboard', roles: ['student'] },
-  { title: 'System Overview', icon: BarChart3, href: '/dashboard/admin', roles: ['admin', 'librarian'] },
-  { title: 'Inventory Control', icon: Package, href: '/dashboard/admin/inventory', roles: ['admin', 'librarian'] },
-  { title: 'Circulation Control', icon: RefreshCcw, href: '/dashboard/admin/circulation', roles: ['admin', 'librarian'] },
-  { title: 'Member Registry', icon: UsersRound, href: '/dashboard/admin/staff', roles: ['admin'] },
-  { title: 'Global Catalog', icon: Search, href: '/dashboard/catalog', roles: ['student'] },
-  { title: 'AI Discovery', icon: Sparkles, href: '/dashboard/ai-discovery', roles: ['student', 'librarian', 'admin'] },
-  { title: 'Bibliography Hub', icon: BookOpen, href: '/dashboard/bibliography', roles: ['student', 'librarian', 'admin'] },
+  { title: 'Student dashboard', icon: LayoutDashboard, href: '/dashboard', roles: ['student'] },
+  { title: 'System overview', icon: BarChart3, href: '/dashboard/admin', roles: ['admin', 'librarian'] },
+  { title: 'Inventory control', icon: Package, href: '/dashboard/admin/inventory', roles: ['admin', 'librarian'] },
+  { title: 'Circulation control', icon: RefreshCcw, href: '/dashboard/admin/circulation', roles: ['admin', 'librarian'] },
+  { title: 'Member registry', icon: UsersRound, href: '/dashboard/admin/staff', roles: ['admin'] },
+  { title: 'Global catalog', icon: Search, href: '/dashboard/catalog', roles: ['student'] },
+  { title: 'Ai discovery', icon: Sparkles, href: '/dashboard/ai-discovery', roles: ['student', 'librarian', 'admin'] },
+  { title: 'Bibliography hub', icon: BookOpen, href: '/dashboard/bibliography', roles: ['student', 'librarian', 'admin'] },
   { title: 'Reservations', icon: CalendarCheck, href: '/dashboard/reservations', roles: ['student'] },
-  { title: 'Loan History', icon: HistoryIcon, href: '/dashboard/history', roles: ['student'] },
-  { title: 'Alert Center', icon: Bell, href: '/dashboard/notifications', roles: ['student', 'librarian', 'admin'] },
-  { title: 'Member Profile', icon: User, href: '/dashboard/profile', roles: ['student', 'librarian', 'admin'] },
+  { title: 'Loan history', icon: HistoryIcon, href: '/dashboard/history', roles: ['student'] },
+  { title: 'Alert center', icon: Bell, href: '/dashboard/notifications', roles: ['student', 'librarian', 'admin'] },
+  { title: 'My profile', icon: User, href: '/dashboard/profile', roles: ['student', 'librarian', 'admin'] },
 ];
 
 export function AppSidebar() {
@@ -73,8 +73,8 @@ export function AppSidebar() {
           <Library className="h-5 w-5 text-white" />
         </div>
         <div className="flex flex-col group-data-[collapsible=icon]:hidden">
-          <span className="font-bold text-secondary text-sm tracking-tight leading-none whitespace-nowrap">AMA Lipa</span>
-          <span className="text-[9px] uppercase font-bold text-primary tracking-widest leading-none mt-1.5 whitespace-nowrap">Library System</span>
+          <span className="font-bold text-secondary text-sm tracking-tight leading-none whitespace-nowrap">Ama lipa</span>
+          <span className="text-[9px] uppercase font-bold text-primary tracking-widest leading-none mt-1.5 whitespace-nowrap">Library system</span>
         </div>
       </SidebarHeader>
       
@@ -106,7 +106,7 @@ export function AppSidebar() {
             <ShieldCheck className="h-4 w-4" />
           </div>
           <div className="space-y-1">
-            <p className="text-[9px] font-bold text-secondary uppercase tracking-widest leading-none">Status: Secure</p>
+            <p className="text-[9px] font-bold text-secondary uppercase tracking-widest leading-none">Status: secure</p>
             <p className="text-[8px] font-medium text-slate-400 leading-relaxed italic">Archival sync verified.</p>
           </div>
         </div>

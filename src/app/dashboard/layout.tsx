@@ -23,7 +23,6 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { Badge } from '@/components/ui/badge';
 
 export default function DashboardLayout({
   children,
@@ -115,11 +114,10 @@ export default function DashboardLayout({
         <SidebarInset className="flex flex-col overflow-hidden bg-slate-50/50">
           <header className="flex h-16 shrink-0 items-center justify-between border-b px-6 md:px-10 bg-white sticky top-0 z-40 shadow-sm border-slate-100">
             <div className="flex items-center gap-4">
-              {/* Sidebar Trigger is only visible on mobile (md:hidden) */}
               <SidebarTrigger className="md:hidden text-secondary hover:text-primary h-9 w-9 rounded-lg bg-slate-50 transition-colors" />
               <div className="flex flex-col">
-                <span className="font-bold text-secondary text-sm md:text-base tracking-tight leading-none uppercase">AMA Lipa Library System</span>
-                <span className="text-[8px] md:text-[9px] font-bold text-primary uppercase tracking-widest mt-1">Institutional Node 01</span>
+                <span className="font-bold text-secondary text-sm md:text-base tracking-tight leading-none uppercase text-nowrap">Ama lipa library system</span>
+                <span className="text-[8px] md:text-[9px] font-bold text-primary uppercase tracking-widest mt-1 whitespace-nowrap">Institutional node 01</span>
               </div>
             </div>
 
@@ -135,7 +133,7 @@ export default function DashboardLayout({
                 </PopoverTrigger>
                 <PopoverContent align="end" className="w-80 p-0 rounded-lg shadow-xl border-slate-100 overflow-hidden mt-2">
                   <div className="p-4 bg-slate-50 border-b border-slate-100">
-                    <h3 className="text-[9px] font-bold uppercase tracking-widest text-primary">Intelligence Stream</h3>
+                    <h3 className="text-[9px] font-bold uppercase tracking-widest text-primary">Intelligence stream</h3>
                   </div>
                   <div className="max-h-80 overflow-y-auto p-1">
                     {notifications && notifications.length > 0 ? (
@@ -163,7 +161,7 @@ export default function DashboardLayout({
                   <div className="p-3 bg-slate-50/50 border-t border-slate-100">
                     <Link href="/dashboard/notifications" className="w-full">
                       <Button variant="ghost" className="w-full text-[9px] font-bold text-slate-400 uppercase tracking-widest h-8 hover:text-primary">
-                        View All
+                        View all
                       </Button>
                     </Link>
                   </div>
@@ -192,7 +190,7 @@ export default function DashboardLayout({
                   </div>
                   <Link href="/dashboard/profile">
                     <DropdownMenuItem className="cursor-pointer font-bold text-[10px] py-2.5 px-3 rounded-md hover:bg-slate-50 gap-3 mb-1 uppercase tracking-widest">
-                      <User className="h-3.5 w-3.5 text-slate-400" /> Identity
+                      <User className="h-3.5 w-3.5 text-slate-400" /> My profile
                     </DropdownMenuItem>
                   </Link>
                   <DropdownMenuSeparator />
@@ -200,7 +198,7 @@ export default function DashboardLayout({
                     onClick={handleSignOut}
                     className="cursor-pointer font-bold text-[10px] py-2.5 px-3 rounded-md text-destructive hover:bg-destructive/5 gap-3 uppercase tracking-widest"
                   >
-                    <LogOut className="h-3.5 w-3.5" /> Sign Out
+                    <LogOut className="h-3.5 w-3.5" /> Sign out
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
