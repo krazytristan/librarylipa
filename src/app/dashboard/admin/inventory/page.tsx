@@ -30,13 +30,13 @@ import {
   Trash2,
   Lock,
   Package,
-  FileText,
   MapPin,
-  Hash
+  Pencil,
+  BookMarked
 } from "lucide-react";
 import Image from "next/image";
 import { useFirestore, useCollection, useUser, useDoc } from "@/firebase";
-import { collection, addDoc, deleteDoc, doc, query, orderBy, serverTimestamp } from "firebase/firestore";
+import { collection, addDoc, deleteDoc, doc, query, orderBy, serverTimestamp, updateDoc } from "firebase/firestore";
 import { useToast } from "@/hooks/use-toast";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 
@@ -45,8 +45,10 @@ export default function InventoryPage() {
   const db = useFirestore();
   const { toast } = useToast();
   const [searchTerm, setSearchTerm] = useState("");
-  const [isAdding, setIsAdding] = useState(false);
+  const [isProcessing, setIsProcessing] = useState(false);
   const [isAddOpen, setIsAddOpen] = useState(false);
+  const [isEditOpen, setIsEditOpen] = useState(false);
+  const [editingBook, setEditingBook] = useState<any>(null);
 
   const initialBookState = { 
     title: "", 
@@ -61,7 +63,7 @@ export default function InventoryPage() {
     imageUrl: ""
   };
 
-  const [newBook, setNewBook] = useState(initialBookState);
+  const [bookForm, setBookForm] = useState(initialBookState);
 
   const userRef = useMemo(() => (db && user ? doc(db, "users", user.uid) : null), [db, user]);
   const { data: profile, loading: profileLoading } = useDoc<any>(userRef);
@@ -70,22 +72,57 @@ export default function InventoryPage() {
   const { data: catalog, loading: catalogLoading } = useCollection<any>(catalogQuery);
 
   const handleAddBook = async () => {
-    if (!db || !newBook.title) return;
-    setIsAdding(true);
+    if (!db || !bookForm.title) return;
+    setIsProcessing(true);
     
     const bookData = { 
-      ...newBook, 
-      quantity: Number(newBook.quantity),
+      ...bookForm, 
+      quantity: Number(bookForm.quantity),
       createdAt: serverTimestamp() 
     };
 
     addDoc(collection(db, "catalog"), bookData)
       .then(() => {
         toast({ title: "Resource established", description: "The new catalog entry has been synchronized." });
-        setNewBook(initialBookState);
+        setBookForm(initialBookState);
         setIsAddOpen(false);
       })
-      .finally(() => setIsAdding(false));
+      .finally(() => setIsProcessing(false));
+  };
+
+  const handleEditBook = (book: any) => {
+    setEditingBook(book);
+    setBookForm({
+      title: book.title || "",
+      author: book.author || "",
+      isbn: book.isbn || "",
+      type: book.type || "book",
+      callNumber: book.callNumber || "",
+      location: book.location || "",
+      summary: book.summary || "",
+      quantity: book.quantity || 1,
+      status: book.status || "available",
+      imageUrl: book.imageUrl || ""
+    });
+    setIsEditOpen(true);
+  };
+
+  const handleUpdateBook = async () => {
+    if (!db || !editingBook) return;
+    setIsProcessing(true);
+
+    const bookData = {
+      ...bookForm,
+      quantity: Number(bookForm.quantity),
+      updatedAt: serverTimestamp()
+    };
+
+    updateDoc(doc(db, "catalog", editingBook.id), bookData)
+      .then(() => {
+        toast({ title: "Record updated", description: "Archival data has been synchronized." });
+        setIsEditOpen(false);
+      })
+      .finally(() => setIsProcessing(false));
   };
 
   const filteredCatalog = catalog?.filter(item => 
@@ -113,7 +150,7 @@ export default function InventoryPage() {
           <h1 className="text-3xl font-bold text-secondary tracking-tight">Inventory control</h1>
           <p className="text-slate-400 font-medium text-xs mt-1">Manage institutional volumes and archive health.</p>
         </div>
-        <Dialog open={isAddOpen} onOpenChange={setIsAddOpen}>
+        <Dialog open={isAddOpen} onOpenChange={(open) => { setIsAddOpen(open); if (open) setBookForm(initialBookState); }}>
           <DialogTrigger asChild>
             <Button className="gap-3 h-12 px-8 bg-primary rounded-xl font-bold text-xs uppercase tracking-widest shadow-xl shadow-primary/20">
               <Plus className="h-4 w-4" /> Add resource
@@ -124,103 +161,14 @@ export default function InventoryPage() {
               <DialogTitle className="text-2xl font-bold tracking-tight text-white">New catalog entry</DialogTitle>
               <p className="text-white/60 text-[10px] font-bold uppercase tracking-widest mt-1">Institutional record creation</p>
             </div>
-            <div className="p-8 space-y-6 max-h-[70vh] overflow-y-auto scrollbar-hide">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="space-y-2">
-                  <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Title</Label>
-                  <Input 
-                    placeholder="Enter resource title" 
-                    className="h-11 bg-slate-50 border-none rounded-lg" 
-                    value={newBook.title} 
-                    onChange={e => setNewBook({...newBook, title: e.target.value})} 
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Author</Label>
-                  <Input 
-                    placeholder="Enter author name" 
-                    className="h-11 bg-slate-50 border-none rounded-lg" 
-                    value={newBook.author} 
-                    onChange={e => setNewBook({...newBook, author: e.target.value})} 
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-400">ISBN</Label>
-                  <Input 
-                    placeholder="e.g. 978-3-16-148410-0" 
-                    className="h-11 bg-slate-50 border-none rounded-lg" 
-                    value={newBook.isbn} 
-                    onChange={e => setNewBook({...newBook, isbn: e.target.value})} 
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Resource type</Label>
-                  <Select value={newBook.type} onValueChange={v => setNewBook({...newBook, type: v})}>
-                    <SelectTrigger className="h-11 bg-slate-50 border-none rounded-lg">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="book">Standard book</SelectItem>
-                      <SelectItem value="periodical">Periodical</SelectItem>
-                      <SelectItem value="academic paper">Academic paper</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div className="space-y-2">
-                  <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Call number</Label>
-                  <Input 
-                    placeholder="e.g. QA76.73.J38" 
-                    className="h-11 bg-slate-50 border-none rounded-lg" 
-                    value={newBook.callNumber} 
-                    onChange={e => setNewBook({...newBook, callNumber: e.target.value})} 
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Physical location</Label>
-                  <Input 
-                    placeholder="e.g. Stack A-12" 
-                    className="h-11 bg-slate-50 border-none rounded-lg" 
-                    value={newBook.location} 
-                    onChange={e => setNewBook({...newBook, location: e.target.value})} 
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Quantity</Label>
-                  <Input 
-                    type="number" 
-                    placeholder="Stock units" 
-                    className="h-11 bg-slate-50 border-none rounded-lg" 
-                    value={newBook.quantity} 
-                    onChange={e => setNewBook({...newBook, quantity: parseInt(e.target.value)})} 
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Image URL</Label>
-                  <Input 
-                    placeholder="Cover URL" 
-                    className="h-11 bg-slate-50 border-none rounded-lg" 
-                    value={newBook.imageUrl} 
-                    onChange={e => setNewBook({...newBook, imageUrl: e.target.value})} 
-                  />
-                </div>
-              </div>
-              <div className="space-y-2">
-                <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Summary</Label>
-                <Textarea 
-                  placeholder="Brief institutional summary of the resource..." 
-                  className="min-h-[120px] bg-slate-50 border-none rounded-xl text-sm" 
-                  value={newBook.summary} 
-                  onChange={e => setNewBook({...newBook, summary: e.target.value})} 
-                />
-              </div>
-            </div>
+            <BookFormContent bookForm={bookForm} setBookForm={setBookForm} />
             <DialogFooter className="p-8 bg-slate-50/50 border-t border-slate-100">
               <Button 
                 onClick={handleAddBook} 
-                disabled={isAdding} 
+                disabled={isProcessing} 
                 className="w-full h-14 bg-primary text-white font-bold text-xs uppercase tracking-widest rounded-xl shadow-xl shadow-primary/20 hover:scale-[1.01] transition-all"
               >
-                {isAdding ? <Loader2 className="animate-spin h-5 w-5" /> : "Complete archival entry"}
+                {isProcessing ? <Loader2 className="animate-spin h-5 w-5" /> : "Complete archival entry"}
               </Button>
             </DialogFooter>
           </DialogContent>
@@ -295,14 +243,24 @@ export default function InventoryPage() {
                       </div>
                     </TableCell>
                     <TableCell className="text-right pr-8">
-                      <Button 
-                        variant="ghost" 
-                        size="icon" 
-                        onClick={() => deleteDoc(doc(db, "catalog", item.id))} 
-                        className="h-10 w-10 text-slate-200 hover:text-destructive hover:bg-destructive/5 rounded-xl transition-all"
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
+                      <div className="flex justify-end gap-2">
+                        <Button 
+                          variant="ghost" 
+                          size="icon" 
+                          onClick={() => handleEditBook(item)} 
+                          className="h-10 w-10 text-slate-200 hover:text-primary hover:bg-primary/5 rounded-xl transition-all"
+                        >
+                          <Pencil className="h-4 w-4" />
+                        </Button>
+                        <Button 
+                          variant="ghost" 
+                          size="icon" 
+                          onClick={() => deleteDoc(doc(db, "catalog", item.id))} 
+                          className="h-10 w-10 text-slate-200 hover:text-destructive hover:bg-destructive/5 rounded-xl transition-all"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      </div>
                     </TableCell>
                   </TableRow>
                 ))
@@ -318,6 +276,121 @@ export default function InventoryPage() {
           </Table>
         </CardContent>
       </Card>
+
+      {/* Edit Dialog */}
+      <Dialog open={isEditOpen} onOpenChange={setIsEditOpen}>
+        <DialogContent className="max-w-2xl p-0 overflow-hidden border-none rounded-2xl shadow-2xl">
+          <div className="bg-secondary p-8 text-white">
+            <DialogTitle className="text-2xl font-bold tracking-tight text-white">Edit catalog entry</DialogTitle>
+            <p className="text-white/60 text-[10px] font-bold uppercase tracking-widest mt-1">Institutional record modification</p>
+          </div>
+          <BookFormContent bookForm={bookForm} setBookForm={setBookForm} />
+          <DialogFooter className="p-8 bg-slate-50/50 border-t border-slate-100">
+            <Button 
+              onClick={handleUpdateBook} 
+              disabled={isProcessing} 
+              className="w-full h-14 bg-secondary text-white font-bold text-xs uppercase tracking-widest rounded-xl shadow-xl shadow-secondary/20 hover:scale-[1.01] transition-all"
+            >
+              {isProcessing ? <Loader2 className="animate-spin h-5 w-5" /> : "Complete archival sync"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
+
+function BookFormContent({ bookForm, setBookForm }: { bookForm: any, setBookForm: any }) {
+  return (
+    <div className="p-8 space-y-6 max-h-[70vh] overflow-y-auto scrollbar-hide">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="space-y-2">
+          <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Title</Label>
+          <Input 
+            placeholder="Enter resource title" 
+            className="h-11 bg-slate-50 border-none rounded-lg" 
+            value={bookForm.title} 
+            onChange={e => setBookForm({...bookForm, title: e.target.value})} 
+          />
+        </div>
+        <div className="space-y-2">
+          <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Author</Label>
+          <Input 
+            placeholder="Enter author name" 
+            className="h-11 bg-slate-50 border-none rounded-lg" 
+            value={bookForm.author} 
+            onChange={e => setBookForm({...bookForm, author: e.target.value})} 
+          />
+        </div>
+        <div className="space-y-2">
+          <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-400">ISBN</Label>
+          <Input 
+            placeholder="e.g. 978-3-16-148410-0" 
+            className="h-11 bg-slate-50 border-none rounded-lg" 
+            value={bookForm.isbn} 
+            onChange={e => setBookForm({...bookForm, isbn: e.target.value})} 
+          />
+        </div>
+        <div className="space-y-2">
+          <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Category / Type</Label>
+          <Select value={bookForm.type} onValueChange={v => setBookForm({...bookForm, type: v})}>
+            <SelectTrigger className="h-11 bg-slate-50 border-none rounded-lg">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="book">Standard book</SelectItem>
+              <SelectItem value="periodical">Periodical</SelectItem>
+              <SelectItem value="academic paper">Academic paper</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+        <div className="space-y-2">
+          <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Call number</Label>
+          <Input 
+            placeholder="e.g. QA76.73.J38" 
+            className="h-11 bg-slate-50 border-none rounded-lg" 
+            value={bookForm.callNumber} 
+            onChange={e => setBookForm({...bookForm, callNumber: e.target.value})} 
+          />
+        </div>
+        <div className="space-y-2">
+          <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Physical location</Label>
+          <Input 
+            placeholder="e.g. Stack A-12" 
+            className="h-11 bg-slate-50 border-none rounded-lg" 
+            value={bookForm.location} 
+            onChange={e => setBookForm({...bookForm, location: e.target.value})} 
+          />
+        </div>
+        <div className="space-y-2">
+          <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Quantity</Label>
+          <Input 
+            type="number" 
+            placeholder="Stock units" 
+            className="h-11 bg-slate-50 border-none rounded-lg" 
+            value={bookForm.quantity} 
+            onChange={e => setBookForm({...bookForm, quantity: parseInt(e.target.value)})} 
+          />
+        </div>
+        <div className="space-y-2">
+          <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Image URL</Label>
+          <Input 
+            placeholder="Cover URL" 
+            className="h-11 bg-slate-50 border-none rounded-lg" 
+            value={bookForm.imageUrl} 
+            onChange={e => setBookForm({...bookForm, imageUrl: e.target.value})} 
+          />
+        </div>
+      </div>
+      <div className="space-y-2">
+        <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Summary</Label>
+        <Textarea 
+          placeholder="Brief institutional summary of the resource..." 
+          className="min-h-[120px] bg-slate-50 border-none rounded-xl text-sm" 
+          value={bookForm.summary} 
+          onChange={e => setBookForm({...bookForm, summary: e.target.value})} 
+        />
+      </div>
     </div>
   );
 }
