@@ -19,7 +19,9 @@ import {
   Quote,
   CheckCircle2,
   FileText,
-  MapPin
+  MapPin,
+  ArrowRight,
+  TrendingUp
 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
@@ -88,23 +90,23 @@ export default function DashboardPage() {
   };
 
   return (
-    <div className="space-y-10 animate-in fade-in duration-700 font-sans max-w-7xl mx-auto pb-12">
-      {/* Institutional Header Section */}
+    <div className="space-y-10 animate-in fade-in duration-700 font-sans max-w-7xl mx-auto pb-16">
+      {/* Header Section */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
         <div className="space-y-1">
           <h1 className="text-3xl font-bold text-secondary tracking-tight">
-            Hello, {profile?.displayName?.split(' ')[0] || "Scholar"}
+            Greetings, {profile?.displayName?.split(' ')[0] || "Scholar"}
           </h1>
           <p className="text-slate-400 text-[10px] font-bold uppercase tracking-[0.2em] flex items-center gap-2">
             <Library className="h-3 w-3 text-primary" />
             AMA Lipa Library System Portal
           </p>
         </div>
-        <div className="relative w-full md:w-[400px] group">
+        <div className="relative w-full md:w-[450px] group">
           <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-300 group-focus-within:text-primary transition-colors" />
           <Input 
             placeholder="Search catalog nodes..." 
-            className="h-12 pl-12 bg-white border-slate-100 rounded-2xl text-sm shadow-sm focus:ring-primary/10 transition-all placeholder:text-slate-300"
+            className="h-12 pl-12 bg-white border-slate-100 rounded-[1rem] text-sm shadow-sm focus:ring-primary/10 transition-all placeholder:text-slate-300"
             value={localSearch}
             onChange={(e) => setLocalSearch(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && router.push(`/dashboard/catalog?q=${encodeURIComponent(localSearch)}`)}
@@ -112,23 +114,26 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      {/* Auto-Fitting Metric Grid */}
-      <div className="grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-6">
-        <MetricNode title="Active Loans" value={borrowedItems?.length || 0} icon={<Clock className="h-4 w-4" />} />
-        <MetricNode title="Hold Registry" value={reservations?.length || 0} icon={<Bookmark className="h-4 w-4" />} />
-        <MetricNode title="Bibliography" value={citations?.length || 0} icon={<Quote className="h-4 w-4" />} />
-        <MetricNode title="Sync Status" value="Online" icon={<ShieldCheck className="h-4 w-4 text-green-500" />} />
+      {/* Modern Four-Grid Metrics */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <MetricNode title="Active Circulation" value={borrowedItems?.length || 0} icon={<Clock className="h-4 w-4" />} color="bg-blue-50/50" />
+        <MetricNode title="Hold Registry" value={reservations?.length || 0} icon={<Bookmark className="h-4 w-4" />} color="bg-amber-50/50" />
+        <MetricNode title="Bibliography Nodes" value={citations?.length || 0} icon={<Quote className="h-4 w-4" />} color="bg-green-50/50" />
+        <MetricNode title="Network Sync" value="Online" icon={<ShieldCheck className="h-4 w-4" />} color="bg-slate-50/50" />
       </div>
 
-      {/* Auto-Responsive Body Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-        {/* Primary Command Deck */}
+      {/* Main Dashboard Content Area */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
+        
+        {/* Left: Main Content (8 Columns) */}
         <div className="lg:col-span-8 space-y-10">
-          <Card className="border-none shadow-sm rounded-2xl overflow-hidden bg-white">
+          
+          {/* Circulation Ledger Module */}
+          <Card className="border-none shadow-sm rounded-[1.5rem] overflow-hidden bg-white">
             <CardHeader className="p-8 border-b border-slate-50 flex flex-row items-center justify-between bg-white">
               <div className="space-y-1">
-                <CardTitle className="text-[10px] font-bold uppercase tracking-[0.15em] text-secondary">Circulation Ledger</CardTitle>
-                <CardDescription className="text-[10px] font-medium text-slate-400">Archival possession tracking.</CardDescription>
+                <CardTitle className="text-[10px] font-bold uppercase tracking-[0.2em] text-secondary">Circulation Ledger</CardTitle>
+                <CardDescription className="text-[10px] font-medium text-slate-400">Institutional possession tracking.</CardDescription>
               </div>
               <Activity className="h-4 w-4 text-slate-100" />
             </CardHeader>
@@ -153,17 +158,17 @@ export default function DashboardPage() {
                           </div>
                         </div>
                       </div>
-                      <div className="flex items-center gap-3 w-full sm:w-auto">
+                      <div className="flex items-center gap-3">
                         <Button 
                           variant="ghost" 
                           size="sm" 
                           onClick={() => handleRenewRequest(item)}
-                          className="flex-1 sm:flex-none h-11 px-6 text-[10px] font-bold uppercase tracking-widest text-slate-400 hover:text-primary transition-colors"
+                          className="h-11 px-6 text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400 hover:text-primary transition-colors"
                         >
-                          Extension
+                          Request Extension
                         </Button>
-                        <Link href="/dashboard/reservations" className="flex-1 sm:flex-none">
-                          <Button size="sm" className="w-full h-11 px-6 text-[10px] font-bold uppercase tracking-widest rounded-xl shadow-lg shadow-primary/10">Possession Slip</Button>
+                        <Link href="/dashboard/reservations">
+                          <Button size="sm" className="h-11 px-6 text-[10px] font-bold uppercase tracking-[0.2em] rounded-xl shadow-lg shadow-primary/10">Verification Slip</Button>
                         </Link>
                       </div>
                     </div>
@@ -179,10 +184,25 @@ export default function DashboardPage() {
               )}
             </CardContent>
           </Card>
+
+          {/* New Arrivals / Discovery Feed Placeholder or any secondary data */}
+          <div className="bg-slate-50/50 p-8 rounded-[1.5rem] border border-slate-100 flex items-start gap-6 group hover:bg-white hover:shadow-lg transition-all duration-500">
+            <div className="h-12 w-12 rounded-2xl bg-white shadow-sm flex items-center justify-center text-primary shrink-0 group-hover:scale-110 transition-transform">
+              <TrendingUp className="h-6 w-6" />
+            </div>
+            <div className="space-y-1">
+              <h4 className="text-sm font-bold text-secondary">Institutional Engagement</h4>
+              <p className="text-[11px] text-slate-500 leading-relaxed font-medium">
+                Our semantic engine is currently indexing new acquisitions from the AMA Institutional Network. Expect high-relevance updates in your discovery feed shortly.
+              </p>
+            </div>
+          </div>
         </div>
 
-        {/* Intelligence Sidebar */}
+        {/* Right: Modern Sidebar Modules (4 Columns) */}
         <div className="lg:col-span-4 space-y-10">
+          
+          {/* High-Impact AI Discovery Node */}
           <Card className="border-none shadow-2xl bg-secondary text-white p-10 rounded-[2.5rem] relative overflow-hidden group">
             <div className="relative z-10 space-y-8">
               <div className="h-14 w-14 rounded-2xl bg-white/10 flex items-center justify-center">
@@ -191,7 +211,7 @@ export default function DashboardPage() {
               <div className="space-y-3">
                 <h3 className="text-2xl font-bold tracking-tight">AI Discovery Node</h3>
                 <p className="text-white/50 text-xs leading-relaxed font-medium">
-                  Utilize semantic intelligence to map institutional knowledge instantly.
+                  Map institutional knowledge instantly using semantic intelligence across all AMA nodes.
                 </p>
               </div>
               <Link href="/dashboard/ai-discovery" className="block pt-2">
@@ -200,30 +220,31 @@ export default function DashboardPage() {
                 </Button>
               </Link>
             </div>
-            <div className="absolute bottom-0 right-0 p-12 opacity-[0.05] pointer-events-none group-hover:scale-110 transition-transform duration-700">
-              <Library className="h-56 w-56" />
+            <div className="absolute bottom-0 right-0 p-12 opacity-[0.03] pointer-events-none group-hover:scale-110 transition-transform duration-1000">
+              <Library className="h-64 w-64" />
             </div>
           </Card>
 
+          {/* Modern Research Modules Block */}
           <Card className="border-none shadow-sm rounded-[2rem] overflow-hidden bg-white">
             <CardHeader className="p-8 border-b border-slate-50">
               <h3 className="text-[10px] font-bold uppercase tracking-[0.2em] text-secondary flex items-center gap-3">
                 <FileText className="h-4 w-4 text-primary" /> Research Modules
               </h3>
             </CardHeader>
-            <CardContent className="p-4 space-y-2">
+            <CardContent className="p-4 space-y-1">
                <QuickActionItem href="/dashboard/bibliography" title="Citation Builder" desc="Academic Standards" icon={<Quote className="h-4 w-4" />} />
-               <QuickActionItem href="/dashboard/ai-discovery" title="Semantic Discovery" desc="Deep Research Mapping" icon={<Sparkles className="h-4 w-4" />} />
-               <QuickActionItem href="/dashboard/catalog" title="Global Discovery" desc="Full Catalog Access" icon={<Search className="h-4 w-4" />} />
+               <QuickActionItem href="/dashboard/ai-discovery" title="Semantic Mapping" desc="Deep Discovery" icon={<Sparkles className="h-4 w-4" />} />
+               <QuickActionItem href="/dashboard/catalog" title="Global Discovery" desc="Full Catalog Node" icon={<Search className="h-4 w-4" />} />
             </CardContent>
           </Card>
 
-          {/* Intelligence Stream */}
-          <Card className="border-none shadow-sm rounded-[2rem] overflow-hidden bg-white flex flex-col min-h-[400px]">
+          {/* Institutional Alert Ledger Module */}
+          <Card className="border-none shadow-sm rounded-[2rem] overflow-hidden bg-white flex flex-col min-h-[420px]">
             <CardHeader className="p-8 border-b border-slate-50">
               <div className="flex items-center gap-3">
                 <Bell className="h-4 w-4 text-primary" />
-                <CardTitle className="text-[10px] font-bold uppercase tracking-[0.2em] text-secondary">Institutional Alert Ledger</CardTitle>
+                <CardTitle className="text-[10px] font-bold uppercase tracking-[0.2em] text-secondary">Institutional Alerts</CardTitle>
               </div>
             </CardHeader>
             <CardContent className="p-2 space-y-1 flex-1">
@@ -255,15 +276,15 @@ export default function DashboardPage() {
   );
 }
 
-function MetricNode({ title, value, icon }: { title: string, value: string | number, icon: React.ReactNode }) {
+function MetricNode({ title, value, icon, color }: { title: string, value: string | number, icon: React.ReactNode, color: string }) {
   return (
-    <Card className="border-none shadow-sm rounded-[2rem] bg-slate-50/50 border border-slate-100/30 overflow-hidden group hover:shadow-lg transition-all duration-500">
+    <Card className={`border-none shadow-sm rounded-[1.5rem] ${color} border border-slate-100/30 overflow-hidden group hover:shadow-lg transition-all duration-500`}>
       <CardContent className="p-8">
         <div className="flex items-center justify-between mb-6">
           <div className="p-3.5 rounded-2xl bg-white text-slate-400 group-hover:text-primary transition-all shadow-sm">
             {icon}
           </div>
-          <p className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em]">{title}</p>
+          <p className="text-[9px] font-bold text-slate-400 uppercase tracking-[0.2em]">{title}</p>
         </div>
         <h3 className="text-3xl font-bold text-secondary tracking-tight group-hover:translate-x-1 transition-transform">{value}</h3>
       </CardContent>
