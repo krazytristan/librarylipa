@@ -269,7 +269,7 @@ export default function LoginPage() {
               <Library className="h-7 w-7 text-white" />
             </div>
             <div className="flex flex-col">
-              <span className="font-bold text-lg tracking-tight leading-none italic">AMA Computer College Lipa Campus, Library Management system</span>
+              <span className="font-bold text-lg tracking-tight leading-none">AMA Computer College Lipa Campus, Library Management System</span>
             </div>
           </Link>
           
@@ -277,7 +277,7 @@ export default function LoginPage() {
             <div className="space-y-6">
               <h2 className="text-6xl font-bold leading-[0.95] tracking-tight">
                 Institutional <br />
-                <span className="text-accent italic font-serif">Sovereignty.</span>
+                <span className="text-accent font-serif">Sovereignty.</span>
               </h2>
               <p className="text-slate-300 text-sm font-medium leading-relaxed max-w-sm">
                 A unified ecosystem for archival precision, smart research discovery, and institutional resource management for the AMA Lipa community.
@@ -310,10 +310,10 @@ export default function LoginPage() {
           </div>
           
           <div className="flex items-center justify-between text-[10px] font-bold opacity-40">
-            <span>Library system v2.6</span>
+            <span>Library Management System v2.6</span>
             <div className="flex items-center gap-2">
               <Cpu className="h-3 w-3" />
-              <span>Library management system</span>
+              <span>Library Management System</span>
             </div>
           </div>
         </div>
@@ -325,7 +325,7 @@ export default function LoginPage() {
           <div className="space-y-2 text-center lg:text-left">
             <div className="inline-flex lg:hidden mb-6 items-center gap-3">
                <div className="bg-primary p-2 rounded-xl"><Library className="h-5 w-5 text-white" /></div>
-               <span className="font-bold text-primary tracking-tight text-lg leading-tight italic">AMA Computer College Lipa Campus</span>
+               <span className="font-bold text-primary tracking-tight text-lg leading-tight">AMA Computer College Lipa Campus</span>
             </div>
             <h1 className="text-4xl font-bold text-secondary tracking-tight">System gateway</h1>
             <p className="text-slate-500 text-sm font-medium">Verify your institutional identity to proceed.</p>

@@ -4,7 +4,7 @@ import { FirebaseClientProvider } from '@/firebase';
 import { Toaster } from '@/components/ui/toaster';
 
 export const metadata: Metadata = {
-  title: 'AMA Computer College Lipa Campus, Library Management system',
+  title: 'AMA Computer College Lipa Campus, Library Management System',
   description: 'Advanced Library Management System for AMA Lipa Campus',
 };
 
