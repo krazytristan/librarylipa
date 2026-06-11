@@ -28,6 +28,8 @@
     --border: 214.3 31.8% 91.4%;
     --input: 214.3 31.8% 91.4%;
     --ring: 0 74% 25%;
+    
+    /* Standardized 1rem radius as requested */
     --radius: 1rem;
 
     /* Sidebar Variables */
@@ -47,6 +49,7 @@
     scrollbar-width: none !important;
     -ms-overflow-style: none !important;
     overflow-x: hidden;
+    /* Strict Arial/Helvetica typography as requested */
     font-family: Arial, Helvetica, sans-serif !important;
     @apply bg-background text-foreground antialiased;
   }
@@ -72,5 +75,9 @@
   .scrollbar-hide {
     -ms-overflow-style: none;
     scrollbar-width: none;
+  }
+  /* Modern Glassmorphism Helper */
+  .glass {
+    @apply bg-white/70 backdrop-blur-md border border-white/20;
   }
 }
