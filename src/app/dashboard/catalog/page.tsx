@@ -40,6 +40,38 @@ import {
 
 const ITEMS_PER_PAGE = 3;
 
+/**
+ * A small utility component to generate a visual barcode representation based on ISBN.
+ */
+function ISBNBarcode({ isbn }: { isbn: string }) {
+  if (!isbn) return null;
+  // Clean hyphens and non-digits for pattern generation
+  const cleanIsbn = isbn.replace(/[^0-9X]/g, '');
+  const lines = cleanIsbn.split('').map((char, i) => {
+    // Determine a width based on the digit (1-3px)
+    const width = (parseInt(char, 16) % 3) + 1;
+    return (
+      <rect 
+        key={i} 
+        x={i * 3.5} 
+        y="0" 
+        width={width} 
+        height="14" 
+        fill="black" 
+      />
+    );
+  });
+
+  return (
+    <div className="absolute bottom-2 right-2 bg-white/90 backdrop-blur-sm p-1 rounded-sm flex flex-col items-center gap-0.5 shadow-sm border border-white/20 select-none pointer-events-none">
+      <svg width={cleanIsbn.length * 3.5} height="14" className="opacity-90">
+        {lines}
+      </svg>
+      <span className="text-[5px] font-mono font-bold text-black tracking-tighter uppercase">{isbn}</span>
+    </div>
+  );
+}
+
 export default function CatalogExplorer() {
   const [searchQuery, setSearchQuery] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
@@ -198,27 +230,29 @@ export default function CatalogExplorer() {
               return (
                 <Card key={item.id} className="border-none shadow-sm bg-white rounded-2xl overflow-hidden hover:shadow-lg transition-all duration-300 group border border-slate-50">
                   <CardContent className="p-0 flex flex-col md:flex-row">
-                    {/* Compact Image Section */}
-                    <div className="relative w-full md:w-44 h-56 md:h-auto shrink-0 overflow-hidden">
+                    {/* Compact Image Section with Barcode */}
+                    <div className="relative w-full md:w-40 h-52 md:h-auto shrink-0 overflow-hidden bg-slate-100">
                       <Image 
                         src={item.imageUrl || defaultBookCover} 
                         alt={item.title} 
                         fill 
                         className="object-cover group-hover:scale-105 transition-transform duration-700" 
-                        sizes="(max-width: 768px) 100vw, 180px"
+                        sizes="(max-width: 768px) 100vw, 160px"
                       />
-                      <div className="absolute top-4 left-4">
-                        <Badge className={`text-[8px] font-bold tracking-widest py-1.5 px-3 rounded-lg shadow-md border-none uppercase ${isAvailable ? 'bg-emerald-500 text-white' : 'bg-primary text-white'}`}>
+                      <div className="absolute top-3 left-3">
+                        <Badge className={`text-[7px] font-bold tracking-widest py-1 px-2 rounded-md shadow-md border-none uppercase ${isAvailable ? 'bg-emerald-500 text-white' : 'bg-primary text-white'}`}>
                           {item.status}
                         </Badge>
                       </div>
+                      {/* Barcode Overlay based on ISBN */}
+                      <ISBNBarcode isbn={item.isbn || "978000000000"} />
                     </div>
                     
                     {/* Compact Details Section */}
                     <div className="flex-1 p-6 flex flex-col justify-between gap-4">
-                      <div className="space-y-3">
+                      <div className="space-y-2">
                         <div className="flex flex-wrap items-center gap-3">
-                          <Badge variant="outline" className="text-[8px] font-bold tracking-widest py-1 px-3 border-slate-100 text-slate-400 rounded-lg bg-slate-50/50 uppercase">
+                          <Badge variant="outline" className="text-[8px] font-bold tracking-widest py-0.5 px-2 border-slate-100 text-slate-400 rounded-lg bg-slate-50/50 uppercase">
                             {item.type || 'Resource'}
                           </Badge>
                           <div className="flex items-center gap-1.5 text-[9px] font-bold text-slate-400">
@@ -226,37 +260,37 @@ export default function CatalogExplorer() {
                             {item.location || "Stacks"}
                           </div>
                         </div>
-                        <div className="space-y-1">
-                          <h3 className="font-bold text-xl text-secondary leading-tight group-hover:text-primary transition-colors">{item.title}</h3>
-                          <p className="text-xs font-bold text-primary italic">By {item.author}</p>
+                        <div className="space-y-0.5">
+                          <h3 className="font-bold text-lg text-secondary leading-tight group-hover:text-primary transition-colors">{item.title}</h3>
+                          <p className="text-[11px] font-bold text-primary italic">By {item.author}</p>
                         </div>
-                        <p className="text-[11px] text-slate-500 line-clamp-2 leading-relaxed font-medium">
+                        <p className="text-[10px] text-slate-500 line-clamp-2 leading-relaxed font-medium">
                           {item.summary || "Institutional resource part of the Lipa Campus core collection. Access is available for verified research."}
                         </p>
                       </div>
 
-                      <div className="flex flex-col sm:flex-row items-center justify-between gap-6 pt-6 border-t border-slate-50">
-                        <div className="flex items-center gap-8">
+                      <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 border-t border-slate-50">
+                        <div className="flex items-center gap-6">
                           <div className="space-y-0.5">
-                            <span className="text-[8px] font-bold text-slate-300 tracking-widest uppercase block">ISBN</span>
-                            <span className="text-[10px] font-mono font-bold text-secondary">{item.isbn || "N/A"}</span>
+                            <span className="text-[7px] font-bold text-slate-300 tracking-widest uppercase block">ISBN</span>
+                            <span className="text-[9px] font-mono font-bold text-secondary">{item.isbn || "N/A"}</span>
                           </div>
                           <div className="space-y-0.5">
-                            <span className="text-[8px] font-bold text-slate-300 tracking-widest uppercase block">Call number</span>
-                            <span className="text-[10px] font-mono font-bold text-primary">{item.callNumber || "N/A"}</span>
+                            <span className="text-[7px] font-bold text-slate-300 tracking-widest uppercase block">Call Number</span>
+                            <span className="text-[9px] font-mono font-bold text-primary">{item.callNumber || "N/A"}</span>
                           </div>
                           <div className="space-y-0.5">
-                            <span className="text-[8px] font-bold text-slate-300 tracking-widest uppercase block">Stock</span>
-                            <span className="text-xs font-bold text-secondary">{item.quantity} Units</span>
+                            <span className="text-[7px] font-bold text-slate-300 tracking-widest uppercase block">Stock</span>
+                            <span className="text-[10px] font-bold text-secondary">{item.quantity} units</span>
                           </div>
                         </div>
                         <Button 
-                          className="w-full sm:w-auto h-10 px-6 rounded-xl font-bold text-[10px] uppercase tracking-wider transition-all hover:scale-[1.02] shadow-sm bg-secondary hover:bg-primary text-white border-none" 
+                          className="w-full sm:w-auto h-10 px-6 rounded-xl font-bold text-[9px] uppercase tracking-wider transition-all hover:scale-[1.02] shadow-sm bg-secondary hover:bg-primary text-white border-none" 
                           disabled={!isAvailable || alreadyHeld || alreadyBorrowed}
                           onClick={() => { setSelectedBook(item); setReserveDialogOpen(true); }}
                         >
                           {alreadyHeld ? "Current hold" : alreadyBorrowed ? "In possession" : "Establish hold"}
-                          <ChevronRight className="h-3.5 w-3.5 ml-2 opacity-50" />
+                          <ChevronRight className="h-3.5 w-3.5 ml-1.5 opacity-50" />
                         </Button>
                       </div>
                     </div>
@@ -267,32 +301,32 @@ export default function CatalogExplorer() {
 
             {/* Compact Pagination */}
             {totalPages > 1 && (
-              <div className="flex items-center justify-center gap-2 pt-8">
+              <div className="flex items-center justify-center gap-2 pt-6">
                 <Button 
                   variant="outline" 
                   size="icon" 
-                  className="rounded-lg h-9 w-9 border-slate-100 bg-white hover:bg-slate-50"
+                  className="rounded-lg h-8 w-8 border-slate-100 bg-white hover:bg-slate-50"
                   onClick={() => handlePageChange(1)}
                   disabled={currentPage === 1}
                 >
-                  <ChevronsLeft className="h-3.5 w-3.5 text-slate-400" />
+                  <ChevronsLeft className="h-3 w-3 text-slate-400" />
                 </Button>
                 <Button 
                   variant="outline" 
                   size="icon" 
-                  className="rounded-lg h-9 w-9 border-slate-100 bg-white hover:bg-slate-50"
+                  className="rounded-lg h-8 w-8 border-slate-100 bg-white hover:bg-slate-50"
                   onClick={() => handlePageChange(currentPage - 1)}
                   disabled={currentPage === 1}
                 >
-                  <ChevronLeft className="h-3.5 w-3.5 text-slate-400" />
+                  <ChevronLeft className="h-3 w-3 text-slate-400" />
                 </Button>
                 
-                <div className="flex items-center gap-1.5 px-4">
+                <div className="flex items-center gap-1 px-2">
                   {Array.from({ length: totalPages }, (_, i) => i + 1).map(page => (
                     <Button
                       key={page}
                       variant={currentPage === page ? "default" : "ghost"}
-                      className={`h-9 w-9 rounded-lg font-bold text-[10px] transition-all ${currentPage === page ? 'bg-primary text-white shadow-md' : 'text-slate-400 hover:bg-slate-50'}`}
+                      className={`h-8 w-8 rounded-lg font-bold text-[9px] transition-all ${currentPage === page ? 'bg-primary text-white shadow-md' : 'text-slate-400 hover:bg-slate-50'}`}
                       onClick={() => handlePageChange(page)}
                     >
                       {page}
@@ -303,20 +337,20 @@ export default function CatalogExplorer() {
                 <Button 
                   variant="outline" 
                   size="icon" 
-                  className="rounded-lg h-9 w-9 border-slate-100 bg-white hover:bg-slate-50"
+                  className="rounded-lg h-8 w-8 border-slate-100 bg-white hover:bg-slate-50"
                   onClick={() => handlePageChange(currentPage + 1)}
                   disabled={currentPage === totalPages}
                 >
-                  <ChevronRight className="h-3.5 w-3.5 text-slate-400" />
+                  <ChevronRight className="h-3 w-3 text-slate-400" />
                 </Button>
                 <Button 
                   variant="outline" 
                   size="icon" 
-                  className="rounded-lg h-9 w-9 border-slate-100 bg-white hover:bg-slate-50"
+                  className="rounded-lg h-8 w-8 border-slate-100 bg-white hover:bg-slate-50"
                   onClick={() => handlePageChange(totalPages)}
                   disabled={currentPage === totalPages}
                 >
-                  <ChevronsRight className="h-3.5 w-3.5 text-slate-400" />
+                  <ChevronsRight className="h-3 w-3 text-slate-400" />
                 </Button>
               </div>
             )}
