@@ -129,7 +129,7 @@ export default function DashboardLayout({
                 </PopoverTrigger>
                 <PopoverContent align="end" className="w-80 p-0 rounded-2xl shadow-xl border-slate-100 overflow-hidden mt-2">
                   <div className="p-4 bg-slate-50 border-b border-slate-100">
-                    <h3 className="text-xs font-bold text-primary">Intelligence stream</h3>
+                    <h3 className="text-xs font-bold text-primary">Notifications</h3>
                   </div>
                   <div className="max-h-80 overflow-y-auto p-1">
                     {notifications && notifications.length > 0 ? (
