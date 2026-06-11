@@ -105,9 +105,6 @@ export default function UserManagementPage() {
       .then(() => {
         toast({ title: "Removed", description: "Archival record purged." });
         setUserToDelete(null);
-      })
-      .catch(() => {
-        toast({ variant: "destructive", title: "Error", description: "Purge sequence failed." });
       });
   };
 
@@ -120,7 +117,6 @@ export default function UserManagementPage() {
     <div className="flex flex-col items-center justify-center h-[80vh] text-center px-6">
       <Lock className="h-12 w-12 text-primary opacity-20 mb-4" />
       <h2 className="text-2xl font-bold text-secondary tracking-tight">Access restricted</h2>
-      <p className="text-slate-400 text-sm mt-1 font-medium">Administrative credentials required.</p>
     </div>
   );
 
@@ -136,7 +132,7 @@ export default function UserManagementPage() {
         </div>
         <Dialog open={isAddOpen} onOpenChange={setIsAddOpen}>
           <DialogTrigger asChild>
-            <Button className="h-11 px-6 rounded-xl font-bold text-xs gap-2 shadow-lg shadow-primary/10 transition-all hover:scale-[1.01]">
+            <Button className="h-11 px-6 rounded-xl font-bold text-xs gap-2 shadow-lg shadow-primary/10">
               <UserPlus className="h-4 w-4" /> Add member
             </Button>
           </DialogTrigger>
@@ -167,7 +163,7 @@ export default function UserManagementPage() {
               </div>
             </div>
             <DialogFooter className="p-10 bg-slate-50 border-t border-slate-100">
-              <Button onClick={handleAddUser} disabled={isAdding} className="w-full h-12 rounded-xl font-bold text-xs bg-primary shadow-lg shadow-primary/10">
+              <Button onClick={handleAddUser} disabled={isAdding} className="w-full h-12 rounded-xl font-bold text-xs bg-primary">
                 {isAdding ? <Loader2 className="animate-spin h-4 w-4" /> : "Complete registration"}
               </Button>
             </DialogFooter>
@@ -179,7 +175,7 @@ export default function UserManagementPage() {
         <div className="p-8 border-b border-slate-50">
           <div className="relative w-full md:w-80 group">
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-300 group-focus-within:text-primary transition-colors" />
-            <Input placeholder="Search registry..." className="pl-12 h-12 bg-slate-50 border-none rounded-xl text-sm shadow-inner transition-all focus:ring-primary/5" value={searchTerm} onChange={e => setSearchTerm(e.target.value)} />
+            <Input placeholder="Search registry..." className="pl-12 h-12 bg-slate-50 border-none rounded-xl text-sm shadow-inner transition-all" value={searchTerm} onChange={e => setSearchTerm(e.target.value)} />
           </div>
         </div>
         <div className="p-0">
@@ -190,8 +186,8 @@ export default function UserManagementPage() {
               {filteredUsers.map(member => (
                 <div key={member.id} className="flex flex-col md:flex-row md:items-center justify-between p-8 hover:bg-slate-50/50 transition-all gap-8 group">
                   <div className="flex items-center gap-8 min-w-0">
-                    <div className="h-12 w-12 rounded-xl bg-slate-100 flex items-center justify-center shrink-0 border border-slate-50 transition-colors group-hover:bg-primary group-hover:text-white">
-                      <ShieldCheck className="h-6 w-6 text-slate-400 group-hover:text-white" />
+                    <div className="h-12 w-12 rounded-xl bg-slate-100 flex items-center justify-center shrink-0 border border-slate-50">
+                      <ShieldCheck className="h-6 w-6 text-slate-400" />
                     </div>
                     <div className="min-w-0 space-y-1">
                       <p className="font-bold text-secondary text-base truncate">{member.displayName || "Member"}</p>
@@ -202,7 +198,7 @@ export default function UserManagementPage() {
                     </div>
                   </div>
                   <div className="flex items-center justify-between md:justify-end gap-10 shrink-0">
-                    <Badge variant="secondary" className="bg-slate-50 text-slate-500 border-slate-100 px-5 py-2 rounded-xl text-[10px] font-bold tracking-tight shadow-sm">
+                    <Badge variant="secondary" className="bg-slate-50 text-slate-500 border-slate-100 px-5 py-2 rounded-xl text-[10px] font-bold tracking-tight">
                       {member.role}
                     </Badge>
                     <div className="flex gap-2">
@@ -261,7 +257,7 @@ export default function UserManagementPage() {
             </div>
           </div>
           <DialogFooter className="p-10 bg-slate-50 border-t border-slate-100">
-            <Button onClick={handleUpdateUser} className="w-full h-12 rounded-xl font-bold text-xs bg-secondary shadow-lg shadow-secondary/10">
+            <Button onClick={handleUpdateUser} className="w-full h-12 rounded-xl font-bold text-xs bg-secondary">
               Sync profile changes
             </Button>
           </DialogFooter>
@@ -277,7 +273,7 @@ export default function UserManagementPage() {
             <AlertDialogHeader className="text-center">
               <AlertDialogTitle className="text-xl font-bold text-secondary">Purge member record?</AlertDialogTitle>
               <AlertDialogDescription className="text-xs font-medium text-slate-500 leading-relaxed max-w-[280px] mx-auto">
-                This will permanently delete the archival record for <span className="font-bold text-secondary">{userToDelete?.displayName || userToDelete?.email}</span>. This action is immutable.
+                This will permanently delete the record for <span className="font-bold text-secondary">{userToDelete?.displayName || userToDelete?.email}</span>.
               </AlertDialogDescription>
             </AlertDialogHeader>
           </div>
@@ -285,7 +281,7 @@ export default function UserManagementPage() {
             <AlertDialogCancel className="flex-1 h-12 rounded-xl border-slate-200 text-xs font-bold">Abort purge</AlertDialogCancel>
             <AlertDialogAction 
               onClick={handleDeleteUser} 
-              className="flex-1 h-12 rounded-xl bg-destructive text-white hover:bg-destructive/90 text-xs font-bold border-none shadow-lg shadow-destructive/10"
+              className="flex-1 h-12 rounded-xl bg-destructive text-white text-xs font-bold border-none"
             >
               Verify removal
             </AlertDialogAction>

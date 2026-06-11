@@ -87,26 +87,6 @@ export default function DashboardLayout({
 
   const fullName = profile?.displayName || user.displayName || user.email || "Member";
 
-  const formatTime = (timestamp: any) => {
-    if (!timestamp) return "...";
-    const date = timestamp.toDate ? timestamp.toDate() : new Date(timestamp);
-    const now = new Date();
-    const diff = now.getTime() - date.getTime();
-    const minutes = Math.floor(diff / 60000);
-    if (minutes < 60) return `${minutes}m`;
-    return date.toLocaleDateString();
-  };
-
-  const getIcon = (type: string) => {
-    switch (type) {
-      case 'reservation': return <BookMarked className="h-4 w-4" />;
-      case 'approval': return <ShieldCheck className="h-4 w-4" />;
-      case 'return': return <RotateCcw className="h-4 w-4" />;
-      case 'system': return <Sparkles className="h-4 w-4" />;
-      default: return <Bell className="h-4 w-4" />;
-    }
-  };
-
   return (
     <SidebarProvider defaultOpen={true}>
       <div className="flex h-screen w-full overflow-hidden bg-slate-50 font-sans">
@@ -136,12 +116,11 @@ export default function DashboardLayout({
                       notifications.map(notif => (
                         <div key={notif.id} className="flex gap-4 p-4 hover:bg-slate-50 rounded-xl transition-all cursor-pointer group">
                           <div className="h-8 w-8 rounded-lg bg-white border border-slate-100 flex items-center justify-center shrink-0 text-primary group-hover:bg-primary group-hover:text-white transition-colors">
-                            {getIcon(notif.type)}
+                            <Sparkles className="h-4 w-4" />
                           </div>
                           <div className="min-w-0 flex-1 space-y-0.5">
                             <div className="flex justify-between gap-2">
                               <span className="text-xs font-bold text-secondary truncate">{notif.title}</span>
-                              <span className="text-[10px] font-bold text-slate-300 shrink-0">{formatTime(notif.createdAt)}</span>
                             </div>
                             <p className="text-[11px] text-slate-500 line-clamp-2 leading-relaxed">{notif.message}</p>
                           </div>
@@ -153,13 +132,6 @@ export default function DashboardLayout({
                         <p className="text-xs font-bold text-slate-300 italic">No updates</p>
                       </div>
                     )}
-                  </div>
-                  <div className="p-3 bg-slate-50/50 border-t border-slate-100">
-                    <Link href="/dashboard/notifications" className="w-full">
-                      <Button variant="ghost" className="w-full text-xs font-bold text-slate-400 h-8 hover:text-primary transition-all">
-                        View all notifications
-                      </Button>
-                    </Link>
                   </div>
                 </PopoverContent>
               </Popover>
@@ -182,7 +154,6 @@ export default function DashboardLayout({
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-60 mt-2 rounded-2xl shadow-xl border-slate-100 p-1 overflow-hidden">
-                  <DropdownMenuLabel className="font-bold text-[10px] text-slate-300 px-3 py-2 text-center border-b border-slate-50 uppercase tracking-tight">Identity node</DropdownMenuLabel>
                   <div className="px-3 py-6 flex flex-col items-center border-b border-slate-50 mb-1 bg-slate-50/30">
                     <p className="text-sm font-bold text-secondary text-center leading-tight mb-1 truncate w-full px-2">{fullName.toUpperCase()}</p>
                     <p className="text-[10px] font-medium text-slate-400 text-center lowercase truncate w-full px-2">{user.email}</p>

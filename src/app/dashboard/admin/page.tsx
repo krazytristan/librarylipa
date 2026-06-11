@@ -51,7 +51,6 @@ export default function AdminDashboard() {
     <div className="flex flex-col items-center justify-center h-[80vh] text-center px-6">
       <Lock className="h-10 w-10 text-primary opacity-20 mb-4" />
       <h2 className="text-xl font-bold text-secondary tracking-tight">Access denied</h2>
-      <p className="text-slate-400 text-xs mt-1">Authorized personnel only.</p>
     </div>
   );
 
@@ -100,7 +99,7 @@ export default function AdminDashboard() {
              <div className="space-y-1">
                <h4 className="text-sm font-bold text-secondary">Archival integrity</h4>
                <p className="text-xs text-slate-500 leading-relaxed font-medium">
-                 All system transactions are recorded in the immutable institutional ledger. Maintain high archival standards for every resource movement.
+                 All transactions are recorded in the immutable institutional ledger. Maintain high standards for every resource movement.
                </p>
              </div>
            </div>

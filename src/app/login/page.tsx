@@ -81,13 +81,10 @@ export default function LoginPage() {
         router.push("/dashboard")
       }
     } catch (error: any) {
-      console.error("Login Error:", error);
       toast({
         variant: "destructive",
         title: "Access denied",
-        description: error.code === 'auth/unauthorized-domain' 
-          ? "This domain is not authorized. Please add it in the Firebase Console (Settings > Authorized domains)." 
-          : "Invalid credentials or institutional record not found."
+        description: "Invalid credentials or institutional record not found."
       })
     } finally {
       setIsLoading(false)
@@ -132,11 +129,7 @@ export default function LoginPage() {
       })
 
       if (existingDocId && existingDocId !== user.uid) {
-        try {
-          await deleteDoc(doc(db, "users", existingDocId));
-        } catch (e) {
-          console.warn("Could not delete legacy pre-assignment doc, it might be orphaned.", e);
-        }
+        await deleteDoc(doc(db, "users", existingDocId));
       }
 
       if (finalRole === 'admin' || finalRole === 'librarian') {
@@ -194,11 +187,7 @@ export default function LoginPage() {
         });
 
         if (existingDocId && existingDocId !== user.uid) {
-          try {
-            await deleteDoc(doc(db, "users", existingDocId));
-          } catch (e) {
-            console.warn("Could not cleanup legacy doc:", e);
-          }
+          await deleteDoc(doc(db, "users", existingDocId));
         }
       } else {
         await updateDoc(userRef, { lastLogin: serverTimestamp() })
@@ -213,9 +202,9 @@ export default function LoginPage() {
         router.push("/dashboard")
       }
     } catch (error: any) {
-      console.error("Google Sign-In Error:", error);
-      const message = error.code === 'auth/unauthorized-domain'
-        ? "Access denied: The domain is not authorized in Firebase Console (Settings > Authorized domains)."
+      const isUnauthorizedDomain = error.code === 'auth/unauthorized-domain';
+      const message = isUnauthorizedDomain 
+        ? "Access denied: The workstation domain must be authorized in Firebase Console (Settings > Authorized domains). Please add: https://6000-firebase-studio-1781039394422.cluster-nle52mxuvfhlkrzyrq6g2cwb52.cloudworkstations.dev"
         : "Institutional identity verification failed. Please check browser pop-up permissions.";
       
       toast({
@@ -228,26 +217,15 @@ export default function LoginPage() {
 
   const handleForgotPassword = async () => {
     if (!email) {
-      toast({
-        variant: "destructive",
-        title: "Email required",
-        description: "Enter your email to receive a password reset link."
-      })
+      toast({ variant: "destructive", title: "Email required" });
       return
     }
     if (!auth) return
     try {
       await sendPasswordResetEmail(auth, email)
-      toast({
-        title: "Reset link sent",
-        description: "Check your inbox for password recovery instructions."
-      })
+      toast({ title: "Reset link sent" })
     } catch (error: any) {
-      toast({
-        variant: "destructive",
-        title: "Error",
-        description: error.message
-      })
+      toast({ variant: "destructive", title: "Error", description: error.message })
     }
   }
 
@@ -255,7 +233,6 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-screen flex bg-white overflow-hidden font-sans">
-      {/* Left panel: Split image / Brand info */}
       <div className="hidden lg:flex lg:w-1/2 relative bg-secondary overflow-hidden">
         <Image 
           src="https://picsum.photos/seed/ama-lib-sys/1200/1800"
@@ -286,27 +263,35 @@ export default function LoginPage() {
             </div>
 
             <div className="grid grid-cols-1 gap-8 pt-8 border-t border-white/10">
-              <PillarItem 
-                icon={<ShieldCheck className="h-5 w-5 text-accent" />}
-                title="Unified registry"
-                desc="Automated role adoption for students, librarians, and administrative staff."
-              />
-              <PillarItem 
-                icon={<Sparkles className="h-5 w-5 text-accent" />}
-                title="Semantic discovery"
-                desc="AI-powered catalog search delivering high-relevance academic resources."
-              />
-              <PillarItem 
-                icon={<BookOpen className="h-5 w-5 text-accent" />}
-                title="Archival integrity"
-                desc="Real-time monitoring of institutional volumes and circulation health."
-              />
+              <div className="flex items-start gap-4 group">
+                <div className="bg-white/5 p-2 rounded-xl group-hover:bg-accent/20 transition-colors">
+                  <ShieldCheck className="h-5 w-5 text-accent" />
+                </div>
+                <div className="space-y-0.5">
+                  <h3 className="text-sm font-bold text-white tracking-tight">Unified registry</h3>
+                  <p className="text-[11px] text-slate-400 font-medium leading-relaxed">Automated role adoption for students and staff.</p>
+                </div>
+              </div>
+              <div className="flex items-start gap-4 group">
+                <div className="bg-white/5 p-2 rounded-xl group-hover:bg-accent/20 transition-colors">
+                  <Sparkles className="h-5 w-5 text-accent" />
+                </div>
+                <div className="space-y-0.5">
+                  <h3 className="text-sm font-bold text-white tracking-tight">Semantic discovery</h3>
+                  <p className="text-[11px] text-slate-400 font-medium leading-relaxed">AI-powered catalog search delivering high-relevance resources.</p>
+                </div>
+              </div>
             </div>
 
             <div className="flex items-center gap-12 pt-8">
-              <StatItem label="Active users" value="1.8k+" />
-              <StatItem label="Digital volumes" value="4.2k+" />
-              <StatItem label="Sync status" value="Live" />
+              <div className="flex flex-col gap-0.5">
+                <span className="text-xl font-bold text-white tracking-tight">1.8k+</span>
+                <span className="text-[9px] font-bold uppercase text-accent opacity-70">Active users</span>
+              </div>
+              <div className="flex flex-col gap-0.5">
+                <span className="text-xl font-bold text-white tracking-tight">Live</span>
+                <span className="text-[9px] font-bold uppercase text-accent opacity-70">Sync status</span>
+              </div>
             </div>
           </div>
           
@@ -321,7 +306,6 @@ export default function LoginPage() {
         <div className="absolute inset-0 bg-gradient-to-tr from-secondary via-secondary/98 to-primary/20" />
       </div>
 
-      {/* Right panel: Login forms */}
       <div className="w-full lg:w-1/2 flex items-center justify-center p-8 bg-slate-50 overflow-y-auto">
         <div className="w-full max-w-[420px] space-y-8 animate-in fade-in slide-in-from-right-4 duration-700">
           <div className="space-y-2 text-center lg:text-left">
@@ -335,11 +319,11 @@ export default function LoginPage() {
 
           <Tabs defaultValue="login" className="w-full">
             <TabsList className="grid w-full grid-cols-2 mb-8 h-12 p-1 bg-slate-200/50 rounded-xl">
-              <TabsTrigger value="login" className="font-bold text-sm rounded-lg data-[state=active]:shadow-md">Sign in</TabsTrigger>
-              <TabsTrigger value="register" className="font-bold text-sm rounded-lg data-[state=active]:shadow-md">Register</TabsTrigger>
+              <TabsTrigger value="login" className="font-bold text-sm rounded-lg">Sign in</TabsTrigger>
+              <TabsTrigger value="register" className="font-bold text-sm rounded-lg">Register</TabsTrigger>
             </TabsList>
             
-            <TabsContent value="login" className="space-y-6 animate-in fade-in zoom-in-95 duration-300">
+            <TabsContent value="login" className="space-y-6 animate-in fade-in duration-300">
               <form onSubmit={handleLogin} className="space-y-5">
                 <div className="space-y-2">
                   <Label className="text-[10px] font-bold text-slate-400 uppercase">Institutional email</Label>
@@ -348,7 +332,7 @@ export default function LoginPage() {
                     <Input 
                       type="email" 
                       placeholder="name@ama.edu.ph" 
-                      className="h-12 pl-12 bg-white rounded-xl border-slate-200 focus:ring-primary/20 shadow-sm"
+                      className="h-12 pl-12 bg-white rounded-xl border-slate-200"
                       required 
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
@@ -365,7 +349,7 @@ export default function LoginPage() {
                     <Input 
                       type={showPassword ? "text" : "password"} 
                       placeholder="••••••••"
-                      className="h-12 pl-12 pr-12 bg-white rounded-xl border-slate-200 focus:ring-primary/20 shadow-sm"
+                      className="h-12 pl-12 pr-12 bg-white rounded-xl border-slate-200"
                       required 
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
@@ -373,7 +357,7 @@ export default function LoginPage() {
                     <button 
                       type="button" 
                       onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 focus:outline-none"
+                      className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400"
                     >
                       {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                     </button>
@@ -381,7 +365,7 @@ export default function LoginPage() {
                 </div>
                 <Button 
                   type="submit" 
-                  className="w-full h-12 text-base font-bold rounded-xl shadow-xl shadow-primary/20 bg-primary hover:bg-primary/90 transition-all active:scale-[0.98]" 
+                  className="w-full h-12 text-base font-bold rounded-xl shadow-xl shadow-primary/20 bg-primary" 
                   disabled={isLoading}
                 >
                   {isLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : "Access system"}
@@ -395,7 +379,7 @@ export default function LoginPage() {
                 </div>
               </div>
 
-              <Button type="button" variant="outline" className="w-full h-12 font-bold rounded-xl bg-white border-slate-200 hover:bg-slate-50 gap-3 shadow-sm" onClick={handleGoogleSignIn}>
+              <Button type="button" variant="outline" className="w-full h-12 font-bold rounded-xl bg-white border-slate-200 hover:bg-slate-50 gap-3" onClick={handleGoogleSignIn}>
                 <svg className="h-5 w-5" viewBox="0 0 24 24">
                   <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
                   <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
@@ -406,13 +390,11 @@ export default function LoginPage() {
               </Button>
             </TabsContent>
 
-            <TabsContent value="register" className="space-y-6 animate-in fade-in zoom-in-95 duration-300">
+            <TabsContent value="register" className="space-y-6 animate-in fade-in duration-300">
               <div className="bg-primary/5 p-4 rounded-xl border border-primary/10 flex gap-4 items-start mb-2">
-                <div className="bg-primary/10 p-2 rounded-lg">
-                  <CheckCircle2 className="h-4 w-4 text-primary shrink-0" />
-                </div>
+                <CheckCircle2 className="h-4 w-4 text-primary shrink-0 mt-1" />
                 <p className="text-[11px] text-slate-600 font-medium leading-relaxed">
-                  Managed registration: If an administrator has pre-assigned your role, using the corresponding email will automatically configure your academic privileges.
+                  Managed registration: If an administrator has pre-assigned your role, using the corresponding email will automatically configure your privileges.
                 </p>
               </div>
               <form onSubmit={handleRegister} className="space-y-4">
@@ -420,7 +402,7 @@ export default function LoginPage() {
                   <Label className="text-[10px] font-bold text-slate-400 uppercase">Full name</Label>
                   <Input 
                     placeholder="Juan Dela Cruz" 
-                    className="h-12 bg-white rounded-xl border-slate-200 shadow-sm"
+                    className="h-12 bg-white rounded-xl border-slate-200"
                     required 
                     value={name}
                     onChange={(e) => setName(e.target.value)}
@@ -431,7 +413,7 @@ export default function LoginPage() {
                   <Input 
                     type="email" 
                     placeholder="institutional@ama.edu.ph" 
-                    className="h-12 bg-white rounded-xl border-slate-200 shadow-sm"
+                    className="h-12 bg-white rounded-xl border-slate-200"
                     required 
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
@@ -443,7 +425,7 @@ export default function LoginPage() {
                     <Input 
                       type={showPassword ? "text" : "password"} 
                       placeholder="••••••••"
-                      className="h-12 pr-12 bg-white rounded-xl border-slate-200 shadow-sm"
+                      className="h-12 pr-12 bg-white rounded-xl border-slate-200"
                       required 
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
@@ -451,13 +433,13 @@ export default function LoginPage() {
                     <button 
                       type="button" 
                       onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 focus:outline-none"
+                      className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400"
                     >
                       {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                     </button>
                   </div>
                 </div>
-                <Button type="submit" className="w-full h-12 text-base font-bold rounded-xl shadow-xl shadow-primary/20 bg-primary hover:bg-primary/90 mt-2 transition-all active:scale-[0.98]" disabled={isLoading}>
+                <Button type="submit" className="w-full h-12 text-base font-bold rounded-xl bg-primary mt-2" disabled={isLoading}>
                   {isLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : "Finalize registration"}
                 </Button>
               </form>
@@ -470,7 +452,7 @@ export default function LoginPage() {
                 <span className="text-[9px] font-bold text-slate-300 uppercase">Secure institutional socket</span>
              </div>
              <p className="text-[9px] text-slate-400 font-bold uppercase leading-loose max-w-[280px] mx-auto">
-              Access is monitored for institutional security. By entering, you agree to the <br />
+              Access is monitored for security. By entering, you agree to the <br />
               <Link href="#" className="text-primary hover:underline">Institutional policy framework</Link>.
              </p>
           </div>
@@ -478,27 +460,4 @@ export default function LoginPage() {
       </div>
     </div>
   )
-}
-
-function PillarItem({ icon, title, desc }: { icon: React.ReactNode, title: string, desc: string }) {
-  return (
-    <div className="flex items-start gap-4 group">
-      <div className="bg-white/5 p-2 rounded-xl group-hover:bg-accent/20 transition-colors">
-        {icon}
-      </div>
-      <div className="space-y-0.5">
-        <h3 className="text-sm font-bold text-white tracking-tight">{title}</h3>
-        <p className="text-[11px] text-slate-400 font-medium leading-relaxed">{desc}</p>
-      </div>
-    </div>
-  )
-}
-
-function StatItem({ label, value }: { label: string, value: string }) {
-  return (
-    <div className="flex flex-col gap-0.5">
-      <span className="text-xl font-bold text-white tracking-tight">{value}</span>
-      <span className="text-[9px] font-bold uppercase text-accent opacity-70">{label}</span>
-    </div>
-  );
 }

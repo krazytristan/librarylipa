@@ -89,7 +89,7 @@ export function AppSidebar() {
                 asChild 
                 isActive={pathname === item.href}
                 tooltip={item.title}
-                className="h-11 rounded-xl px-4 transition-all text-slate-400 hover:text-primary hover:bg-slate-50 data-[active=true]:bg-primary data-[active=true]:text-white data-[active=true]:shadow-lg data-[active=true]:shadow-primary/20"
+                className="h-11 rounded-xl px-4 transition-all text-slate-400 data-[active=true]:bg-primary data-[active=true]:text-white"
               >
                 <Link href={item.href} className="flex items-center gap-4">
                   <item.icon className="h-4 w-4 shrink-0" />
