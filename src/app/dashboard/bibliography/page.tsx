@@ -1,11 +1,10 @@
-
 "use client"
 
 import { useState, useRef } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
-import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card"
+import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { 
@@ -13,11 +12,8 @@ import {
   Loader2, 
   Sparkles, 
   Quote, 
-  FileText, 
-  Upload, 
   FileUp, 
-  CheckCircle2, 
-  AlertCircle 
+  CheckCircle2 
 } from "lucide-react"
 import { generateSmartCitation, SmartCitationGeneratorOutput } from "@/ai/flows/smart-citation-generator"
 import { aiResourceSummarizer, AiResourceSummarizerOutput } from "@/ai/flows/ai-resource-summarizer"
@@ -245,7 +241,7 @@ export default function BibliographyPage() {
               <Sparkles className="absolute -bottom-10 -right-10 h-48 w-48 text-white opacity-[0.03] pointer-events-none" />
             </Card>
           )}
-        </div>
+        </TabsContent>
       </Tabs>
     </div>
   )

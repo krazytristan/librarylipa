@@ -2,7 +2,6 @@
 
 import { useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { 
   Users, 
   BookMarked, 
@@ -15,14 +14,11 @@ import {
   ClipboardCheck,
   Activity,
   RefreshCcw,
-  Sparkles,
-  Search,
-  BookOpen
+  Sparkles
 } from "lucide-react";
 import Link from "next/link";
 import { useUser, useFirestore, useCollection, useDoc } from "@/firebase";
 import { collection, query, doc, orderBy, limit } from "firebase/firestore";
-import { Badge } from "@/components/ui/badge";
 
 export default function AdminDashboard() {
   const { user } = useUser();
@@ -74,7 +70,7 @@ export default function AdminDashboard() {
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         <MetricCard title="Total registry" value={usersLoading ? "..." : uniqueUsersCount} icon={<Users className="h-5 w-5" />} color="text-blue-600 bg-blue-50" />
-        <MetricCard title="Catalog units" value={catalogLoading ? "..." : (catalog?.length || 0)} icon={<BookMarked className="h-5 w-5" />} color="text-maroon-600 bg-red-50" />
+        <MetricCard title="Catalog units" value={catalogLoading ? "..." : (catalog?.length || 0)} icon={<BookMarked className="h-5 w-5" />} color="text-primary bg-red-50" />
         <MetricCard title="Active loans" value={loansLoading ? "..." : (activeLoans?.length || 0)} icon={<Clock className="h-5 w-5" />} color="text-emerald-600 bg-emerald-50" />
         <MetricCard title="Global holds" value={holdsLoading ? "..." : (activeHolds?.length || 0)} icon={<CalendarCheck className="h-5 w-5" />} color="text-amber-600 bg-amber-50" />
       </div>
