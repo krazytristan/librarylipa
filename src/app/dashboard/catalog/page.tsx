@@ -6,9 +6,9 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Search, Filter, BookOpen, ExternalLink, Loader2, CalendarDays, BookMarked, Clock } from "lucide-react";
+import { Search, Filter, BookOpen, ExternalLink, Loader2, CalendarDays, BookMarked, Clock, Lock } from "lucide-react";
 import Image from "next/image";
-import { useFirestore, useCollection, useUser } from "@/firebase";
+import { useFirestore, useCollection, useUser, useDoc } from "@/firebase";
 import { collection, query, orderBy, doc, setDoc, updateDoc, serverTimestamp, addDoc, increment } from "firebase/firestore";
 import { useToast } from "@/hooks/use-toast";
 import { errorEmitter } from '@/firebase/error-emitter';
@@ -35,6 +35,9 @@ export default function CatalogExplorer() {
   const [reservationDate, setReservationDate] = useState(new Date().toISOString().split('T')[0]);
   const [reservationTime, setReservationTime] = useState("10:00");
   const [isReserving, setIsReserving] = useState(false);
+
+  const userRef = useMemo(() => (db && user ? doc(db, "users", user.uid) : null), [db, user]);
+  const { data: profile, loading: profileLoading } = useDoc<any>(userRef);
 
   const catalogQuery = useMemo(() => {
     if (!db) return null;
@@ -81,17 +84,14 @@ export default function CatalogExplorer() {
     const bookRef = doc(db, "catalog", selectedBook.id);
 
     try {
-      // 1. Create Reservation Records
       await setDoc(userResRef, reservationData);
       await setDoc(centralHoldRef, reservationData);
       
-      // 2. Update Book Status & Decrement Quantity atomically
       await updateDoc(bookRef, { 
         status: selectedBook.quantity <= 1 ? 'reserved' : 'available',
         quantity: increment(-1)
       });
 
-      // 3. Notify Staff (Librarians/Admins)
       await addDoc(collection(db, "notifications"), {
         recipientId: 'staff',
         title: "New Resource Hold",
@@ -116,6 +116,27 @@ export default function CatalogExplorer() {
       setIsReserving(false);
     }
   };
+
+  if (profileLoading) return <div className="flex h-[80vh] items-center justify-center"><Loader2 className="h-8 w-8 animate-spin text-primary/20" /></div>;
+
+  const isStaff = profile?.role === 'admin' || profile?.role === 'librarian' || user?.email?.toLowerCase() === 'admin@ama.edu.ph';
+  if (isStaff) {
+    return (
+      <div className="flex flex-col items-center justify-center h-[80vh] text-center px-6">
+        <Lock className="h-12 w-12 text-primary opacity-20 mb-4" />
+        <h2 className="text-2xl font-bold text-primary tracking-tight">Student Only Access</h2>
+        <p className="text-slate-400 text-sm font-medium">The Global Catalog Explorer is intended for student research and resource discovery. Please use the Inventory Control dashboard for catalog management.</p>
+        <div className="mt-6 flex gap-4">
+          <Button asChild variant="outline" className="rounded-lg h-11 px-6 font-bold uppercase text-[10px] tracking-widest border-primary text-primary hover:bg-primary hover:text-white">
+            <a href="/dashboard/admin/inventory">Inventory Control</a>
+          </Button>
+          <Button asChild className="rounded-lg h-11 px-6 font-bold uppercase text-[10px] tracking-widest bg-primary">
+            <a href="/dashboard/admin">Admin Overview</a>
+          </Button>
+        </div>
+      </div>
+    );
+  }
 
   const defaultBookCover = PlaceHolderImages.find(img => img.id === 'default-book')?.imageUrl || "https://picsum.photos/seed/book/400/600";
 

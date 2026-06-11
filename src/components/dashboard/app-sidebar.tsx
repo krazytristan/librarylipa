@@ -1,4 +1,3 @@
-
 'use client';
 
 import * as React from 'react';
@@ -39,7 +38,7 @@ const NAV_ITEMS = [
   { title: 'Inventory Control', icon: Package, href: '/dashboard/admin/inventory', roles: ['admin', 'librarian'] },
   { title: 'Circulation Control', icon: RefreshCcw, href: '/dashboard/admin/circulation', roles: ['admin', 'librarian'] },
   { title: 'User Management', icon: UsersRound, href: '/dashboard/admin/staff', roles: ['admin'] },
-  { title: 'Global Catalog', icon: Search, href: '/dashboard/catalog', roles: ['student', 'librarian', 'admin'] },
+  { title: 'Global Catalog', icon: Search, href: '/dashboard/catalog', roles: ['student'] },
   { title: 'AI Discovery', icon: Sparkles, href: '/dashboard/ai-discovery', roles: ['student', 'librarian', 'admin'] },
   { title: 'Bibliography', icon: BookOpen, href: '/dashboard/bibliography', roles: ['student', 'librarian', 'admin'] },
   { title: 'Reservations', icon: CalendarCheck, href: '/dashboard/reservations', roles: ['student', 'librarian', 'admin'] },
