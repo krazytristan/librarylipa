@@ -86,7 +86,6 @@ export default function DashboardLayout({
 
   if (!user) return null;
 
-  const displayRole = profileLoading ? 'Verifying...' : (profile?.role || (user.email?.toLowerCase() === 'admin@ama.edu.ph' ? 'admin' : 'student'));
   const fullName = profile?.displayName || user.displayName || user.email;
 
   const formatTime = (timestamp: any) => {
@@ -110,16 +109,17 @@ export default function DashboardLayout({
   };
 
   return (
-    <SidebarProvider>
+    <SidebarProvider defaultOpen={true}>
       <div className="flex h-screen w-full overflow-hidden bg-slate-50 font-sans">
         <AppSidebar />
         <SidebarInset className="flex flex-col overflow-hidden bg-slate-50/50">
           <header className="flex h-16 shrink-0 items-center justify-between border-b px-6 md:px-10 bg-white sticky top-0 z-40 shadow-sm border-slate-100">
             <div className="flex items-center gap-4">
-              <SidebarTrigger className="text-secondary hover:text-primary h-9 w-9 rounded-lg bg-slate-50 transition-colors" />
-              <div className="hidden sm:flex flex-col">
-                <span className="font-bold text-secondary text-sm tracking-tight leading-none uppercase">AMA Lipa Library System</span>
-                <span className="text-[8px] font-bold text-primary uppercase tracking-widest mt-1">Institutional Node 01</span>
+              {/* Sidebar Trigger is only visible on mobile (md:hidden) */}
+              <SidebarTrigger className="md:hidden text-secondary hover:text-primary h-9 w-9 rounded-lg bg-slate-50 transition-colors" />
+              <div className="flex flex-col">
+                <span className="font-bold text-secondary text-sm md:text-base tracking-tight leading-none uppercase">AMA Lipa Library System</span>
+                <span className="text-[8px] md:text-[9px] font-bold text-primary uppercase tracking-widest mt-1">Institutional Node 01</span>
               </div>
             </div>
 

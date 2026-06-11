@@ -19,7 +19,9 @@ import {
   ShieldCheck,
   Library,
   Quote,
-  CheckCircle2
+  CheckCircle2,
+  FileText,
+  BookmarkPlus
 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
@@ -91,7 +93,6 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-8 animate-in fade-in duration-500 font-sans max-w-7xl mx-auto pb-12">
-      {/* Clean Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div className="space-y-1">
           <h1 className="text-2xl font-bold text-secondary tracking-tight">
@@ -111,7 +112,6 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      {/* Simplified Metrics */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         <MetricCard title="Active Loans" value={borrowedItems?.length || 0} icon={<Clock className="h-5 w-5" />} />
         <MetricCard title="Active Holds" value={reservations?.length || 0} icon={<Bookmark className="h-5 w-5" />} />
@@ -121,7 +121,6 @@ export default function DashboardPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         <div className="lg:col-span-8 space-y-8">
-          {/* Circulation Ledger */}
           <Card className="border-none shadow-sm rounded-xl overflow-hidden bg-white">
             <CardHeader className="p-6 border-b border-slate-50 flex flex-row items-center justify-between bg-white">
               <div>
@@ -171,7 +170,6 @@ export default function DashboardPage() {
             </CardContent>
           </Card>
 
-          {/* New Arrivals */}
           <div className="space-y-4">
              <div className="flex items-center justify-between px-2">
                 <h3 className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Institutional Arrivals</h3>
@@ -193,7 +191,6 @@ export default function DashboardPage() {
         </div>
 
         <div className="lg:col-span-4 space-y-8">
-          {/* AI Helper Card */}
           <Card className="border-none shadow-sm bg-primary text-white p-8 rounded-xl relative overflow-hidden group">
             <div className="relative z-10 space-y-4">
               <Sparkles className="h-6 w-6 text-accent" />
@@ -209,10 +206,25 @@ export default function DashboardPage() {
                 </Button>
               </Link>
             </div>
+            <div className="absolute bottom-0 right-0 p-12 opacity-[0.05] pointer-events-none">
+              <Library className="h-48 w-48" />
+            </div>
           </Card>
 
-          {/* Alert Feed */}
-          <Card className="border-none shadow-sm rounded-xl overflow-hidden bg-white flex flex-col min-h-[400px]">
+          <Card className="border-none shadow-sm rounded-xl overflow-hidden bg-white">
+            <CardHeader className="p-6 border-b border-slate-50">
+              <h3 className="text-[10px] font-bold uppercase tracking-widest text-secondary flex items-center gap-2">
+                <FileText className="h-3.5 w-3.5 text-primary" /> Research Quick-Actions
+              </h3>
+            </CardHeader>
+            <CardContent className="p-4 space-y-2">
+               <QuickActionLink href="/dashboard/bibliography" title="Citation Builder" desc="APA/MLA standards." icon={<Quote className="h-3.5 w-3.5" />} />
+               <QuickActionLink href="/dashboard/ai-discovery" title="Thesis Mapping" desc="Semantic topic analysis." icon={<Sparkles className="h-3.5 w-3.5" />} />
+               <QuickActionLink href="/dashboard/catalog" title="Hold Registry" desc="Reserve physical volumes." icon={<BookmarkPlus className="h-3.5 w-3.5" />} />
+            </CardContent>
+          </Card>
+
+          <Card className="border-none shadow-sm rounded-xl overflow-hidden bg-white flex flex-col min-h-[300px]">
             <CardHeader className="p-6 border-b border-slate-50 bg-white">
               <div className="flex items-center gap-3">
                 <Bell className="h-4 w-4 text-primary" />
@@ -259,5 +271,19 @@ function MetricCard({ title, value, icon }: { title: string, value: string | num
         <h3 className="text-2xl font-bold text-secondary tracking-tight">{value}</h3>
       </CardContent>
     </Card>
+  );
+}
+
+function QuickActionLink({ href, title, desc, icon }: { href: string, title: string, desc: string, icon: React.ReactNode }) {
+  return (
+    <Link href={href} className="flex items-center gap-3 p-3 rounded-lg hover:bg-slate-50 transition-colors group">
+      <div className="p-2 bg-slate-50 rounded-lg text-slate-400 group-hover:text-primary transition-colors">
+        {icon}
+      </div>
+      <div>
+        <p className="text-[11px] font-bold text-secondary">{title}</p>
+        <p className="text-[9px] text-slate-400">{desc}</p>
+      </div>
+    </Link>
   );
 }
