@@ -73,8 +73,7 @@ export function AppSidebar() {
           <Library className="h-5 w-5 text-white" />
         </div>
         <div className="flex flex-col group-data-[collapsible=icon]:hidden overflow-hidden">
-          <span className="font-bold text-secondary text-[10px] tracking-tight leading-none truncate uppercase">AMA Computer College Lipa Campus</span>
-          <span className="text-[8px] uppercase font-bold text-primary tracking-widest leading-none mt-1.5 truncate">Library Management System</span>
+          <span className="font-bold text-secondary text-xs tracking-tight leading-none truncate">AMA Computer College Lipa Campus, Library Management System</span>
         </div>
       </SidebarHeader>
       
@@ -92,7 +91,7 @@ export function AppSidebar() {
               >
                 <Link href={item.href} className="flex items-center gap-4">
                   <item.icon className="h-4 w-4 shrink-0" />
-                  <span className="font-bold text-[11px] tracking-tight group-data-[collapsible=icon]:hidden">{item.title}</span>
+                  <span className="font-bold text-xs tracking-tight group-data-[collapsible=icon]:hidden">{item.title}</span>
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
@@ -106,8 +105,8 @@ export function AppSidebar() {
             <ShieldCheck className="h-4 w-4" />
           </div>
           <div className="space-y-1">
-            <p className="text-[9px] font-bold text-secondary uppercase tracking-widest leading-none">Status: secure</p>
-            <p className="text-[8px] font-medium text-slate-400 leading-relaxed italic">Archival sync verified.</p>
+            <p className="text-[10px] font-bold text-secondary leading-none">Status: secure</p>
+            <p className="text-[10px] font-medium text-slate-400 leading-relaxed italic">Archival sync verified.</p>
           </div>
         </div>
       </SidebarFooter>

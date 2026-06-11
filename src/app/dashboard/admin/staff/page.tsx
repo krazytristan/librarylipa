@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useMemo } from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -90,8 +90,8 @@ export default function UserManagementPage() {
   if (!isAdmin) return (
     <div className="flex flex-col items-center justify-center h-[80vh] text-center px-6">
       <Lock className="h-12 w-12 text-primary opacity-20 mb-4" />
-      <h2 className="text-2xl font-bold text-secondary">Access restricted</h2>
-      <p className="text-slate-400 text-sm mt-1 font-medium">Librarian or administrative credentials required.</p>
+      <h2 className="text-2xl font-bold text-secondary tracking-tight">Access restricted</h2>
+      <p className="text-slate-400 text-sm mt-1 font-medium">Administrative credentials required.</p>
     </div>
   );
 
@@ -100,7 +100,7 @@ export default function UserManagementPage() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div className="space-y-1">
           <h1 className="text-2xl font-bold text-secondary tracking-tight">Member registry</h1>
-          <div className="flex items-center gap-2 text-slate-400 font-bold text-[10px] tracking-tight">
+          <div className="flex items-center gap-2 text-slate-400 font-bold text-xs tracking-tight">
             <UsersRound className="h-3.5 w-3.5 text-primary" />
             Institutional access control
           </div>
@@ -112,16 +112,16 @@ export default function UserManagementPage() {
             </Button>
           </DialogTrigger>
           <DialogContent className="max-w-md p-0 overflow-hidden border-none rounded-2xl shadow-2xl">
-            <div className="bg-primary p-8 text-white">
+            <div className="bg-primary p-10 text-white">
               <DialogTitle className="text-xl font-bold text-white">Register member</DialogTitle>
-              <p className="text-white/60 text-[10px] font-bold tracking-tight mt-1">Institutional profile establishment</p>
+              <p className="text-white/60 text-xs font-bold tracking-tight mt-1">Institutional profile establishment</p>
             </div>
-            <div className="p-8 space-y-4">
-              <Input placeholder="Full name" className="h-11 bg-slate-50 border-none rounded-lg" value={newUser.displayName} onChange={e => setNewUser({...newUser, displayName: e.target.value})} />
-              <Input placeholder="Institutional email" className="h-11 bg-slate-50 border-none rounded-lg" value={newUser.email} onChange={e => setNewUser({...newUser, email: e.target.value})} />
-              <Input placeholder="ID number" className="h-11 bg-slate-50 border-none rounded-lg" value={newUser.studentId} onChange={e => setNewUser({...newUser, studentId: e.target.value})} />
+            <div className="p-10 space-y-6">
+              <Input placeholder="Full name" className="h-12 bg-slate-50 border-none rounded-xl" value={newUser.displayName} onChange={e => setNewUser({...newUser, displayName: e.target.value})} />
+              <Input placeholder="Institutional email" className="h-12 bg-slate-50 border-none rounded-xl" value={newUser.email} onChange={e => setNewUser({...newUser, email: e.target.value})} />
+              <Input placeholder="ID number" className="h-12 bg-slate-50 border-none rounded-xl" value={newUser.studentId} onChange={e => setNewUser({...newUser, studentId: e.target.value})} />
               <Select value={newUser.role} onValueChange={v => setNewUser({...newUser, role: v})}>
-                <SelectTrigger className="h-11 bg-slate-50 border-none rounded-lg text-xs font-bold"><SelectValue /></SelectTrigger>
+                <SelectTrigger className="h-12 bg-slate-50 border-none rounded-xl text-xs font-bold"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="student">Student</SelectItem>
                   <SelectItem value="librarian">Librarian</SelectItem>
@@ -129,7 +129,7 @@ export default function UserManagementPage() {
                 </SelectContent>
               </Select>
             </div>
-            <DialogFooter className="p-8 bg-slate-50 border-t border-slate-100">
+            <DialogFooter className="p-10 bg-slate-50 border-t border-slate-100">
               <Button onClick={handleAddUser} disabled={isAdding} className="w-full h-12 rounded-xl font-bold text-xs">
                 {isAdding ? <Loader2 className="animate-spin h-4 w-4" /> : "Complete registration"}
               </Button>
@@ -139,10 +139,10 @@ export default function UserManagementPage() {
       </div>
 
       <Card className="border-none shadow-sm bg-white rounded-2xl overflow-hidden">
-        <div className="p-6 border-b border-slate-50">
+        <div className="p-8 border-b border-slate-50">
           <div className="relative w-full md:w-80 group">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-300 group-focus-within:text-primary transition-colors" />
-            <Input placeholder="Search registry..." className="pl-10 h-11 bg-slate-50 border-none rounded-xl text-sm" value={searchTerm} onChange={e => setSearchTerm(e.target.value)} />
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-300 group-focus-within:text-primary transition-colors" />
+            <Input placeholder="Search registry..." className="pl-12 h-12 bg-slate-50 border-none rounded-xl text-sm shadow-inner" value={searchTerm} onChange={e => setSearchTerm(e.target.value)} />
           </div>
         </div>
         <div className="p-0">
@@ -151,30 +151,30 @@ export default function UserManagementPage() {
           ) : (
             <div className="divide-y divide-slate-50">
               {filteredUsers.map(member => (
-                <div key={member.id} className="flex flex-col md:flex-row md:items-center justify-between p-6 hover:bg-slate-50/50 transition-all gap-6 group">
-                  <div className="flex items-center gap-5 min-w-0">
-                    <div className="h-10 w-10 rounded-xl bg-slate-100 flex items-center justify-center shrink-0">
-                      <ShieldCheck className="h-5 w-5 text-slate-400 group-hover:text-primary transition-colors" />
+                <div key={member.id} className="flex flex-col md:flex-row md:items-center justify-between p-8 hover:bg-slate-50/50 transition-all gap-8 group">
+                  <div className="flex items-center gap-8 min-w-0">
+                    <div className="h-12 w-12 rounded-xl bg-slate-100 flex items-center justify-center shrink-0">
+                      <ShieldCheck className="h-6 w-6 text-slate-400 group-hover:text-primary transition-colors" />
                     </div>
                     <div className="min-w-0 space-y-1">
-                      <p className="font-bold text-secondary text-sm truncate">{member.displayName}</p>
-                      <div className="flex items-center gap-3">
-                        <span className="text-[10px] text-slate-400 font-medium flex items-center gap-1.5"><Mail className="h-3 w-3" /> {member.email}</span>
-                        <span className="text-[10px] text-slate-400 font-medium flex items-center gap-1.5"><IdCard className="h-3 w-3" /> {member.studentId || "No ID"}</span>
+                      <p className="font-bold text-secondary text-base truncate">{member.displayName}</p>
+                      <div className="flex items-center gap-4">
+                        <span className="text-xs text-slate-400 font-medium flex items-center gap-2"><Mail className="h-3.5 w-3.5" /> {member.email}</span>
+                        <span className="text-xs text-slate-400 font-medium flex items-center gap-2"><IdCard className="h-3.5 w-3.5" /> {member.studentId || "No Id"}</span>
                       </div>
                     </div>
                   </div>
-                  <div className="flex items-center justify-between md:justify-end gap-6 shrink-0">
-                    <Badge className="bg-slate-100 text-slate-500 border-none px-3 py-1 rounded-lg text-[10px] font-bold tracking-tight">
+                  <div className="flex items-center justify-between md:justify-end gap-10 shrink-0">
+                    <Badge variant="outline" className="bg-slate-50 text-slate-500 border-slate-100 px-4 py-1.5 rounded-lg text-xs font-bold tracking-tight">
                       {member.role}
                     </Badge>
                     <Button 
                       variant="ghost" 
                       size="icon" 
                       onClick={() => { setEditingUser(member); setEditFormData({ displayName: member.displayName || "", studentId: member.studentId || "", role: member.role || "student" }); setIsEditOpen(true); }} 
-                      className="h-9 w-9 text-slate-200 hover:text-primary hover:bg-primary/5 rounded-xl transition-all"
+                      className="h-11 w-11 text-slate-200 hover:text-primary hover:bg-primary/5 rounded-xl transition-all"
                     >
-                      <Pencil className="h-4 w-4" />
+                      <Pencil className="h-5 w-5" />
                     </Button>
                   </div>
                 </div>
@@ -186,15 +186,15 @@ export default function UserManagementPage() {
 
       <Dialog open={isEditOpen} onOpenChange={setIsEditOpen}>
         <DialogContent className="max-w-md p-0 overflow-hidden border-none rounded-2xl shadow-2xl">
-          <div className="bg-secondary p-8 text-white">
+          <div className="bg-secondary p-10 text-white">
             <DialogTitle className="text-xl font-bold text-white">Edit member</DialogTitle>
-            <p className="text-white/60 text-[10px] font-bold tracking-tight mt-1">Institutional profile modification</p>
+            <p className="text-white/60 text-xs font-bold tracking-tight mt-1">Institutional profile modification</p>
           </div>
-          <div className="p-8 space-y-4">
-            <Input placeholder="Full name" className="h-11 bg-slate-50 border-none rounded-lg" value={editFormData.displayName} onChange={e => setEditFormData({...editFormData, displayName: e.target.value})} />
-            <Input placeholder="ID number" className="h-11 bg-slate-50 border-none rounded-lg" value={editFormData.studentId} onChange={e => setEditFormData({...editFormData, studentId: e.target.value})} />
+          <div className="p-10 space-y-6">
+            <Input placeholder="Full name" className="h-12 bg-slate-50 border-none rounded-xl" value={editFormData.displayName} onChange={e => setEditFormData({...editFormData, displayName: e.target.value})} />
+            <Input placeholder="ID number" className="h-12 bg-slate-50 border-none rounded-xl" value={editFormData.studentId} onChange={e => setEditFormData({...editFormData, studentId: e.target.value})} />
             <Select value={editFormData.role} onValueChange={v => setEditFormData({...editFormData, role: v})}>
-              <SelectTrigger className="h-11 bg-slate-50 border-none rounded-lg text-xs font-bold"><SelectValue /></SelectTrigger>
+              <SelectTrigger className="h-12 bg-slate-50 border-none rounded-xl text-xs font-bold"><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="student">Student</SelectItem>
                 <SelectItem value="librarian">Librarian</SelectItem>
@@ -202,7 +202,7 @@ export default function UserManagementPage() {
               </SelectContent>
             </Select>
           </div>
-          <DialogFooter className="p-8 bg-slate-50 border-t border-slate-100">
+          <DialogFooter className="p-10 bg-slate-50 border-t border-slate-100">
             <Button onClick={handleUpdateUser} className="w-full h-12 rounded-xl font-bold text-xs bg-secondary">
               Sync profile changes
             </Button>

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useMemo } from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -111,7 +111,7 @@ export default function InventoryPage() {
   if (!isStaff) return (
     <div className="flex flex-col items-center justify-center h-[80vh] text-center px-6">
       <Lock className="h-12 w-12 text-primary opacity-20 mb-4" />
-      <h2 className="text-2xl font-bold text-secondary">Access restricted</h2>
+      <h2 className="text-2xl font-bold text-secondary tracking-tight">Access restricted</h2>
     </div>
   );
 
@@ -122,7 +122,7 @@ export default function InventoryPage() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div className="space-y-1">
           <h1 className="text-2xl font-bold text-secondary tracking-tight">Inventory control</h1>
-          <div className="flex items-center gap-2 text-slate-400 font-bold text-[10px] tracking-tight">
+          <div className="flex items-center gap-2 text-slate-400 font-bold text-xs tracking-tight">
             <Package className="h-3.5 w-3.5 text-primary" />
             Institutional archival management
           </div>
@@ -134,12 +134,12 @@ export default function InventoryPage() {
             </Button>
           </DialogTrigger>
           <DialogContent className="max-w-2xl p-0 overflow-hidden border-none rounded-2xl shadow-2xl">
-            <div className="bg-primary p-8 text-white">
+            <div className="bg-primary p-10 text-white">
               <DialogTitle className="text-xl font-bold text-white">New catalog entry</DialogTitle>
-              <p className="text-white/60 text-[10px] font-bold tracking-tight mt-1">Archival establishment node</p>
+              <p className="text-white/60 text-xs font-bold tracking-tight mt-1">Archival establishment node</p>
             </div>
             <BookFormContent bookForm={bookForm} setBookForm={setBookForm} />
-            <DialogFooter className="p-8 bg-slate-50 border-t border-slate-100">
+            <DialogFooter className="p-10 bg-slate-50 border-t border-slate-100">
               <Button onClick={handleAddBook} disabled={isProcessing} className="w-full h-12 rounded-xl font-bold text-xs">
                 {isProcessing ? <Loader2 className="animate-spin h-4 w-4" /> : "Complete archival sync"}
               </Button>
@@ -149,10 +149,10 @@ export default function InventoryPage() {
       </div>
 
       <Card className="border-none shadow-sm bg-white rounded-2xl overflow-hidden">
-        <div className="p-6 border-b border-slate-50">
+        <div className="p-8 border-b border-slate-50">
           <div className="relative w-full md:w-80 group">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-300 group-focus-within:text-primary transition-colors" />
-            <Input placeholder="Search catalog by title, author, isbn..." className="pl-10 h-11 bg-slate-50 border-none rounded-xl text-sm" value={searchTerm} onChange={e => setSearchTerm(e.target.value)} />
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-300 group-focus-within:text-primary transition-colors" />
+            <Input placeholder="Search catalog by title, author, isbn..." className="pl-12 h-12 bg-slate-50 border-none rounded-xl text-sm shadow-inner" value={searchTerm} onChange={e => setSearchTerm(e.target.value)} />
           </div>
         </div>
         <div className="p-0">
@@ -161,31 +161,34 @@ export default function InventoryPage() {
           ) : filteredCatalog.length > 0 ? (
             <div className="divide-y divide-slate-50">
               {filteredCatalog.map(item => (
-                <div key={item.id} className="flex flex-col md:flex-row md:items-center justify-between p-6 hover:bg-slate-50/50 transition-all gap-6 group">
-                  <div className="flex items-center gap-6 min-w-0">
-                    <div className="relative h-14 w-10 rounded-lg shadow-sm border border-slate-100 overflow-hidden shrink-0 group-hover:scale-105 transition-transform duration-300">
+                <div key={item.id} className="flex flex-col md:flex-row md:items-center justify-between p-8 hover:bg-slate-50/50 transition-all gap-8 group">
+                  <div className="flex items-center gap-8 min-w-0">
+                    <div className="relative h-20 w-14 rounded-xl shadow-sm border border-slate-100 overflow-hidden shrink-0 group-hover:scale-105 transition-transform duration-500">
                       <Image src={item.imageUrl || defaultBookCover} alt={item.title} fill className="object-cover" />
                     </div>
-                    <div className="min-w-0 space-y-1">
-                      <p className="font-bold text-secondary text-sm truncate">{item.title}</p>
-                      <div className="flex flex-wrap items-center gap-3">
-                        <span className="text-[10px] text-primary font-bold italic">{item.author}</span>
-                        <span className="text-[10px] text-slate-400 font-medium flex items-center gap-1.5"><MapPin className="h-3 w-3" /> {item.location || "stacks"}</span>
-                        <span className="text-[10px] text-slate-400 font-mono font-bold tracking-tight">{item.isbn || "no isbn"}</span>
+                    <div className="min-w-0 space-y-2">
+                      <p className="font-bold text-secondary text-base truncate">{item.title}</p>
+                      <div className="flex flex-wrap items-center gap-4">
+                        <span className="text-xs text-primary font-bold italic">{item.author}</span>
+                        <div className="flex items-center gap-2 text-xs text-slate-400 font-medium">
+                          <MapPin className="h-3.5 w-3.5 text-primary/40" />
+                          {item.location || "stacks"}
+                        </div>
+                        <span className="text-xs text-slate-300 font-mono font-bold tracking-tight">{item.isbn || "no isbn"}</span>
                       </div>
                     </div>
                   </div>
-                  <div className="flex items-center justify-between md:justify-end gap-8 shrink-0">
+                  <div className="flex items-center justify-between md:justify-end gap-10 shrink-0">
                     <div className="flex flex-col items-center md:items-end">
-                      <span className="text-[10px] font-bold text-secondary">{item.quantity} units</span>
-                      <span className="text-[9px] font-bold text-slate-300 uppercase tracking-tighter">{item.status}</span>
+                      <span className="text-sm font-bold text-secondary">{item.quantity} units</span>
+                      <span className="text-[10px] font-bold text-slate-300 uppercase tracking-tighter">{item.status}</span>
                     </div>
-                    <div className="flex gap-1">
-                      <Button variant="ghost" size="icon" onClick={() => handleEditBook(item)} className="h-9 w-9 text-slate-200 hover:text-primary hover:bg-primary/5 rounded-xl transition-all">
-                        <Pencil className="h-4 w-4" />
+                    <div className="flex gap-2">
+                      <Button variant="ghost" size="icon" onClick={() => handleEditBook(item)} className="h-11 w-11 text-slate-200 hover:text-primary hover:bg-primary/5 rounded-xl transition-all">
+                        <Pencil className="h-5 w-5" />
                       </Button>
-                      <Button variant="ghost" size="icon" onClick={() => deleteDoc(doc(db, "catalog", item.id))} className="h-9 w-9 text-slate-200 hover:text-destructive hover:bg-destructive/5 rounded-xl transition-all">
-                        <Trash2 className="h-4 w-4" />
+                      <Button variant="ghost" size="icon" onClick={() => deleteDoc(doc(db, "catalog", item.id))} className="h-11 w-11 text-slate-200 hover:text-destructive hover:bg-destructive/5 rounded-xl transition-all">
+                        <Trash2 className="h-5 w-5" />
                       </Button>
                     </div>
                   </div>
@@ -195,7 +198,7 @@ export default function InventoryPage() {
           ) : (
             <div className="py-32 text-center flex flex-col items-center gap-4">
               <BookMarked className="h-10 w-10 text-slate-100" />
-              <p className="text-[10px] font-bold text-slate-300 uppercase tracking-widest italic">Ledger clear</p>
+              <p className="text-xs font-bold text-slate-300 uppercase tracking-widest italic">Ledger clear</p>
             </div>
           )}
         </div>
@@ -203,12 +206,12 @@ export default function InventoryPage() {
 
       <Dialog open={isEditOpen} onOpenChange={setIsEditOpen}>
         <DialogContent className="max-w-2xl p-0 overflow-hidden border-none rounded-2xl shadow-2xl">
-          <div className="bg-secondary p-8 text-white">
+          <div className="bg-secondary p-10 text-white">
             <DialogTitle className="text-xl font-bold text-white">Edit catalog record</DialogTitle>
-            <p className="text-white/60 text-[10px] font-bold tracking-tight mt-1">Archival record modification</p>
+            <p className="text-white/60 text-xs font-bold tracking-tight mt-1">Archival record modification</p>
           </div>
           <BookFormContent bookForm={bookForm} setBookForm={setBookForm} />
-          <DialogFooter className="p-8 bg-slate-50 border-t border-slate-100">
+          <DialogFooter className="p-10 bg-slate-50 border-t border-slate-100">
             <Button onClick={handleUpdateBook} disabled={isProcessing} className="w-full h-12 rounded-xl font-bold text-xs bg-secondary">
               {isProcessing ? <Loader2 className="animate-spin h-4 w-4" /> : "Complete archival sync"}
             </Button>
@@ -221,24 +224,24 @@ export default function InventoryPage() {
 
 function BookFormContent({ bookForm, setBookForm }: { bookForm: any, setBookForm: any }) {
   return (
-    <div className="p-8 space-y-6 max-h-[60vh] overflow-y-auto scrollbar-hide">
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <div className="p-10 space-y-8 max-h-[60vh] overflow-y-auto scrollbar-hide">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
         <div className="space-y-2">
-          <Label className="text-[10px] font-bold text-slate-400 uppercase tracking-tighter">Title</Label>
-          <Input className="h-11 bg-slate-50 border-none rounded-lg" value={bookForm.title} onChange={e => setBookForm({...bookForm, title: e.target.value})} />
+          <Label className="text-xs font-bold text-slate-400 tracking-tight">Title</Label>
+          <Input className="h-12 bg-slate-50 border-none rounded-xl" value={bookForm.title} onChange={e => setBookForm({...bookForm, title: e.target.value})} />
         </div>
         <div className="space-y-2">
-          <Label className="text-[10px] font-bold text-slate-400 uppercase tracking-tighter">Author</Label>
-          <Input className="h-11 bg-slate-50 border-none rounded-lg" value={bookForm.author} onChange={e => setBookForm({...bookForm, author: e.target.value})} />
+          <Label className="text-xs font-bold text-slate-400 tracking-tight">Author</Label>
+          <Input className="h-12 bg-slate-50 border-none rounded-xl" value={bookForm.author} onChange={e => setBookForm({...bookForm, author: e.target.value})} />
         </div>
         <div className="space-y-2">
-          <Label className="text-[10px] font-bold text-slate-400 uppercase tracking-tighter">ISBN</Label>
-          <Input className="h-11 bg-slate-50 border-none rounded-lg font-mono" value={bookForm.isbn} onChange={e => setBookForm({...bookForm, isbn: e.target.value})} />
+          <Label className="text-xs font-bold text-slate-400 tracking-tight">ISBN</Label>
+          <Input className="h-12 bg-slate-50 border-none rounded-xl font-mono" value={bookForm.isbn} onChange={e => setBookForm({...bookForm, isbn: e.target.value})} />
         </div>
         <div className="space-y-2">
-          <Label className="text-[10px] font-bold text-slate-400 uppercase tracking-tighter">Type</Label>
+          <Label className="text-xs font-bold text-slate-400 tracking-tight">Resource type</Label>
           <Select value={bookForm.type} onValueChange={v => setBookForm({...bookForm, type: v})}>
-            <SelectTrigger className="h-11 bg-slate-50 border-none rounded-lg text-xs font-bold"><SelectValue /></SelectTrigger>
+            <SelectTrigger className="h-12 bg-slate-50 border-none rounded-xl text-xs font-bold"><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value="book">Book</SelectItem>
               <SelectItem value="periodical">Periodical</SelectItem>
@@ -247,25 +250,25 @@ function BookFormContent({ bookForm, setBookForm }: { bookForm: any, setBookForm
           </Select>
         </div>
         <div className="space-y-2">
-          <Label className="text-[10px] font-bold text-slate-400 uppercase tracking-tighter">Call number</Label>
-          <Input className="h-11 bg-slate-50 border-none rounded-lg font-mono" value={bookForm.callNumber} onChange={e => setBookForm({...bookForm, callNumber: e.target.value})} />
+          <Label className="text-xs font-bold text-slate-400 tracking-tight">Call number</Label>
+          <Input className="h-12 bg-slate-50 border-none rounded-xl font-mono" value={bookForm.callNumber} onChange={e => setBookForm({...bookForm, callNumber: e.target.value})} />
         </div>
         <div className="space-y-2">
-          <Label className="text-[10px] font-bold text-slate-400 uppercase tracking-tighter">Location</Label>
-          <Input className="h-11 bg-slate-50 border-none rounded-lg" value={bookForm.location} onChange={e => setBookForm({...bookForm, location: e.target.value})} />
+          <Label className="text-xs font-bold text-slate-400 tracking-tight">Location</Label>
+          <Input className="h-12 bg-slate-50 border-none rounded-xl" value={bookForm.location} onChange={e => setBookForm({...bookForm, location: e.target.value})} />
         </div>
         <div className="space-y-2">
-          <Label className="text-[10px] font-bold text-slate-400 uppercase tracking-tighter">Quantity</Label>
-          <Input type="number" className="h-11 bg-slate-50 border-none rounded-lg" value={bookForm.quantity} onChange={e => setBookForm({...bookForm, quantity: parseInt(e.target.value) || 0})} />
+          <Label className="text-xs font-bold text-slate-400 tracking-tight">Quantity</Label>
+          <Input type="number" className="h-12 bg-slate-50 border-none rounded-xl" value={bookForm.quantity} onChange={e => setBookForm({...bookForm, quantity: parseInt(e.target.value) || 0})} />
         </div>
         <div className="space-y-2">
-          <Label className="text-[10px] font-bold text-slate-400 uppercase tracking-tighter">Image path</Label>
-          <Input className="h-11 bg-slate-50 border-none rounded-lg" value={bookForm.imageUrl} onChange={e => setBookForm({...bookForm, imageUrl: e.target.value})} />
+          <Label className="text-xs font-bold text-slate-400 tracking-tight">Image path</Label>
+          <Input className="h-12 bg-slate-50 border-none rounded-xl" value={bookForm.imageUrl} onChange={e => setBookForm({...bookForm, imageUrl: e.target.value})} />
         </div>
       </div>
       <div className="space-y-2">
-        <Label className="text-[10px] font-bold text-slate-400 uppercase tracking-tighter">Summary</Label>
-        <Textarea className="min-h-[100px] bg-slate-50 border-none rounded-xl text-sm leading-relaxed" value={bookForm.summary} onChange={e => setBookForm({...bookForm, summary: e.target.value})} />
+        <Label className="text-xs font-bold text-slate-400 tracking-tight">Archival summary</Label>
+        <Textarea className="min-h-[120px] bg-slate-50 border-none rounded-2xl text-sm leading-relaxed" value={bookForm.summary} onChange={e => setBookForm({...bookForm, summary: e.target.value})} />
       </div>
     </div>
   );

@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo } from 'react';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -12,10 +12,9 @@ import {
   Lock,
   RotateCcw,
   CalendarCheck,
-  CheckCircle2,
-  XCircle,
   Mail,
-  BookOpen
+  BookOpen,
+  ArrowRight
 } from "lucide-react";
 import { useFirestore, useCollection, useUser, useDoc } from "@/firebase";
 import { collection, query, doc, deleteDoc, setDoc, serverTimestamp, addDoc, updateDoc, increment } from "firebase/firestore";
@@ -85,7 +84,7 @@ export default function CirculationManagement() {
   if (!isStaff) return (
     <div className="flex flex-col items-center justify-center h-[80vh] text-center px-6">
       <Lock className="h-12 w-12 text-primary opacity-20 mb-4" />
-      <h2 className="text-2xl font-bold text-secondary">Access restricted</h2>
+      <h2 className="text-2xl font-bold text-secondary tracking-tight">Access restricted</h2>
     </div>
   );
 
@@ -93,16 +92,16 @@ export default function CirculationManagement() {
     <div className="space-y-8 animate-in fade-in duration-500 font-sans max-w-6xl mx-auto pb-16">
       <div className="space-y-1">
         <h1 className="text-2xl font-bold text-secondary tracking-tight">Circulation management</h1>
-        <div className="flex items-center gap-2 text-slate-400 font-bold text-[10px] tracking-tight">
+        <div className="flex items-center gap-2 text-slate-400 font-bold text-xs tracking-tight">
           <RotateCcw className="h-3.5 w-3.5 text-primary" />
           Real-time institutional logistics
         </div>
       </div>
 
       <Tabs defaultValue="holds" className="w-full">
-        <TabsList className="grid w-full md:w-[400px] grid-cols-2 mb-8 h-12 bg-slate-100 p-1 rounded-xl">
-          <TabsTrigger value="holds" className="font-bold text-[10px] uppercase rounded-lg">Pending holds ({holds?.length || 0})</TabsTrigger>
-          <TabsTrigger value="loans" className="font-bold text-[10px] uppercase rounded-lg">Active loans ({loans?.length || 0})</TabsTrigger>
+        <TabsList className="grid w-full md:w-[500px] grid-cols-2 mb-8 h-12 bg-slate-100 p-1 rounded-xl">
+          <TabsTrigger value="holds" className="font-bold text-xs rounded-lg">Pending holds ({holds?.length || 0})</TabsTrigger>
+          <TabsTrigger value="loans" className="font-bold text-xs rounded-lg">Active loans ({loans?.length || 0})</TabsTrigger>
         </TabsList>
 
         <TabsContent value="holds">
@@ -113,30 +112,30 @@ export default function CirculationManagement() {
               ) : holds && holds.length > 0 ? (
                 <div className="divide-y divide-slate-50">
                   {holds.map(hold => (
-                    <div key={hold.id} className="flex flex-col md:flex-row md:items-center justify-between p-6 hover:bg-blue-50/30 transition-all gap-6 group">
-                      <div className="flex items-center gap-5 min-w-0">
-                        <div className="h-10 w-10 rounded-xl bg-blue-50 flex items-center justify-center shrink-0">
-                          <Users className="h-5 w-5 text-blue-400" />
+                    <div key={hold.id} className="flex flex-col md:flex-row md:items-center justify-between p-8 hover:bg-blue-50/40 transition-all gap-8 group">
+                      <div className="flex items-center gap-8 min-w-0">
+                        <div className="h-12 w-12 rounded-xl bg-blue-50 flex items-center justify-center shrink-0">
+                          <Users className="h-6 w-6 text-blue-400" />
                         </div>
                         <div className="min-w-0 space-y-1">
-                          <p className="font-bold text-secondary text-sm truncate">{hold.userName}</p>
-                          <div className="flex flex-wrap items-center gap-3">
-                            <span className="text-[10px] text-primary font-bold">{hold.title}</span>
-                            <span className="text-[10px] text-slate-400 font-medium flex items-center gap-1.5"><Mail className="h-3 w-3" /> {hold.userEmail}</span>
+                          <p className="font-bold text-secondary text-base truncate">{hold.userName}</p>
+                          <div className="flex flex-wrap items-center gap-4">
+                            <span className="text-xs text-primary font-bold">Target: {hold.title}</span>
+                            <span className="text-xs text-slate-400 font-medium flex items-center gap-2"><Mail className="h-3.5 w-3.5" /> {hold.userEmail}</span>
                           </div>
                         </div>
                       </div>
-                      <div className="flex items-center gap-3 shrink-0">
-                        <Button variant="ghost" size="sm" onClick={() => handleDisapproveHold(hold)} className="h-10 px-6 text-[10px] font-bold text-destructive hover:bg-destructive/5 rounded-xl">Reject</Button>
-                        <Button size="sm" onClick={() => handleApproveHold(hold)} className="h-10 px-6 text-[10px] font-bold rounded-xl shadow-lg shadow-primary/10">Approve hold</Button>
+                      <div className="flex items-center gap-4 shrink-0">
+                        <Button variant="ghost" size="sm" onClick={() => handleDisapproveHold(hold)} className="h-11 px-8 text-xs font-bold text-destructive hover:bg-destructive/5 rounded-xl">Reject hold</Button>
+                        <Button size="sm" onClick={() => handleApproveHold(hold)} className="h-11 px-8 text-xs font-bold rounded-xl shadow-lg shadow-primary/10">Approve for pickup</Button>
                       </div>
                     </div>
                   ))}
                 </div>
               ) : (
                 <div className="py-32 text-center flex flex-col items-center gap-4">
-                  <CalendarCheck className="h-10 w-10 text-slate-100" />
-                  <p className="text-[10px] font-bold text-slate-300 uppercase tracking-widest italic">No pending holds</p>
+                  <CalendarCheck className="h-12 w-12 text-slate-100" />
+                  <p className="text-xs font-bold text-slate-300 uppercase tracking-widest italic">No pending holds</p>
                 </div>
               )}
             </div>
@@ -151,27 +150,27 @@ export default function CirculationManagement() {
               ) : loans && loans.length > 0 ? (
                 <div className="divide-y divide-slate-50">
                   {loans.map(loan => (
-                    <div key={loan.id} className="flex flex-col md:flex-row md:items-center justify-between p-6 hover:bg-red-50/30 transition-all gap-6 group">
-                      <div className="flex items-center gap-5 min-w-0">
-                        <div className="h-10 w-10 rounded-xl bg-red-50 flex items-center justify-center shrink-0">
-                          <BookOpen className="h-5 w-5 text-red-400" />
+                    <div key={loan.id} className="flex flex-col md:flex-row md:items-center justify-between p-8 hover:bg-red-50/40 transition-all gap-8 group">
+                      <div className="flex items-center gap-8 min-w-0">
+                        <div className="h-12 w-12 rounded-xl bg-red-50 flex items-center justify-center shrink-0">
+                          <BookOpen className="h-6 w-6 text-red-400" />
                         </div>
                         <div className="min-w-0 space-y-1">
-                          <p className="font-bold text-secondary text-sm truncate">{loan.userName}</p>
-                          <div className="flex flex-wrap items-center gap-3">
-                            <span className="text-[10px] text-primary font-bold">{loan.title}</span>
-                            <span className="text-[10px] text-red-600 font-bold flex items-center gap-1.5"><Clock className="h-3 w-3" /> Due: {loan.dueDate}</span>
+                          <p className="font-bold text-secondary text-base truncate">{loan.userName}</p>
+                          <div className="flex flex-wrap items-center gap-4">
+                            <span className="text-xs text-primary font-bold">Title: {loan.title}</span>
+                            <span className="text-xs text-red-600 font-bold flex items-center gap-2"><Clock className="h-3.5 w-3.5" /> Due date: {loan.dueDate}</span>
                           </div>
                         </div>
                       </div>
-                      <Button variant="outline" size="sm" onClick={() => handleReturn(loan)} className="h-10 px-6 text-[10px] font-bold border-slate-200 hover:bg-white hover:border-primary hover:text-primary rounded-xl transition-all">Mark returned</Button>
+                      <Button variant="outline" size="sm" onClick={() => handleReturn(loan)} className="h-11 px-8 text-xs font-bold border-slate-200 hover:bg-white hover:border-primary hover:text-primary rounded-xl transition-all">Mark as returned</Button>
                     </div>
                   ))}
                 </div>
               ) : (
                 <div className="py-32 text-center flex flex-col items-center gap-4">
-                  <RotateCcw className="h-10 w-10 text-slate-100" />
-                  <p className="text-[10px] font-bold text-slate-300 uppercase tracking-widest italic">No active circulation</p>
+                  <RotateCcw className="h-12 w-12 text-slate-100" />
+                  <p className="text-xs font-bold text-slate-300 uppercase tracking-widest italic">No active circulation</p>
                 </div>
               )}
             </div>

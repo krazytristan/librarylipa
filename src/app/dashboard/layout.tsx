@@ -117,7 +117,6 @@ export default function DashboardLayout({
               <SidebarTrigger className="md:hidden text-secondary hover:text-primary h-9 w-9 rounded-lg bg-slate-50 transition-colors" />
               <div className="flex flex-col">
                 <span className="font-bold text-secondary text-sm md:text-base tracking-tight leading-none">AMA Computer College Lipa Campus, Library Management System</span>
-                <span className="text-[10px] font-bold text-primary tracking-tight mt-1">Library management system</span>
               </div>
             </div>
 
@@ -133,7 +132,7 @@ export default function DashboardLayout({
                 </PopoverTrigger>
                 <PopoverContent align="end" className="w-80 p-0 rounded-2xl shadow-xl border-slate-100 overflow-hidden mt-2">
                   <div className="p-4 bg-slate-50 border-b border-slate-100">
-                    <h3 className="text-[10px] font-bold text-primary">Intelligence stream</h3>
+                    <h3 className="text-xs font-bold text-primary">Intelligence stream</h3>
                   </div>
                   <div className="max-h-80 overflow-y-auto p-1">
                     {notifications && notifications.length > 0 ? (
@@ -144,23 +143,23 @@ export default function DashboardLayout({
                           </div>
                           <div className="min-w-0 flex-1 space-y-0.5">
                             <div className="flex justify-between gap-2">
-                              <span className="text-[10px] font-bold text-secondary truncate">{notif.title}</span>
-                              <span className="text-[9px] font-bold text-slate-300 shrink-0">{formatTime(notif.createdAt)}</span>
+                              <span className="text-xs font-bold text-secondary truncate">{notif.title}</span>
+                              <span className="text-[10px] font-bold text-slate-300 shrink-0">{formatTime(notif.createdAt)}</span>
                             </div>
-                            <p className="text-[10px] text-slate-500 line-clamp-2">{notif.message}</p>
+                            <p className="text-[11px] text-slate-500 line-clamp-2">{notif.message}</p>
                           </div>
                         </div>
                       ))
                     ) : (
                       <div className="p-10 text-center">
                         <Bell className="h-5 w-5 text-slate-100 mx-auto mb-3" />
-                        <p className="text-[10px] font-bold text-slate-300 italic">No updates</p>
+                        <p className="text-xs font-bold text-slate-300 italic">No updates</p>
                       </div>
                     )}
                   </div>
                   <div className="p-3 bg-slate-50/50 border-t border-slate-100">
                     <Link href="/dashboard/notifications" className="w-full">
-                      <Button variant="ghost" className="w-full text-[10px] font-bold text-slate-400 h-8 hover:text-primary">
+                      <Button variant="ghost" className="w-full text-xs font-bold text-slate-400 h-8 hover:text-primary">
                         View all notifications
                       </Button>
                     </Link>
@@ -175,7 +174,7 @@ export default function DashboardLayout({
                       <User className="h-3.5 w-3.5" />
                     </div>
                     <div className="hidden md:flex flex-col items-start text-left">
-                      <span className="text-[11px] font-bold text-secondary truncate max-w-[80px]">
+                      <span className="text-xs font-bold text-secondary truncate max-w-[80px]">
                         {fullName?.split(' ')[0]}
                       </span>
                     </div>
@@ -183,20 +182,20 @@ export default function DashboardLayout({
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-56 mt-2 rounded-2xl shadow-xl border-slate-100 p-1">
-                  <DropdownMenuLabel className="font-bold text-[10px] text-slate-400 px-3 py-2 text-center border-b border-slate-50">Identity node</DropdownMenuLabel>
+                  <DropdownMenuLabel className="font-bold text-xs text-slate-400 px-3 py-2 text-center border-b border-slate-50">Identity node</DropdownMenuLabel>
                   <div className="px-3 py-4 flex flex-col items-center border-b border-slate-50 mb-1">
-                    <p className="text-xs font-bold text-secondary text-center leading-tight mb-1">{fullName?.toUpperCase()}</p>
-                    <p className="text-[10px] font-medium text-slate-400 text-center lowercase">{user.email?.toLowerCase()}</p>
+                    <p className="text-sm font-bold text-secondary text-center leading-tight mb-1">{fullName?.toUpperCase()}</p>
+                    <p className="text-xs font-medium text-slate-400 text-center lowercase">{user.email?.toLowerCase()}</p>
                   </div>
                   <Link href="/dashboard/profile">
-                    <DropdownMenuItem className="cursor-pointer font-bold text-[11px] py-2.5 px-3 rounded-xl hover:bg-slate-50 gap-3 mb-1">
+                    <DropdownMenuItem className="cursor-pointer font-bold text-xs py-2.5 px-3 rounded-xl hover:bg-slate-50 gap-3 mb-1">
                       <User className="h-3.5 w-3.5 text-slate-400" /> My profile
                     </DropdownMenuItem>
                   </Link>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem 
                     onClick={handleSignOut}
-                    className="cursor-pointer font-bold text-[11px] py-2.5 px-3 rounded-xl text-destructive hover:bg-destructive/5 gap-3"
+                    className="cursor-pointer font-bold text-xs py-2.5 px-3 rounded-xl text-destructive hover:bg-destructive/5 gap-3"
                   >
                     <LogOut className="h-3.5 w-3.5" /> Sign out
                   </DropdownMenuItem>
