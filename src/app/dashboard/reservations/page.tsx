@@ -51,9 +51,9 @@ export default function ReservationsPage() {
       await updateDoc(doc(db, "catalog", bookId), { status: 'available', quantity: increment(1) });
       await deleteDoc(doc(db, "users", user.uid, "reservations", resId));
       await deleteDoc(doc(db, "holds", resId));
-      toast({ title: "Hold cancelled", description: "Archival record updated." });
+      toast({ title: "Hold cancelled", description: "Archival record updated successfully." });
     } catch (err) {
-      toast({ variant: "destructive", title: "Error", description: "Failed to sync archive." });
+      toast({ variant: "destructive", title: "Error", description: "Failed to sync institutional archives." });
     }
   };
 
@@ -72,7 +72,7 @@ export default function ReservationsPage() {
     <div className="space-y-10 font-sans animate-in fade-in duration-700 max-w-7xl mx-auto pb-16 px-4">
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
         <div className="space-y-1">
-          <h1 className="text-2xl font-bold text-secondary tracking-tight">Circulation & holds</h1>
+          <h1 className="text-2xl font-bold text-secondary tracking-tight">Circulation and holds</h1>
           <div className="flex items-center gap-2 text-slate-400 font-bold text-[10px] tracking-tight">
             <Library className="h-3.5 w-3.5 text-primary" />
             Active institutional ledger
@@ -85,7 +85,7 @@ export default function ReservationsPage() {
           </div>
           <div className="h-3 w-px bg-slate-100" />
           <span className="text-[10px] font-bold text-slate-500 tracking-tight">
-            {(reservations?.length || 0) + (borrowed?.length || 0)} Total activities
+            {(reservations?.length || 0) + (borrowed?.length || 0)} total activities
           </span>
         </div>
       </div>
@@ -93,12 +93,12 @@ export default function ReservationsPage() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
         {/* Active Holds Section */}
         <Card className="border-none shadow-sm bg-white rounded-2xl overflow-hidden flex flex-col">
-          <CardHeader className="bg-slate-50/50 border-b border-slate-100 p-6 flex flex-row items-center justify-between">
+          <CardHeader className="bg-blue-50/30 border-b border-blue-100/50 p-6 flex flex-row items-center justify-between">
             <div className="space-y-1">
               <CardTitle className="font-bold text-secondary text-sm tracking-tight">Active holds</CardTitle>
               <CardDescription className="text-[10px] font-medium text-slate-400">Pending physical verification.</CardDescription>
             </div>
-            <CalendarCheck className="h-4 w-4 text-primary/40" />
+            <CalendarCheck className="h-4 w-4 text-blue-600/40" />
           </CardHeader>
           <CardContent className="p-0 flex-1">
             {resLoading ? (
@@ -113,7 +113,7 @@ export default function ReservationsPage() {
                 </TableHeader>
                 <TableBody>
                   {reservations.map((res: any) => (
-                    <TableRow key={res.id} className="hover:bg-slate-50/50 border-slate-50 transition-colors">
+                    <TableRow key={res.id} className="hover:bg-blue-50/20 border-slate-50 transition-colors bg-white">
                       <TableCell className="pl-6 py-4">
                         <div className="flex flex-col gap-0.5">
                           <span className="font-bold text-secondary text-sm line-clamp-1">{res.title}</span>
@@ -128,7 +128,7 @@ export default function ReservationsPage() {
                           <Button 
                             size="sm" 
                             variant="outline" 
-                            className="h-9 px-4 text-[10px] font-bold rounded-lg border-slate-100 hover:bg-slate-50" 
+                            className="h-9 px-4 text-[10px] font-bold rounded-lg border-slate-200 hover:bg-white hover:shadow-sm" 
                             onClick={() => { setSelectedSlip({...res, slipType: 'hold'}); setIsSlipOpen(true); }}
                           >
                             Digital slip
@@ -158,12 +158,12 @@ export default function ReservationsPage() {
 
         {/* Active Loans Section */}
         <Card className="border-none shadow-sm bg-white rounded-2xl overflow-hidden flex flex-col">
-          <CardHeader className="bg-slate-50/50 border-b border-slate-100 p-6 flex flex-row items-center justify-between">
+          <CardHeader className="bg-red-50/30 border-b border-red-100/50 p-6 flex flex-row items-center justify-between">
             <div className="space-y-1">
               <CardTitle className="font-bold text-secondary text-sm tracking-tight">Active loans</CardTitle>
               <CardDescription className="text-[10px] font-medium text-slate-400">Institutional possession tracking.</CardDescription>
             </div>
-            <Clock className="h-4 w-4 text-primary/40" />
+            <Clock className="h-4 w-4 text-red-600/40" />
           </CardHeader>
           <CardContent className="p-0 flex-1">
              {borrowLoading ? (
@@ -178,7 +178,7 @@ export default function ReservationsPage() {
                 </TableHeader>
                 <TableBody>
                   {borrowed.map((item: any) => (
-                    <TableRow key={item.id} className="hover:bg-slate-50/50 border-slate-50 transition-colors">
+                    <TableRow key={item.id} className="hover:bg-red-50/20 border-slate-50 transition-colors bg-white">
                       <TableCell className="pl-6 py-4">
                         <div className="flex flex-col gap-0.5">
                           <span className="font-bold text-secondary text-sm line-clamp-1">{item.title}</span>
@@ -192,7 +192,7 @@ export default function ReservationsPage() {
                         <Button 
                           size="sm" 
                           variant="outline" 
-                          className="h-9 px-4 text-[10px] font-bold rounded-lg border-slate-100 hover:bg-slate-50" 
+                          className="h-9 px-4 text-[10px] font-bold rounded-lg border-slate-200 hover:bg-white hover:shadow-sm" 
                           onClick={() => { setSelectedSlip({...item, slipType: 'loan'}); setIsSlipOpen(true); }}
                         >
                           Loan slip
