@@ -84,6 +84,18 @@
       },
       "required": ["bookId", "title", "reservationDate", "requestedPickupTime"]
     },
+    "SavedCitation": {
+      "title": "Saved Citation",
+      "description": "A citation saved by a student for their bibliography.",
+      "type": "object",
+      "properties": {
+        "citation": { "type": "string" },
+        "style": { "type": "string" },
+        "title": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["citation", "style", "title", "createdAt"]
+    },
     "Notification": {
       "title": "Institutional Notification",
       "description": "A dynamic alert for students or staff regarding library activity.",
@@ -122,6 +134,10 @@
     "/users/{userId}/reservations/{resId}": {
       "schema": "Reservation",
       "description": "Active reservations for the user."
+    },
+    "/users/{userId}/citations/{citId}": {
+      "schema": "SavedCitation",
+      "description": "Academic citations saved by the user."
     },
     "/circulation/{loanId}": {
       "schema": "BorrowedItem",

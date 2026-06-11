@@ -51,6 +51,9 @@ service cloud.firestore {
         allow read: if isSignedIn() && (isOwner(userId) || isStaff());
         allow write: if isStaff();
       }
+      match /citations/{citId} {
+        allow read, write: if isSignedIn() && (isOwner(userId) || isStaff());
+      }
     }
 
     // Catalog items
