@@ -3,7 +3,7 @@
 import { useState, useMemo } from 'react';
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { 
   Search, 
@@ -14,9 +14,8 @@ import {
   AlertCircle,
   MapPin,
   Hash,
-  ChevronRight,
-  Info,
-  Library
+  Library,
+  ChevronRight
 } from "lucide-react";
 import Image from "next/image";
 import { useFirestore, useCollection, useUser, useDoc } from "@/firebase";
@@ -31,7 +30,6 @@ import {
   DialogHeader,
   DialogTitle,
   DialogDescription,
-  DialogFooter,
 } from "@/components/ui/dialog";
 
 export default function CatalogExplorer() {
@@ -115,7 +113,7 @@ export default function CatalogExplorer() {
   const defaultBookCover = PlaceHolderImages.find(img => img.id === 'default-book')?.imageUrl || "https://picsum.photos/seed/book/400/600";
 
   return (
-    <div className="space-y-10 font-sans animate-in fade-in duration-700 max-w-7xl mx-auto pb-16">
+    <div className="space-y-8 font-sans animate-in fade-in duration-700 max-w-7xl mx-auto pb-16">
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
         <div className="space-y-1">
           <h1 className="text-3xl font-bold text-secondary tracking-tight">Global catalog discovery</h1>
@@ -124,151 +122,140 @@ export default function CatalogExplorer() {
             Lipa institutional node holdings
           </p>
         </div>
-        <div className="hidden md:flex items-center gap-3 px-4 py-2 bg-white border border-slate-100 rounded-lg shadow-sm">
+        <div className="flex items-center gap-3 px-4 py-2 bg-white border border-slate-100 rounded-xl shadow-sm">
           <div className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-          <span className="text-[9px] font-bold uppercase tracking-widest text-slate-500">Node Lipa active</span>
+          <span className="text-[9px] font-bold text-slate-500">Node Lipa active</span>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
-        {/* Search & Filter Sidebar */}
-        <div className="lg:col-span-3 space-y-6">
-          <Card className="border-none shadow-sm bg-white rounded-lg overflow-hidden">
-            <CardHeader className="p-6 border-b border-slate-50 bg-slate-50/30">
-              <CardTitle className="text-xs font-bold tracking-wider text-secondary flex items-center gap-2">
-                <Filter className="h-3.5 w-3.5 text-primary" />
-                Discovery console
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="p-6 space-y-6">
-              <div className="space-y-3">
-                <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Search parameters</label>
-                <div className="relative group">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-300 group-focus-within:text-primary transition-colors" />
-                  <Input 
-                    placeholder="Title, author, or ISBN..." 
-                    className="pl-10 h-11 bg-white border-slate-100 rounded-lg text-sm shadow-sm focus:ring-primary/10 transition-all placeholder:text-slate-300" 
-                    value={searchQuery} 
-                    onChange={e => setSearchQuery(e.target.value)} 
-                  />
-                </div>
-              </div>
-              
-              <div className="pt-6 space-y-3 border-t border-slate-50">
-                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Circulation policy</p>
-                <div className="bg-slate-50 p-4 rounded-lg border border-slate-100">
-                  <p className="text-[11px] text-slate-500 leading-relaxed font-medium italic">
-                    Holds are limited to 24 hours. Failure to collect within the window will release the resource back to the general node.
-                  </p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card className="border-none shadow-sm bg-secondary text-white rounded-lg p-6 group">
-             <div className="space-y-4">
-               <div className="h-10 w-10 rounded-lg bg-white/10 flex items-center justify-center transition-transform group-hover:scale-110">
-                 <Hash className="h-5 w-5 text-accent" />
-               </div>
-               <div className="space-y-1">
-                 <h4 className="text-xs font-bold tracking-wider">Archival integrity</h4>
-                 <p className="text-[10px] text-white/50 leading-relaxed font-medium">
-                   Real-time synchronization ensures the status reflected is the exact physical availability at the AMA Lipa Node.
-                 </p>
-               </div>
+      {/* Top Bar Search & Filter */}
+      <Card className="border-none shadow-sm bg-white rounded-2xl overflow-hidden p-6">
+        <div className="flex flex-col lg:flex-row items-center gap-6">
+          <div className="relative flex-1 w-full group">
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-300 group-focus-within:text-primary transition-colors" />
+            <Input 
+              placeholder="Search by title, author, or ISBN..." 
+              className="pl-12 h-12 bg-slate-50 border-none rounded-xl text-sm shadow-inner focus:ring-primary/10 transition-all placeholder:text-slate-300" 
+              value={searchQuery} 
+              onChange={e => setSearchQuery(e.target.value)} 
+            />
+          </div>
+          <div className="flex items-center gap-4 w-full lg:w-auto shrink-0">
+             <div className="flex items-center gap-2 text-[10px] font-bold text-slate-400">
+               <Filter className="h-3.5 w-3.5" />
+               Filter node:
              </div>
-          </Card>
+             <Badge variant="secondary" className="bg-slate-50 text-slate-500 border-none px-4 py-1.5 rounded-lg text-[9px] font-bold">Lipa Main</Badge>
+             <Badge variant="outline" className="text-slate-300 border-slate-100 px-4 py-1.5 rounded-lg text-[9px] font-bold">Graduate School</Badge>
+          </div>
         </div>
+      </Card>
 
-        {/* Resource Discovery Grid */}
-        <div className="lg:col-span-9">
-          {loading ? (
-            <div className="py-24 flex flex-col items-center justify-center gap-4">
-              <Loader2 className="h-10 w-10 animate-spin text-primary/20" />
-              <p className="text-[10px] font-bold text-slate-300 uppercase tracking-widest">Syncing with Lipa node...</p>
-            </div>
-          ) : filteredCatalog.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-              {filteredCatalog.map(item => {
-                const isAvailable = item.quantity > 0;
-                const alreadyHeld = userReservations?.some(res => res.bookId === item.id);
-                const alreadyBorrowed = userBorrowed?.some(loan => loan.bookId === item.id);
-                
-                return (
-                  <Card key={item.id} className="border-none shadow-sm bg-white rounded-lg overflow-hidden hover:shadow-xl transition-all duration-500 group flex flex-col">
-                    <div className="relative aspect-[3/4] overflow-hidden">
+      {/* Horizontal Resource Stream */}
+      <div className="space-y-6">
+        {loading ? (
+          <div className="py-24 flex flex-col items-center justify-center gap-4">
+            <Loader2 className="h-10 w-10 animate-spin text-primary/20" />
+            <p className="text-[10px] font-bold text-slate-300 uppercase tracking-widest">Syncing with Lipa node...</p>
+          </div>
+        ) : filteredCatalog.length > 0 ? (
+          <div className="flex flex-col gap-6">
+            {filteredCatalog.map(item => {
+              const isAvailable = item.quantity > 0;
+              const alreadyHeld = userReservations?.some(res => res.bookId === item.id);
+              const alreadyBorrowed = userBorrowed?.some(loan => loan.bookId === item.id);
+              
+              return (
+                <Card key={item.id} className="border-none shadow-sm bg-white rounded-2xl overflow-hidden hover:shadow-lg transition-all duration-300 group">
+                  <CardContent className="p-0 flex flex-col md:flex-row">
+                    <div className="relative w-full md:w-48 h-64 md:h-auto shrink-0">
                       <Image 
                         src={item.imageUrl || defaultBookCover} 
                         alt={item.title} 
                         fill 
-                        className="object-cover group-hover:scale-105 transition-transform duration-1000" 
-                        sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                        className="object-cover group-hover:scale-105 transition-transform duration-700" 
+                        sizes="(max-width: 768px) 100vw, 200px"
                       />
-                      <div className="absolute top-4 right-4">
-                        <Badge className={`text-[9px] font-bold py-1 px-3 rounded-md shadow-lg border-none ${isAvailable ? 'bg-emerald-600' : 'bg-primary'}`}>
+                      <div className="absolute top-4 left-4">
+                        <Badge className={`text-[9px] font-bold py-1 px-3 rounded-lg shadow-sm border-none ${isAvailable ? 'bg-emerald-50 text-emerald-600' : 'bg-primary/5 text-primary'}`}>
                           {item.status}
                         </Badge>
                       </div>
                     </div>
-                    <CardContent className="p-6 flex-1 flex flex-col justify-between space-y-6">
-                      <div className="space-y-2">
-                        <div className="flex items-center gap-2 text-[9px] font-bold uppercase tracking-widest text-slate-400">
-                          <MapPin className="h-3 w-3" /> {item.location || "General stacks"}
+                    
+                    <div className="flex-1 p-8 flex flex-col justify-between gap-6">
+                      <div className="space-y-3">
+                        <div className="flex flex-wrap items-center gap-3">
+                          <Badge variant="outline" className="text-[9px] font-bold py-1 px-3 border-slate-100 text-slate-400 rounded-lg">{item.type || 'Resource'}</Badge>
+                          <span className="text-[9px] font-bold text-slate-300 flex items-center gap-1.5">
+                            <MapPin className="h-3 w-3" /> {item.location || "General Stacks"}
+                          </span>
                         </div>
-                        <h3 className="font-bold text-base text-secondary leading-tight line-clamp-2 transition-colors group-hover:text-primary">{item.title}</h3>
-                        <p className="text-xs font-bold text-primary">By {item.author}</p>
+                        <div className="space-y-1">
+                          <h3 className="font-bold text-xl text-secondary leading-snug group-hover:text-primary transition-colors">{item.title}</h3>
+                          <p className="text-sm font-bold text-primary">By {item.author}</p>
+                        </div>
+                        <p className="text-xs text-slate-400 line-clamp-2 leading-relaxed font-medium">{item.summary || "No summary available for this institutional resource."}</p>
                       </div>
 
-                      <div className="space-y-4">
-                        <div className="flex items-center justify-between pt-4 border-t border-slate-50">
-                          <div className="flex flex-col">
-                            <span className="text-[9px] font-bold text-slate-300 uppercase tracking-wider">Available</span>
-                            <span className="text-sm font-bold text-secondary">{item.quantity} units</span>
+                      <div className="flex flex-col sm:flex-row items-center justify-between gap-6 pt-6 border-t border-slate-50">
+                        <div className="flex items-center gap-10">
+                          <div className="flex flex-col gap-0.5">
+                            <span className="text-[9px] font-bold text-slate-300 uppercase tracking-wider">Available Units</span>
+                            <span className="text-sm font-bold text-secondary">{item.quantity}</span>
                           </div>
-                          <div className="flex flex-col text-right">
-                            <span className="text-[9px] font-bold text-slate-300 uppercase tracking-wider">Call number</span>
-                            <span className="text-[10px] font-mono text-slate-500 font-bold">{item.callNumber || "N/A"}</span>
+                          <div className="flex flex-col gap-0.5">
+                            <span className="text-[9px] font-bold text-slate-300 uppercase tracking-wider">Call Number</span>
+                            <span className="text-[11px] font-mono text-slate-500 font-bold">{item.callNumber || "N/A"}</span>
+                          </div>
+                          <div className="flex flex-col gap-0.5">
+                             <span className="text-[9px] font-bold text-slate-300 uppercase tracking-wider">Sync Status</span>
+                             <div className="flex items-center gap-1.5">
+                               <div className="h-1 w-1 rounded-full bg-emerald-500" />
+                               <span className="text-[9px] font-bold text-emerald-600">Verified</span>
+                             </div>
                           </div>
                         </div>
                         <Button 
-                          className="w-full h-11 rounded-lg font-bold text-[10px] uppercase tracking-widest transition-all active:scale-[0.98] shadow-lg shadow-primary/10" 
+                          className="w-full sm:w-auto h-12 px-8 rounded-xl font-bold text-[10px] uppercase tracking-widest transition-all hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-primary/10 group-hover:bg-primary group-hover:text-white" 
                           disabled={!isAvailable || alreadyHeld || alreadyBorrowed}
                           onClick={() => { setSelectedBook(item); setReserveDialogOpen(true); }}
                         >
-                          {alreadyHeld ? "Currently held" : alreadyBorrowed ? "In possession" : "Establish hold"}
+                          {alreadyHeld ? "Currently Held" : alreadyBorrowed ? "In Possession" : "Establish Hold"}
+                          <ChevronRight className="h-4 w-4 ml-2 opacity-50" />
                         </Button>
                       </div>
-                    </CardContent>
-                  </Card>
-                );
-              })}
+                    </div>
+                  </CardContent>
+                </Card>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="py-32 text-center bg-white rounded-2xl border-2 border-dashed border-slate-100 flex flex-col items-center gap-4">
+            <div className="h-16 w-16 bg-slate-50 rounded-full flex items-center justify-center text-slate-200">
+              <BookMarked className="h-8 w-8" />
             </div>
-          ) : (
-            <div className="py-32 text-center bg-white rounded-lg border-2 border-dashed border-slate-100 flex flex-col items-center gap-4">
-              <div className="h-16 w-16 bg-slate-50 rounded-full flex items-center justify-center text-slate-200">
-                <BookMarked className="h-8 w-8" />
-              </div>
-              <div className="space-y-1">
-                <p className="text-xs font-bold text-slate-400">No resources found</p>
-                <p className="text-[10px] font-medium text-slate-300 italic">Adjust your discovery parameters and try again.</p>
-              </div>
+            <div className="space-y-1">
+              <p className="text-sm font-bold text-slate-400">No resources found</p>
+              <p className="text-xs font-medium text-slate-300 italic">Adjust your discovery parameters and try again.</p>
             </div>
-          )}
-        </div>
+          </div>
+        )}
       </div>
 
       <Dialog open={reserveDialogOpen} onOpenChange={setReserveDialogOpen}>
-        <DialogContent className="max-w-[400px] p-0 overflow-hidden border-none rounded-lg shadow-2xl animate-in zoom-in-95 duration-300">
+        <DialogContent className="max-w-[400px] p-0 overflow-hidden border-none rounded-2xl shadow-2xl animate-in zoom-in-95 duration-300">
           <div className="bg-primary p-10 text-white text-center space-y-2">
             <BookMarked className="h-12 w-12 mx-auto mb-2 text-accent" />
-            <DialogTitle className="text-2xl font-bold tracking-tight text-white">Confirm hold</DialogTitle>
-            <p className="text-white/60 text-xs font-medium uppercase tracking-widest">Node Lipa authorization</p>
+            <DialogTitle className="text-2xl font-bold tracking-tight text-white">Confirm Hold</DialogTitle>
+            <p className="text-white/60 text-[9px] font-bold uppercase tracking-[0.2em]">Node Lipa Authorization</p>
           </div>
           <div className="p-8 space-y-6">
-            <div className="bg-slate-50 p-6 rounded-lg border border-slate-100 flex items-start gap-4">
+            <div className="bg-slate-50 p-6 rounded-xl border border-slate-100 flex items-start gap-4">
               <AlertCircle className="h-5 w-5 text-primary shrink-0 mt-0.5" />
               <div className="space-y-1">
-                <p className="text-[10px] font-bold text-secondary uppercase tracking-widest">Possession window</p>
+                <p className="text-[10px] font-bold text-secondary uppercase tracking-widest">Possession Window</p>
                 <p className="text-[11px] text-slate-500 leading-relaxed font-medium italic">
                   Present your digital institutional ID at the circulation desk within 24 hours to finalize this transaction.
                 </p>
@@ -283,17 +270,17 @@ export default function CatalogExplorer() {
                <div className="flex justify-between items-center">
                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Verification</span>
                  <span className="text-[11px] font-bold text-emerald-600 flex items-center gap-1.5">
-                   <Library className="h-3 w-3" /> Secure sync
+                   <Library className="h-3 w-3" /> Secure Sync
                  </span>
                </div>
             </div>
 
             <Button 
-              className="w-full h-14 rounded-lg font-bold text-xs uppercase tracking-widest shadow-xl shadow-primary/20 transition-all hover:scale-[1.01] active:scale-[0.98]" 
+              className="w-full h-14 rounded-xl font-bold text-xs uppercase tracking-widest shadow-xl shadow-primary/20 transition-all hover:scale-[1.01] active:scale-[0.98]" 
               onClick={handleConfirmReservation} 
               disabled={isReserving}
             >
-              {isReserving ? <Loader2 className="h-5 w-5 animate-spin" /> : "Authorize reservation"}
+              {isReserving ? <Loader2 className="h-5 w-5 animate-spin" /> : "Authorize Reservation"}
             </Button>
           </div>
         </DialogContent>
