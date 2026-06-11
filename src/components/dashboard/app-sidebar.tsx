@@ -105,7 +105,7 @@ export function AppSidebar() {
             <ShieldCheck className="h-4 w-4" />
           </div>
           <div className="space-y-1">
-            <p className="text-[10px] font-bold text-secondary leading-none">Status: secure</p>
+            <p className="text-[10px] font-bold text-secondary leading-none">Library management system</p>
             <p className="text-[10px] font-medium text-slate-400 leading-relaxed italic">Archival sync verified.</p>
           </div>
         </div>

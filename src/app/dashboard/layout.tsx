@@ -175,7 +175,7 @@ export default function DashboardLayout({
                     </div>
                     <div className="hidden md:flex flex-col items-start text-left">
                       <span className="text-xs font-bold text-secondary truncate max-w-[80px]">
-                        {fullName?.split(' ')[0]}
+                        {fullName}
                       </span>
                     </div>
                     <ChevronDown className="h-3 w-3 text-slate-300" />
@@ -184,8 +184,8 @@ export default function DashboardLayout({
                 <DropdownMenuContent align="end" className="w-56 mt-2 rounded-2xl shadow-xl border-slate-100 p-1">
                   <DropdownMenuLabel className="font-bold text-xs text-slate-400 px-3 py-2 text-center border-b border-slate-50">Identity node</DropdownMenuLabel>
                   <div className="px-3 py-4 flex flex-col items-center border-b border-slate-50 mb-1">
-                    <p className="text-sm font-bold text-secondary text-center leading-tight mb-1">{fullName?.toUpperCase()}</p>
-                    <p className="text-xs font-medium text-slate-400 text-center lowercase">{user.email?.toLowerCase()}</p>
+                    <p className="text-sm font-bold text-secondary text-center leading-tight mb-1">{fullName}</p>
+                    <p className="text-xs font-medium text-slate-400 text-center lowercase">{user.email}</p>
                   </div>
                   <Link href="/dashboard/profile">
                     <DropdownMenuItem className="cursor-pointer font-bold text-xs py-2.5 px-3 rounded-xl hover:bg-slate-50 gap-3 mb-1">
