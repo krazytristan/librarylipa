@@ -45,7 +45,7 @@ export default function AdminDashboard() {
 
   const { data: profile, loading: profileLoading } = useDoc<any>(userRef);
 
-  // Stats Queries
+  // Live Stats Queries
   const usersQuery = useMemo(() => db ? query(collection(db, "users")) : null, [db]);
   const catalogQuery = useMemo(() => db ? query(collection(db, "catalog")) : null, [db]);
   const loansQuery = useMemo(() => db ? query(collection(db, "circulation")) : null, [db]);

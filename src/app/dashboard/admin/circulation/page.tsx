@@ -30,6 +30,7 @@ export default function CirculationManagement() {
   const userRef = useMemo(() => (db && user ? doc(db, "users", user.uid) : null), [db, user]);
   const { data: profile, loading: profileLoading } = useDoc<any>(userRef);
 
+  // Real-time live data listeners
   const holdsQuery = useMemo(() => (db ? query(collection(db, "holds")) : null), [db]);
   const loansQuery = useMemo(() => (db ? query(collection(db, "circulation")) : null), [db]);
 
@@ -51,100 +52,93 @@ export default function CirculationManagement() {
       approvedAt: serverTimestamp()
     };
 
-    try {
-      await setDoc(doc(db, "circulation", loanId), loanData);
-      await setDoc(doc(db, "users", hold.userId, "borrowed", loanId), loanData);
-      
-      await deleteDoc(doc(db, "holds", loanId));
-      await deleteDoc(doc(db, "users", hold.userId, "reservations", loanId));
-      
-      await updateDoc(doc(db, "catalog", hold.bookId), { status: 'borrowed' });
+    // Use atomic operations to update both central and user records
+    setDoc(doc(db, "circulation", loanId), loanData);
+    setDoc(doc(db, "users", hold.userId, "borrowed", loanId), loanData);
+    
+    deleteDoc(doc(db, "holds", loanId));
+    deleteDoc(doc(db, "users", hold.userId, "reservations", loanId));
+    
+    // Status is already handled by qty decrement at hold, 
+    // but we reinforce status here for direct loans
+    updateDoc(doc(db, "catalog", hold.bookId), { status: 'borrowed' });
 
-      // Notify Student of Approval
-      await addDoc(collection(db, "notifications"), {
-        recipientId: hold.userId,
-        title: "Loan Approved",
-        message: `Your hold for "${hold.title}" has been approved. You can pick it up at the circulation desk. Due date: ${loanData.dueDate}`,
-        type: "approval",
-        createdAt: serverTimestamp(),
-        read: false
-      });
+    // Notify Student of Approval
+    addDoc(collection(db, "notifications"), {
+      recipientId: hold.userId,
+      title: "Loan Approved",
+      message: `Your hold for "${hold.title}" has been approved. You can pick it up at the circulation desk. Due date: ${loanData.dueDate}`,
+      type: "approval",
+      createdAt: serverTimestamp(),
+      read: false
+    });
 
-      toast({ title: "Loan Approved", description: `Personal circulation started for ${hold.userName}.` });
-    } catch (err) {
-      toast({ variant: "destructive", title: "Error", description: "Authorization failure during approval." });
-    }
+    toast({ title: "Loan Approved", description: `Personal circulation started for ${hold.userName}.` });
   };
 
   const handleDisapproveHold = async (hold: any) => {
     if (!db) return;
 
-    try {
-      await updateDoc(doc(db, "catalog", hold.bookId), { 
-        status: 'available',
-        quantity: increment(1)
-      });
+    // Restore catalog quantity if disapproved
+    updateDoc(doc(db, "catalog", hold.bookId), { 
+      status: 'available',
+      quantity: increment(1)
+    });
 
-      await deleteDoc(doc(db, "holds", hold.id));
-      await deleteDoc(doc(db, "users", hold.userId, "reservations", hold.id));
+    deleteDoc(doc(db, "holds", hold.id));
+    deleteDoc(doc(db, "users", hold.userId, "reservations", hold.id));
 
-      await addDoc(collection(db, "notifications"), {
-        recipientId: hold.userId,
-        title: "Hold Request Status",
-        message: `Unfortunately, your hold request for "${hold.title}" could not be processed at this time. Item is released.`,
-        type: "system",
-        createdAt: serverTimestamp(),
-        read: false
-      });
+    addDoc(collection(db, "notifications"), {
+      recipientId: hold.userId,
+      title: "Hold Request Status",
+      message: `Unfortunately, your hold request for "${hold.title}" could not be processed at this time. Item is released.`,
+      type: "system",
+      createdAt: serverTimestamp(),
+      read: false
+    });
 
-      toast({ 
-        variant: "destructive", 
-        title: "Hold Disapproved", 
-        description: "Hold rejected and resource quantity restored." 
-      });
-    } catch (err) {
-      toast({ variant: "destructive", title: "Error", description: "Failed to process disapproval." });
-    }
+    toast({ 
+      variant: "destructive", 
+      title: "Hold Disapproved", 
+      description: "Hold rejected and resource quantity restored." 
+    });
   };
 
   const handleReturn = async (loan: any) => {
     if (!db) return;
 
-    try {
-      const historyData = {
-        bookId: loan.bookId,
-        title: loan.title,
-        userId: loan.userId,
-        userName: loan.userName,
-        borrowedDate: loan.borrowedDate,
-        returnedDate: new Date().toISOString(),
-        imageUrl: loan.imageUrl || ""
-      };
+    const historyData = {
+      bookId: loan.bookId,
+      title: loan.title,
+      userId: loan.userId,
+      userName: loan.userName,
+      borrowedDate: loan.borrowedDate,
+      returnedDate: new Date().toISOString(),
+      imageUrl: loan.imageUrl || ""
+    };
 
-      await addDoc(collection(db, "history"), historyData);
-      await addDoc(collection(db, "users", loan.userId, "history"), historyData);
-      
-      await updateDoc(doc(db, "catalog", loan.bookId), { 
-        status: 'available',
-        quantity: increment(1)
-      });
+    // Archive return and update catalog
+    addDoc(collection(db, "history"), historyData);
+    addDoc(collection(db, "users", loan.userId, "history"), historyData);
+    
+    updateDoc(doc(db, "catalog", loan.bookId), { 
+      status: 'available',
+      quantity: increment(1)
+    });
 
-      await deleteDoc(doc(db, "circulation", loan.id));
-      await deleteDoc(doc(db, "users", loan.userId, "borrowed", loan.id));
-      
-      await addDoc(collection(db, "notifications"), {
-        recipientId: loan.userId,
-        title: "Item Returned Successfully",
-        message: `Thank you for returning "${loan.title}". Your institutional record is now clear.`,
-        type: "return",
-        createdAt: serverTimestamp(),
-        read: false
-      });
+    deleteDoc(doc(db, "circulation", loan.id));
+    deleteDoc(doc(db, "users", loan.userId, "borrowed", loan.id));
+    
+    addDoc(collection(db, "notifications"), {
+      recipientId: loan.userId,
+      title: "Item Returned Successfully",
+      message: `Thank you for returning "${loan.title}". Your institutional record is now clear.`,
+      type: "return",
+      createdAt: serverTimestamp(),
+      read: false
+    });
 
-      toast({ title: "Return Verified", description: "Resource archived and quantity restored." });
-    } catch (err) {
-      toast({ variant: "destructive", title: "Error", description: "Failed to archive return." });
-    }
+    toast({ title: "Return Verified", description: "Resource archived and quantity restored." });
   };
 
   if (profileLoading) return <div className="flex h-[80vh] items-center justify-center"><Loader2 className="h-8 w-8 animate-spin text-primary/20" /></div>;

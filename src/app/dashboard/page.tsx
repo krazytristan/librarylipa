@@ -35,6 +35,7 @@ export default function DashboardPage() {
     }
   }, [profile, profileLoading, user, router]);
 
+  // Live collections for Student Dashboard
   const borrowedQuery = useMemo(() => {
     if (!db || !user) return null;
     return query(collection(db, "users", user.uid, "borrowed"));
