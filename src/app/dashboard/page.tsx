@@ -103,10 +103,30 @@ export default function DashboardPage() {
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-        <MetricNode title="Active circulation" value={borrowedItems?.length || 0} icon={<Clock className="h-4 w-4" />} color="bg-slate-50" />
-        <MetricNode title="Hold registry" value={reservations?.length || 0} icon={<Bookmark className="h-4 w-4" />} color="bg-slate-50" />
-        <MetricNode title="Bibliography nodes" value={citations?.length || 0} icon={<Quote className="h-4 w-4" />} color="bg-slate-50" />
-        <MetricNode title="Network synchronization" value="Online" icon={<ShieldCheck className="h-4 w-4" />} color="bg-slate-50" />
+        <MetricNode 
+          title="Active circulation" 
+          value={borrowedItems?.length || 0} 
+          icon={<Clock className="h-4 w-4" />} 
+          color="bg-red-50/50 border-red-100/30 text-red-700" 
+        />
+        <MetricNode 
+          title="Hold registry" 
+          value={reservations?.length || 0} 
+          icon={<Bookmark className="h-4 w-4" />} 
+          color="bg-amber-50/50 border-amber-100/30 text-amber-700" 
+        />
+        <MetricNode 
+          title="Bibliography nodes" 
+          value={citations?.length || 0} 
+          icon={<Quote className="h-4 w-4" />} 
+          color="bg-blue-50/50 border-blue-100/30 text-blue-700" 
+        />
+        <MetricNode 
+          title="Network synchronization" 
+          value="Online" 
+          icon={<ShieldCheck className="h-4 w-4" />} 
+          color="bg-emerald-50/50 border-emerald-100/30 text-emerald-700" 
+        />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
@@ -124,7 +144,7 @@ export default function DashboardPage() {
               </div>
               <Link href="/dashboard/ai-discovery" className="block pt-2">
                 <Button className="w-full h-14 bg-accent text-secondary hover:bg-white transition-all font-bold text-[10px] tracking-widest rounded-xl shadow-xl shadow-accent/20 border-none">
-                  Initialize Discovery
+                  Initialize discovery
                 </Button>
               </Link>
             </div>
@@ -136,7 +156,7 @@ export default function DashboardPage() {
           <Card className="border-none shadow-sm rounded-2xl overflow-hidden bg-white">
             <CardHeader className="p-8 border-b border-slate-50 flex flex-row items-center justify-between">
               <div className="space-y-1">
-                <CardTitle className="text-xs font-bold tracking-wider text-secondary">Circulation Ledger</CardTitle>
+                <CardTitle className="text-xs font-bold tracking-wider text-secondary">Circulation ledger</CardTitle>
                 <CardDescription className="text-[10px] font-medium text-slate-400">Institutional possession tracking.</CardDescription>
               </div>
               <Activity className="h-4 w-4 text-slate-100" />
@@ -254,10 +274,10 @@ export default function DashboardPage() {
 
 function MetricNode({ title, value, icon, color }: { title: string, value: string | number, icon: React.ReactNode, color: string }) {
   return (
-    <Card className={`border-none shadow-sm rounded-2xl ${color} border border-slate-100/30 overflow-hidden group hover:shadow-lg transition-all duration-500`}>
+    <Card className={`border-none shadow-sm rounded-2xl ${color} border overflow-hidden group hover:shadow-lg transition-all duration-500`}>
       <CardContent className="p-8">
         <div className="flex items-center justify-between mb-6">
-          <div className="p-3.5 rounded-lg bg-white text-slate-400 group-hover:text-primary transition-all shadow-sm">
+          <div className="p-3.5 rounded-lg bg-white/60 text-slate-400 group-hover:text-primary transition-all shadow-sm">
             {icon}
           </div>
           <p className="text-[9px] font-bold text-slate-400 tracking-wider">{title}</p>
