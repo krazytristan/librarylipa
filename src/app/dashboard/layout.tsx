@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useEffect, useState, useMemo } from 'react';
@@ -7,7 +6,7 @@ import Link from 'next/link';
 import { useUser, useAuth, useFirestore, useDoc, useCollection } from '@/firebase';
 import { SidebarProvider, SidebarInset, SidebarTrigger } from '@/components/ui/sidebar';
 import { AppSidebar } from '@/components/dashboard/app-sidebar';
-import { Bell, User, Loader2, ShieldCheck, LogOut, ChevronDown, Info, Calendar, Sparkles, BookMarked, RotateCcw } from 'lucide-react';
+import { Bell, User, Loader2, ShieldCheck, LogOut, ChevronDown, BookMarked, RotateCcw, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { signOut } from 'firebase/auth';
 import { doc, query, collection, where, orderBy, limit } from 'firebase/firestore';
@@ -47,14 +46,16 @@ export default function DashboardLayout({
 
   const { data: profile, loading: profileLoading } = useDoc<any>(userRef);
 
-  // Live Notifications for Popover
   const notificationsQuery = useMemo(() => {
     if (!db || !user || !profile) return null;
-    const isStaff = profile.role === 'admin' || profile.role === 'librarian' || user.email === 'admin@ama.edu.ph';
+    const isStaff = profile.role === 'admin' || profile.role === 'librarian' || user.email?.toLowerCase() === 'admin@ama.edu.ph';
+    
+    // Using a list for 'in' query. For staff, include 'staff' channel.
+    const recipients = isStaff ? ["staff", user.uid] : [user.uid];
     
     return query(
       collection(db, "notifications"),
-      where("recipientId", "in", isStaff ? ["staff", user.uid] : [user.uid]),
+      where("recipientId", "in", recipients),
       orderBy("createdAt", "desc"),
       limit(5)
     );
@@ -86,7 +87,7 @@ export default function DashboardLayout({
 
   if (!user) return null;
 
-  const displayRole = profileLoading ? 'Loading...' : (profile?.role || (user.email === 'admin@ama.edu.ph' ? 'admin' : 'student'));
+  const displayRole = profileLoading ? 'Loading...' : (profile?.role || (user.email?.toLowerCase() === 'admin@ama.edu.ph' ? 'admin' : 'student'));
   const fullName = profile?.displayName || user.displayName || user.email;
 
   const formatTime = (timestamp: any) => {

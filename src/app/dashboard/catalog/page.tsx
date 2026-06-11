@@ -46,7 +46,6 @@ export default function CatalogExplorer() {
 
   const { data: catalog, loading } = useCollection<any>(catalogQuery);
 
-  // Fetch user's current holdings to prevent double-reservation
   const userReservationsQuery = useMemo(() => {
     if (!db || !user) return null;
     return query(collection(db, "users", user.uid, "reservations"));
@@ -84,7 +83,7 @@ export default function CatalogExplorer() {
       bookId: selectedBook.id,
       title: selectedBook.title,
       userId: user.uid,
-      userName: user.displayName || "Student",
+      userName: profile?.displayName || user.displayName || "Student",
       userEmail: user.email,
       reservationDate: reservationDate,
       requestedPickupTime: reservationTime,
@@ -106,10 +105,11 @@ export default function CatalogExplorer() {
         quantity: increment(-1)
       });
 
+      // Notify Staff (Librarians/Admins)
       await addDoc(collection(db, "notifications"), {
         recipientId: 'staff',
-        title: "New Resource Hold",
-        message: `${user.displayName || 'A student'} has requested a hold for "${selectedBook.title}".`,
+        title: "New Hold Request",
+        message: `${reservationData.userName} has requested a hold for "${selectedBook.title}". Check circulation queue.`,
         type: "reservation",
         createdAt: serverTimestamp(),
         read: false
@@ -117,7 +117,7 @@ export default function CatalogExplorer() {
 
       toast({
         title: "Resource Reserved",
-        description: `Your request for ${selectedBook.title} on ${reservationDate} at ${reservationTime} has been logged.`
+        description: `Your hold for ${selectedBook.title} has been logged for institutional processing.`
       });
       setReserveDialogOpen(false);
     } catch (err) {
@@ -139,7 +139,7 @@ export default function CatalogExplorer() {
       <div className="flex flex-col items-center justify-center h-[80vh] text-center px-6">
         <Lock className="h-12 w-12 text-primary opacity-20 mb-4" />
         <h2 className="text-2xl font-bold text-primary tracking-tight">Student Only Access</h2>
-        <p className="text-slate-400 text-sm font-medium">The Global Catalog Explorer is intended for student research and resource discovery. Please use the Inventory Control dashboard for catalog management.</p>
+        <p className="text-slate-400 text-sm font-medium">The Catalog Explorer is restricted to students. Staff should use Inventory Control.</p>
         <div className="mt-6 flex gap-4">
           <Button asChild variant="outline" className="rounded-lg h-11 px-6 font-bold uppercase text-[10px] tracking-widest border-primary text-primary hover:bg-primary hover:text-white">
             <a href="/dashboard/admin/inventory">Inventory Control</a>
@@ -307,17 +307,6 @@ export default function CatalogExplorer() {
                 />
               </div>
             </div>
-            {selectedBook && (
-              <div className="bg-primary/5 p-4 rounded-lg border border-primary/10 flex items-center gap-3">
-                <div className="relative h-12 w-8 shrink-0 rounded overflow-hidden">
-                  <Image src={selectedBook.imageUrl || defaultBookCover} alt={selectedBook.title} fill className="object-cover" />
-                </div>
-                <div>
-                  <p className="text-xs font-bold text-primary truncate max-w-[200px]">{selectedBook.title}</p>
-                  <p className="text-[10px] font-medium text-slate-500">{selectedBook.author}</p>
-                </div>
-              </div>
-            )}
           </div>
           <DialogFooter>
             <Button 

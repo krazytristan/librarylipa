@@ -1,22 +1,17 @@
-
 'use client';
 
 import { useMemo } from 'react';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { 
   Bell, 
-  Calendar, 
-  Info, 
   Sparkles, 
-  Clock, 
-  Filter,
-  CheckCircle2,
-  ArrowLeft,
-  Loader2,
-  BookMarked,
-  RotateCcw
+  CheckCircle2, 
+  ArrowLeft, 
+  Loader2, 
+  BookMarked, 
+  RotateCcw 
 } from "lucide-react";
 import Link from "next/link";
 import { useUser, useFirestore, useCollection, useDoc } from "@/firebase";
@@ -31,23 +26,14 @@ export default function NotificationsPage() {
 
   const notificationsQuery = useMemo(() => {
     if (!db || !user || !profile) return null;
-    const isStaff = profile.role === 'admin' || profile.role === 'librarian' || user.email === 'admin@ama.edu.ph';
+    const isStaff = profile.role === 'admin' || profile.role === 'librarian' || user.email?.toLowerCase() === 'admin@ama.edu.ph';
+    const recipients = isStaff ? ["staff", user.uid] : [user.uid];
     
-    if (isStaff) {
-      // Staff see all staff-targeted and general system notifications
-      return query(
-        collection(db, "notifications"),
-        where("recipientId", "in", ["staff", user.uid]),
-        orderBy("createdAt", "desc")
-      );
-    } else {
-      // Students see only their targeted notifications
-      return query(
-        collection(db, "notifications"),
-        where("recipientId", "==", user.uid),
-        orderBy("createdAt", "desc")
-      );
-    }
+    return query(
+      collection(db, "notifications"),
+      where("recipientId", "in", recipients),
+      orderBy("createdAt", "desc")
+    );
   }, [db, user, profile]);
 
   const { data: notifications, loading } = useCollection<any>(notificationsQuery);
@@ -79,11 +65,9 @@ export default function NotificationsPage() {
     const diff = now.getTime() - date.getTime();
     const minutes = Math.floor(diff / 60000);
     const hours = Math.floor(minutes / 60);
-    const days = Math.floor(hours / 24);
-
     if (minutes < 60) return `${minutes}m ago`;
     if (hours < 24) return `${hours}h ago`;
-    return `${days}d ago`;
+    return date.toLocaleDateString();
   };
 
   const handleMarkAllRead = async () => {
@@ -157,12 +141,6 @@ export default function NotificationsPage() {
           </div>
         )}
       </div>
-
-      {notifications && notifications.length > 0 && (
-        <div className="text-center py-8">
-          <p className="text-[10px] font-bold text-slate-300 uppercase tracking-widest">End of Recent Archives</p>
-        </div>
-      )}
     </div>
   );
 }
