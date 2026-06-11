@@ -10,6 +10,7 @@ import Image from "next/image";
 import { useUser, useFirestore, useCollection, useDoc } from "@/firebase";
 import { collection, query, doc, where, orderBy, limit } from "firebase/firestore";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
+import { Badge } from "@/components/ui/badge";
 
 export default function DashboardPage() {
   const { user, loading: userLoading } = useUser();
@@ -92,7 +93,7 @@ export default function DashboardPage() {
   };
 
   return (
-    <div className="space-y-10 animate-in fade-in duration-700 font-sans">
+    <div className="space-y-8 animate-in fade-in duration-700 font-sans">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div className="space-y-1">
           <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Student Feed</h1>
@@ -102,14 +103,14 @@ export default function DashboardPage() {
         </div>
         <div className="flex gap-4">
           <Link href="/dashboard/catalog">
-            <Button className="h-11 px-6 gap-2 font-bold shadow-lg shadow-primary/20 bg-primary rounded-lg text-[10px] uppercase tracking-widest">
+            <Button className="h-11 px-6 gap-2 font-bold shadow-lg shadow-primary/10 bg-primary rounded-lg text-[10px] uppercase tracking-widest">
               <Search className="h-4 w-4" /> Explore Catalog
             </Button>
           </Link>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard title="Active Loans" value={borrowedItems?.length.toString() || "0"} icon={<Clock className="h-4 w-4" />} trend="Current" />
         <StatCard title="Reservations" value={reservations?.length.toString() || "0"} icon={<Calendar className="h-4 w-4" />} trend="Queue" />
         <StatCard title="Account Status" value="Good" icon={<ShieldCheck className="h-4 w-4" />} trend="Verified" isGood />
@@ -118,7 +119,7 @@ export default function DashboardPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <div className="lg:col-span-2 space-y-8">
-          <Card className="border-none shadow-xl bg-white overflow-hidden rounded-lg">
+          <Card className="border-none shadow-sm bg-white overflow-hidden rounded-lg">
             <CardHeader className="flex flex-row items-center justify-between pb-4 border-b border-slate-50 px-6 pt-6">
               <div>
                 <CardTitle className="text-lg font-bold tracking-tight text-slate-800">Current Borrowings</CardTitle>
@@ -171,7 +172,7 @@ export default function DashboardPage() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <Link href="/dashboard/catalog" className="group">
-              <Card className="h-full border-none shadow-lg hover:shadow-primary/5 transition-all duration-300 bg-white relative overflow-hidden p-2 rounded-lg">
+              <Card className="h-full border-none shadow-sm hover:shadow-primary/5 transition-all duration-300 bg-white relative overflow-hidden p-2 rounded-lg">
                 <div className="absolute top-0 right-0 p-6 opacity-[0.03] group-hover:opacity-10 transition-opacity">
                    <Search className="h-16 w-16 text-primary" />
                 </div>
@@ -182,7 +183,7 @@ export default function DashboardPage() {
               </Card>
             </Link>
             <Link href="/dashboard/ai-discovery" className="group">
-              <Card className="h-full border-none shadow-lg hover:shadow-primary/20 transition-all duration-300 bg-primary text-white relative overflow-hidden p-2 rounded-lg">
+              <Card className="h-full border-none shadow-sm hover:shadow-primary/20 transition-all duration-300 bg-primary text-white relative overflow-hidden p-2 rounded-lg">
                 <div className="absolute top-0 right-0 p-6 opacity-10 group-hover:opacity-20 transition-opacity">
                    <Sparkles className="h-16 w-16" />
                 </div>
@@ -196,7 +197,7 @@ export default function DashboardPage() {
         </div>
 
         <div className="space-y-8">
-          <Card className="border-none shadow-xl bg-white overflow-hidden rounded-lg">
+          <Card className="border-none shadow-sm bg-white overflow-hidden rounded-lg">
             <CardHeader className="bg-slate-50/50 border-b border-slate-100 px-6 py-4">
               <CardTitle className="flex items-center gap-3 text-primary text-[11px] font-bold uppercase tracking-widest">
                 <Bell className="h-4 w-4" />
@@ -229,7 +230,7 @@ export default function DashboardPage() {
             </CardContent>
           </Card>
           
-          <Card className="border-none shadow-xl bg-secondary text-white rounded-lg p-8 relative overflow-hidden">
+          <Card className="border-none shadow-sm bg-secondary text-white rounded-lg p-8 relative overflow-hidden">
             <CardContent className="p-0 space-y-4 relative z-10">
               <div className="bg-accent h-10 w-10 rounded-lg flex items-center justify-center text-secondary shadow-lg shadow-accent/20">
                 <ShieldCheck className="h-5 w-5" />
@@ -253,13 +254,13 @@ export default function DashboardPage() {
 
 function StatCard({ title, value, icon, trend, isGood }: { title: string, value: string, icon: React.ReactNode, trend: string, isGood?: boolean }) {
   return (
-    <Card className="border-none shadow-lg bg-white overflow-hidden group hover:shadow-primary/5 transition-all duration-300 rounded-lg">
+    <Card className="border-none shadow-sm bg-white overflow-hidden group hover:shadow-primary/5 transition-all duration-300 rounded-lg">
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 px-6 pt-6">
         <CardTitle className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{title}</CardTitle>
         <div className="p-2 bg-slate-50 rounded-lg text-primary group-hover:bg-primary group-hover:text-white transition-all duration-300">{icon}</div>
       </CardHeader>
       <CardContent className="px-6 pb-6">
-        <div className="text-2xl font-bold text-slate-900 tracking-tight">{value}</div>
+        <div className="text-xl font-bold text-slate-900 tracking-tight">{value}</div>
         <p className={`text-[9px] font-bold mt-2 uppercase tracking-widest ${isGood ? 'text-green-600' : 'text-slate-400'}`}>
           {trend} Status
         </p>
