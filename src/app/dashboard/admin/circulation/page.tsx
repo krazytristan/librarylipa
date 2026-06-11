@@ -7,14 +7,12 @@ import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { 
-  ClipboardCheck, 
   Clock, 
   Users, 
   CheckCircle2, 
   XCircle, 
   Loader2,
   Lock,
-  BookOpen,
   RotateCcw
 } from "lucide-react";
 import { useFirestore, useCollection, useUser, useDoc } from "@/firebase";
@@ -25,207 +23,70 @@ export default function CirculationManagement() {
   const { user } = useUser();
   const db = useFirestore();
   const { toast } = useToast();
-  const [activeTab, setActiveTab] = useState("holds");
 
   const userRef = useMemo(() => (db && user ? doc(db, "users", user.uid) : null), [db, user]);
   const { data: profile, loading: profileLoading } = useDoc<any>(userRef);
 
-  // Real-time live data listeners
-  const holdsQuery = useMemo(() => (db ? query(collection(db, "holds")) : null), [db]);
-  const loansQuery = useMemo(() => (db ? query(collection(db, "circulation")) : null), [db]);
+  const holdsQuery = useMemo(() => db ? query(collection(db, "holds")) : null, [db]);
+  const loansQuery = useMemo(() => db ? query(collection(db, "circulation")) : null, [db]);
 
   const { data: holds, loading: holdsLoading } = useCollection<any>(holdsQuery);
   const { data: loans, loading: loansLoading } = useCollection<any>(loansQuery);
 
   const handleApproveHold = async (hold: any) => {
     if (!db) return;
-    
-    const dueDate = new Date();
-    dueDate.setDate(dueDate.getDate() + 14);
-
-    const loanId = hold.id;
-    const loanData = {
-      ...hold,
-      borrowedDate: new Date().toISOString().split('T')[0],
-      dueDate: dueDate.toISOString().split('T')[0],
-      status: 'borrowed',
-      approvedAt: serverTimestamp()
-    };
-
-    // Use atomic operations to update both central and user records
-    setDoc(doc(db, "circulation", loanId), loanData);
-    setDoc(doc(db, "users", hold.userId, "borrowed", loanId), loanData);
-    
-    deleteDoc(doc(db, "holds", loanId));
-    deleteDoc(doc(db, "users", hold.userId, "reservations", loanId));
-    
-    // Status is already handled by qty decrement at hold, 
-    // but we reinforce status here for direct loans
-    updateDoc(doc(db, "catalog", hold.bookId), { status: 'borrowed' });
-
-    // Notify Student of Approval
-    addDoc(collection(db, "notifications"), {
-      recipientId: hold.userId,
-      title: "Loan Approved",
-      message: `Your hold for "${hold.title}" has been approved. You can pick it up at the circulation desk. Due date: ${loanData.dueDate}`,
-      type: "approval",
-      createdAt: serverTimestamp(),
-      read: false
-    });
-
-    toast({ title: "Loan Approved", description: `Personal circulation started for ${hold.userName}.` });
+    const dueDate = new Date(); dueDate.setDate(dueDate.getDate() + 14);
+    const loanData = { ...hold, borrowedDate: new Date().toISOString().split('T')[0], dueDate: dueDate.toISOString().split('T')[0], status: 'borrowed', approvedAt: serverTimestamp() };
+    setDoc(doc(db, "circulation", hold.id), loanData);
+    setDoc(doc(db, "users", hold.userId, "borrowed", hold.id), loanData);
+    deleteDoc(doc(db, "holds", hold.id));
+    deleteDoc(doc(db, "users", hold.userId, "reservations", hold.id));
+    addDoc(collection(db, "notifications"), { recipientId: hold.userId, title: "Loan Approved", message: `Your request for "${hold.title}" is ready.`, type: "approval", createdAt: serverTimestamp(), read: false });
+    toast({ title: "Approved" });
   };
 
   const handleDisapproveHold = async (hold: any) => {
     if (!db) return;
-
-    // Restore catalog quantity if disapproved
-    updateDoc(doc(db, "catalog", hold.bookId), { 
-      status: 'available',
-      quantity: increment(1)
-    });
-
+    updateDoc(doc(db, "catalog", hold.bookId), { status: 'available', quantity: increment(1) });
     deleteDoc(doc(db, "holds", hold.id));
     deleteDoc(doc(db, "users", hold.userId, "reservations", hold.id));
-
-    addDoc(collection(db, "notifications"), {
-      recipientId: hold.userId,
-      title: "Hold Request Status",
-      message: `Unfortunately, your hold request for "${hold.title}" could not be processed at this time. Item is released.`,
-      type: "system",
-      createdAt: serverTimestamp(),
-      read: false
-    });
-
-    toast({ 
-      variant: "destructive", 
-      title: "Hold Disapproved", 
-      description: "Hold rejected and resource quantity restored." 
-    });
+    toast({ variant: "destructive", title: "Disapproved" });
   };
 
   const handleReturn = async (loan: any) => {
     if (!db) return;
-
-    const historyData = {
-      bookId: loan.bookId,
-      title: loan.title,
-      userId: loan.userId,
-      userName: loan.userName,
-      borrowedDate: loan.borrowedDate,
-      returnedDate: new Date().toISOString(),
-      imageUrl: loan.imageUrl || ""
-    };
-
-    // Archive return and update catalog
+    const historyData = { ...loan, returnedDate: new Date().toISOString() };
     addDoc(collection(db, "history"), historyData);
     addDoc(collection(db, "users", loan.userId, "history"), historyData);
-    
-    updateDoc(doc(db, "catalog", loan.bookId), { 
-      status: 'available',
-      quantity: increment(1)
-    });
-
+    updateDoc(doc(db, "catalog", loan.bookId), { status: 'available', quantity: increment(1) });
     deleteDoc(doc(db, "circulation", loan.id));
     deleteDoc(doc(db, "users", loan.userId, "borrowed", loan.id));
-    
-    addDoc(collection(db, "notifications"), {
-      recipientId: loan.userId,
-      title: "Item Returned Successfully",
-      message: `Thank you for returning "${loan.title}". Your institutional record is now clear.`,
-      type: "return",
-      createdAt: serverTimestamp(),
-      read: false
-    });
-
-    toast({ title: "Return Verified", description: "Resource archived and quantity restored." });
+    toast({ title: "Returned" });
   };
 
-  if (profileLoading) return <div className="flex h-[80vh] items-center justify-center"><Loader2 className="h-8 w-8 animate-spin text-primary/20" /></div>;
+  if (profileLoading) return <div className="flex h-[80vh] items-center justify-center"><Loader2 className="animate-spin h-8 w-8 opacity-20" /></div>;
 
   const isStaff = profile?.role === 'admin' || profile?.role === 'librarian' || user?.email?.toLowerCase() === 'admin@ama.edu.ph';
-  if (!isStaff) return (
-    <div className="flex flex-col items-center justify-center h-[80vh] text-center px-6">
-      <Lock className="h-12 w-12 text-primary opacity-20 mb-4" />
-      <h2 className="text-2xl font-bold text-primary">Access Denied</h2>
-      <p className="text-slate-400 text-sm">Circulation control is restricted to staff.</p>
-    </div>
-  );
+  if (!isStaff) return <div className="flex flex-col items-center justify-center h-[80vh] text-center px-6"><Lock className="h-12 w-12 text-primary opacity-20 mb-4" /><h2 className="text-2xl font-bold text-primary">Access Denied</h2></div>;
 
   return (
-    <div className="space-y-8 animate-in fade-in duration-500 font-sans">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-bold text-primary tracking-tight">Circulation Control</h1>
-          <p className="text-muted-foreground font-medium text-sm">Verify student holds and manage institutional loans.</p>
-        </div>
-      </div>
+    <div className="space-y-8 animate-in fade-in duration-500 font-sans max-w-7xl mx-auto">
+      <div><h1 className="text-2xl font-bold text-primary tracking-tight">Circulation Management</h1><p className="text-muted-foreground font-medium text-xs">Verify holds and manage active loans.</p></div>
 
-      <Tabs defaultValue="holds" className="w-full" onValueChange={setActiveTab}>
-        <TabsList className="grid w-full md:w-[450px] grid-cols-2 mb-8 h-12 bg-slate-100 p-1 rounded-lg">
-          <TabsTrigger value="holds" className="font-bold text-[10px] uppercase tracking-widest rounded-md">
-            Pending Holds ({holds?.length || 0})
-          </TabsTrigger>
-          <TabsTrigger value="loans" className="font-bold text-[10px] uppercase tracking-widest rounded-md">
-            Active Loans ({loans?.length || 0})
-          </TabsTrigger>
-        </TabsList>
+      <Tabs defaultValue="holds" className="w-full">
+        <TabsList className="grid w-full md:w-[400px] grid-cols-2 mb-8 h-12 bg-slate-100 p-1 rounded-lg"><TabsTrigger value="holds" className="font-bold text-[10px] uppercase">Pending ({holds?.length || 0})</TabsTrigger><TabsTrigger value="loans" className="font-bold text-[10px] uppercase">Loans ({loans?.length || 0})</TabsTrigger></TabsList>
 
         <TabsContent value="holds">
-          <Card className="border-none shadow-xl rounded-lg overflow-hidden bg-white">
-            <CardHeader className="bg-slate-50/50 border-b border-slate-100 px-6 py-5">
-              <CardTitle className="text-sm font-bold flex items-center gap-2 text-primary">
-                <Clock className="h-4 w-4" /> Pending Verification Queue
-              </CardTitle>
-            </CardHeader>
+          <Card className="border-none shadow-sm rounded-lg overflow-hidden">
             <CardContent className="p-0">
               <Table>
-                <TableHeader className="bg-slate-50/30">
-                  <TableRow>
-                    <TableHead className="font-bold text-[10px] uppercase tracking-widest pl-6">Student</TableHead>
-                    <TableHead className="font-bold text-[10px] uppercase tracking-widest">Resource</TableHead>
-                    <TableHead className="font-bold text-[10px] uppercase tracking-widest text-center">Pickup</TableHead>
-                    <TableHead className="text-right pr-6 font-bold text-[10px] uppercase tracking-widest">Decision</TableHead>
-                  </TableRow>
-                </TableHeader>
+                <TableHeader className="bg-slate-50/30"><TableRow><TableHead className="font-bold text-[10px] uppercase pl-6">Student</TableHead><TableHead className="font-bold text-[10px] uppercase">Resource</TableHead><TableHead className="text-right pr-6 font-bold text-[10px] uppercase">Action</TableHead></TableRow></TableHeader>
                 <TableBody>
-                  {holdsLoading ? (
-                    <TableRow><TableCell colSpan={4} className="text-center py-12"><Loader2 className="h-8 w-8 animate-spin mx-auto text-primary/20" /></TableCell></TableRow>
-                  ) : holds?.length === 0 ? (
-                    <TableRow><TableCell colSpan={4} className="text-center py-12 text-slate-300 font-bold uppercase text-[10px] tracking-widest italic">No pending holds.</TableCell></TableRow>
-                  ) : holds?.map((hold) => (
-                    <TableRow key={hold.id} className="hover:bg-slate-50/50 border-slate-50">
-                      <TableCell className="pl-6 py-4">
-                        <div className="flex flex-col">
-                          <span className="font-bold text-primary">{hold.userName}</span>
-                          <span className="text-[10px] font-mono text-slate-400">{hold.userEmail}</span>
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        <span className="font-bold text-slate-700">{hold.title}</span>
-                      </TableCell>
-                      <TableCell className="text-center">
-                        <Badge variant="outline" className="font-bold text-[10px] text-slate-600 rounded-sm">{hold.reservationDate}</Badge>
-                      </TableCell>
-                      <TableCell className="text-right pr-6">
-                        <div className="flex items-center justify-end gap-2">
-                          <Button 
-                            size="sm" 
-                            variant="outline"
-                            onClick={() => handleDisapproveHold(hold)} 
-                            className="font-bold text-[10px] uppercase tracking-widest h-9 border-destructive text-destructive hover:bg-destructive hover:text-white rounded-lg"
-                          >
-                            <XCircle className="h-3 w-3" /> Disapprove
-                          </Button>
-                          <Button 
-                            size="sm" 
-                            onClick={() => handleApproveHold(hold)} 
-                            className="font-bold text-[10px] uppercase tracking-widest h-9 bg-green-600 hover:bg-green-700 rounded-lg"
-                          >
-                            <CheckCircle2 className="h-3 w-3" /> Approve
-                          </Button>
-                        </div>
-                      </TableCell>
+                  {holdsLoading ? <TableRow><TableCell colSpan={3} className="text-center py-12"><Loader2 className="animate-spin h-6 w-6 mx-auto opacity-10" /></TableCell></TableRow> : holds?.map(hold => (
+                    <TableRow key={hold.id} className="hover:bg-slate-50/50">
+                      <TableCell className="pl-6"><div className="flex flex-col"><span className="font-bold text-sm">{hold.userName}</span><span className="text-[10px] text-slate-400">{hold.userEmail}</span></div></TableCell>
+                      <TableCell><span className="text-sm font-medium">{hold.title}</span></TableCell>
+                      <TableCell className="text-right pr-6"><div className="flex gap-2 justify-end"><Button size="sm" variant="ghost" className="text-destructive h-8 text-[9px] uppercase font-bold" onClick={() => handleDisapproveHold(hold)}>Reject</Button><Button size="sm" className="bg-primary h-8 text-[9px] uppercase font-bold" onClick={() => handleApproveHold(hold)}>Approve</Button></div></TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
@@ -235,51 +96,16 @@ export default function CirculationManagement() {
         </TabsContent>
 
         <TabsContent value="loans">
-          <Card className="border-none shadow-xl rounded-lg overflow-hidden bg-white">
-             <CardHeader className="bg-slate-50/50 border-b border-slate-100 px-6 py-5">
-              <CardTitle className="text-sm font-bold flex items-center gap-2 text-primary">
-                <Users className="h-4 w-4" /> Active Institutional Loans
-              </CardTitle>
-            </CardHeader>
+          <Card className="border-none shadow-sm rounded-lg overflow-hidden">
             <CardContent className="p-0">
-               <Table>
-                <TableHeader className="bg-slate-50/30">
-                  <TableRow>
-                    <TableHead className="font-bold text-[10px] uppercase tracking-widest pl-6">Student</TableHead>
-                    <TableHead className="font-bold text-[10px] uppercase tracking-widest">Resource</TableHead>
-                    <TableHead className="font-bold text-[10px] uppercase tracking-widest text-center">Due Date</TableHead>
-                    <TableHead className="text-right pr-6 font-bold text-[10px] uppercase tracking-widest">Action</TableHead>
-                  </TableRow>
-                </TableHeader>
+              <Table>
+                <TableHeader className="bg-slate-50/30"><TableRow><TableHead className="font-bold text-[10px] uppercase pl-6">Student</TableHead><TableHead className="font-bold text-[10px] uppercase">Due Date</TableHead><TableHead className="text-right pr-6 font-bold text-[10px] uppercase">Action</TableHead></TableRow></TableHeader>
                 <TableBody>
-                   {loansLoading ? (
-                    <TableRow><TableCell colSpan={4} className="text-center py-12"><Loader2 className="h-8 w-8 animate-spin mx-auto text-primary/20" /></TableCell></TableRow>
-                  ) : loans?.length === 0 ? (
-                    <TableRow><TableCell colSpan={4} className="text-center py-12 text-slate-300 font-bold uppercase text-[10px] tracking-widest italic">No active loans.</TableCell></TableRow>
-                  ) : loans?.map((loan) => (
-                    <TableRow key={loan.id} className="hover:bg-slate-50/50 border-slate-50">
-                      <TableCell className="pl-6 py-4">
-                        <div className="flex flex-col">
-                          <span className="font-bold text-primary">{loan.userName}</span>
-                          <span className="text-[10px] font-mono text-slate-400">{loan.userEmail}</span>
-                        </div>
-                      </TableCell>
-                      <TableCell className="font-bold text-slate-700">{loan.title}</TableCell>
-                      <TableCell className="text-center">
-                        <Badge variant="outline" className={`font-mono text-[10px] font-bold rounded-sm ${new Date(loan.dueDate) < new Date() ? 'text-destructive' : 'text-slate-600'}`}>
-                          {loan.dueDate}
-                        </Badge>
-                      </TableCell>
-                      <TableCell className="text-right pr-6">
-                        <Button 
-                          variant="outline" 
-                          size="sm" 
-                          onClick={() => handleReturn(loan)} 
-                          className="font-bold text-[10px] uppercase tracking-widest h-9 border-primary text-primary hover:bg-primary hover:text-white rounded-lg"
-                        >
-                          <RotateCcw className="h-3 w-3" /> Mark Returned
-                        </Button>
-                      </TableCell>
+                  {loansLoading ? <TableRow><TableCell colSpan={3} className="text-center py-12"><Loader2 className="animate-spin h-6 w-6 mx-auto opacity-10" /></TableCell></TableRow> : loans?.map(loan => (
+                    <TableRow key={loan.id} className="hover:bg-slate-50/50">
+                      <TableCell className="pl-6"><div className="flex flex-col"><span className="font-bold text-sm">{loan.userName}</span><span className="text-[10px] text-slate-400">{loan.title}</span></div></TableCell>
+                      <TableCell><Badge variant="outline" className="text-[9px] font-bold font-mono">{loan.dueDate}</Badge></TableCell>
+                      <TableCell className="text-right pr-6"><Button variant="outline" size="sm" onClick={() => handleReturn(loan)} className="h-8 text-[9px] uppercase font-bold border-primary text-primary">Mark Returned</Button></TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
