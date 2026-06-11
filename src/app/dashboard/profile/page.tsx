@@ -128,11 +128,17 @@ export default function ProfilePage() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div className="space-y-1">
           <h1 className="text-2xl font-bold text-secondary tracking-tight">My profile</h1>
-          <p className="text-slate-500 font-medium text-xs">Manage your campus identity and security protocols.</p>
+          <p className="text-slate-500 font-medium text-xs">My identity and security protocols.</p>
         </div>
-        <div className="flex items-center gap-3 px-4 py-2 bg-white border border-slate-100 rounded-xl shadow-sm">
-          <ShieldCheck className="h-3.5 w-3.5 text-emerald-500" />
-          <span className="text-[10px] font-bold text-slate-500 tracking-tight">Verified session</span>
+        <div className="flex flex-col items-end gap-2">
+          <div className="flex items-center gap-3 px-4 py-2 bg-white border border-slate-100 rounded-xl shadow-sm">
+            <ShieldCheck className="h-3.5 w-3.5 text-emerald-500" />
+            <span className="text-[10px] font-bold text-slate-500 tracking-tight">Verified session</span>
+          </div>
+          <div className="text-right">
+            <p className="text-xs font-bold text-secondary uppercase leading-none tracking-tight">{fullName}</p>
+            <p className="text-[10px] font-medium text-slate-400 lowercase leading-tight">{user?.email}</p>
+          </div>
         </div>
       </div>
 
@@ -148,7 +154,7 @@ export default function ProfilePage() {
                   </div>
                 </div>
                 <div className="text-center">
-                  <h2 className="text-xl font-bold text-secondary leading-tight">{fullName}</h2>
+                  <h2 className="text-xl font-bold text-secondary leading-tight uppercase">{fullName}</h2>
                   <p className="text-[10px] font-bold text-primary tracking-tight mt-1 uppercase">{displayRole}</p>
                 </div>
               </div>
@@ -220,7 +226,7 @@ export default function ProfilePage() {
                       </div>
                       
                       <div className="text-center">
-                        <p className="font-bold text-primary text-xl tracking-tight leading-tight mb-1">{fullName}</p>
+                        <p className="font-bold text-primary text-xl tracking-tight leading-tight mb-1 uppercase">{fullName}</p>
                         <p className="text-[10px] font-bold text-slate-400 tracking-tight uppercase">{displayRole}</p>
                       </div>
 
