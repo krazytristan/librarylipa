@@ -1,12 +1,12 @@
-"use client"
+'use client';
 
-import { useState, useRef } from "react"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Textarea } from "@/components/ui/textarea"
-import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/tabs"
+import { useState, useRef } from 'react';
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { 
   Copy, 
   Loader2, 
@@ -14,32 +14,32 @@ import {
   Quote, 
   FileUp, 
   CheckCircle2 
-} from "lucide-react"
-import { generateSmartCitation, SmartCitationGeneratorOutput } from "@/ai/flows/smart-citation-generator"
-import { aiResourceSummarizer, AiResourceSummarizerOutput } from "@/ai/flows/ai-resource-summarizer"
-import { useToast } from "@/hooks/use-toast"
+} from "lucide-react";
+import { generateSmartCitation, SmartCitationGeneratorOutput } from "@/ai/flows/smart-citation-generator";
+import { aiResourceSummarizer, AiResourceSummarizerOutput } from "@/ai/flows/ai-resource-summarizer";
+import { useToast } from "@/hooks/use-toast";
 
 // pdfjs worker configuration
-import * as pdfjs from "pdfjs-dist"
-pdfjs.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjs.version}/pdf.worker.min.mjs`
+import * as pdfjs from "pdfjs-dist";
+pdfjs.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjs.version}/pdf.worker.min.mjs`;
 
 export default function BibliographyPage() {
-  const { toast } = useToast()
-  const fileInputRef = useRef<HTMLInputElement>(null)
+  const { toast } = useToast();
+  const fileInputRef = useRef<HTMLInputElement>(null);
   
-  const [citationForm, setCitationForm] = useState({ title: "", authors: "", year: "", type: "book", style: "APA" })
-  const [isGeneratingCitation, setIsGeneratingCitation] = useState(false)
-  const [citationResult, setCitationResult] = useState<SmartCitationGeneratorOutput | null>(null)
+  const [citationForm, setCitationForm] = useState({ title: "", authors: "", year: "", type: "book", style: "APA" });
+  const [isGeneratingCitation, setIsGeneratingCitation] = useState(false);
+  const [citationResult, setCitationResult] = useState<SmartCitationGeneratorOutput | null>(null);
 
-  const [content, setContent] = useState("")
-  const [isSummarizing, setIsSummarizing] = useState(false)
-  const [summaryResult, setSummaryResult] = useState<AiResourceSummarizerOutput | null>(null)
-  const [isExtractingText, setIsExtractingText] = useState(false)
-  const [uploadStatus, setUploadStatus] = useState<"idle" | "success" | "error">("idle")
+  const [content, setContent] = useState("");
+  const [isSummarizing, setIsSummarizing] = useState(false);
+  const [summaryResult, setSummaryResult] = useState<AiResourceSummarizerOutput | null>(null);
+  const [isExtractingText, setIsExtractingText] = useState(false);
+  const [uploadStatus, setUploadStatus] = useState<"idle" | "success" | "error">("idle");
 
   const handleGenerateCitation = async () => {
-    if (!citationForm.title) return
-    setIsGeneratingCitation(true)
+    if (!citationForm.title) return;
+    setIsGeneratingCitation(true);
     try {
       const res = await generateSmartCitation({
         resourceTitle: citationForm.title,
@@ -47,67 +47,67 @@ export default function BibliographyPage() {
         publicationYear: citationForm.year ? parseInt(citationForm.year) : undefined,
         resourceType: citationForm.type,
         citationStyle: citationForm.style
-      })
-      setCitationResult(res)
-      toast({ title: "Citation formatted" })
+      });
+      setCitationResult(res);
+      toast({ title: "Citation formatted" });
     } catch (err: any) {
-      toast({ variant: "destructive", title: "Citation error" })
+      toast({ variant: "destructive", title: "Citation error" });
     } finally {
-      setIsGeneratingCitation(false)
+      setIsGeneratingCitation(false);
     }
-  }
+  };
 
   const handleSummarize = async () => {
-    if (!content) return
-    setIsSummarizing(true)
+    if (!content) return;
+    setIsSummarizing(true);
     try {
-      const res = await aiResourceSummarizer({ resourceContent: content })
-      setSummaryResult(res)
-      toast({ title: "Analysis complete" })
+      const res = await aiResourceSummarizer({ resourceContent: content });
+      setSummaryResult(res);
+      toast({ title: "Analysis complete" });
     } catch (err: any) {
-      toast({ variant: "destructive", title: "Synthesis error" })
+      toast({ variant: "destructive", title: "Synthesis error" });
     } finally {
-      setIsSummarizing(false)
+      setIsSummarizing(false);
     }
-  }
+  };
 
   const handlePdfUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0]
+    const file = event.target.files?.[0];
     if (!file || file.type !== "application/pdf") {
-      toast({ variant: "destructive", title: "Invalid file type", description: "Please upload a standard PDF document." })
-      return
+      toast({ variant: "destructive", title: "Invalid file type", description: "Please upload a standard PDF document." });
+      return;
     }
 
-    setIsExtractingText(true)
-    setUploadStatus("idle")
+    setIsExtractingText(true);
+    setUploadStatus("idle");
     
     try {
-      const arrayBuffer = await file.arrayBuffer()
-      const pdf = await pdfjs.getDocument({ data: arrayBuffer }).promise
-      let fullText = ""
+      const arrayBuffer = await file.arrayBuffer();
+      const pdf = await pdfjs.getDocument({ data: arrayBuffer }).promise;
+      let fullText = "";
 
       for (let i = 1; i <= Math.min(pdf.numPages, 15); i++) {
-        const page = await pdf.getPage(i)
-        const textContent = await page.getTextContent()
-        const pageText = textContent.items.map((item: any) => item.str).join(" ")
-        fullText += pageText + "\n"
+        const page = await pdf.getPage(i);
+        const textContent = await page.getTextContent();
+        const pageText = textContent.items.map((item: any) => item.str).join(" ");
+        fullText += pageText + "\n";
       }
 
-      setContent(fullText.trim())
-      setUploadStatus("success")
-      toast({ title: "Text extracted", description: `${file.name} successfully analyzed.` })
+      setContent(fullText.trim());
+      setUploadStatus("success");
+      toast({ title: "Text extracted", description: `${file.name} successfully analyzed.` });
     } catch (error) {
-      setUploadStatus("error")
-      toast({ variant: "destructive", title: "Parsing error", description: "Could not extract text from the PDF node." })
+      setUploadStatus("error");
+      toast({ variant: "destructive", title: "Parsing error", description: "Could not extract text from the PDF node." });
     } finally {
-      setIsExtractingText(false)
+      setIsExtractingText(false);
     }
-  }
+  };
 
   const copyToClipboard = (text: string) => {
-    navigator.clipboard.writeText(text)
-    toast({ title: "Copied to clipboard" })
-  }
+    navigator.clipboard.writeText(text);
+    toast({ title: "Copied to clipboard" });
+  };
 
   return (
     <div className="space-y-8 max-w-5xl mx-auto font-sans animate-in fade-in duration-700 pb-16">
@@ -244,5 +244,5 @@ export default function BibliographyPage() {
         </TabsContent>
       </Tabs>
     </div>
-  )
+  );
 }
