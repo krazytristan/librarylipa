@@ -41,8 +41,8 @@ const NAV_ITEMS = [
   { title: 'Global Catalog', icon: Search, href: '/dashboard/catalog', roles: ['student'] },
   { title: 'AI Discovery', icon: Sparkles, href: '/dashboard/ai-discovery', roles: ['student', 'librarian', 'admin'] },
   { title: 'Bibliography', icon: BookOpen, href: '/dashboard/bibliography', roles: ['student', 'librarian', 'admin'] },
-  { title: 'Reservations', icon: CalendarCheck, href: '/dashboard/reservations', roles: ['student', 'librarian', 'admin'] },
-  { title: 'Loan History', icon: HistoryIcon, href: '/dashboard/history', roles: ['student', 'librarian', 'admin'] },
+  { title: 'Reservations', icon: CalendarCheck, href: '/dashboard/reservations', roles: ['student'] },
+  { title: 'Loan History', icon: HistoryIcon, href: '/dashboard/history', roles: ['student'] },
   { title: 'Notifications', icon: Bell, href: '/dashboard/notifications', roles: ['student', 'librarian', 'admin'] },
   { title: 'My Profile', icon: User, href: '/dashboard/profile', roles: ['student', 'librarian', 'admin'] },
 ];

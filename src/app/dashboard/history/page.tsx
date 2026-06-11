@@ -3,15 +3,20 @@
 import { useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Loader2, History as HistoryIcon, BookOpen, CalendarDays, RotateCcw } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Loader2, History as HistoryIcon, BookOpen, CalendarDays, RotateCcw, Lock } from "lucide-react";
 import Image from "next/image";
-import { useUser, useFirestore, useCollection } from "@/firebase";
-import { collection, query, orderBy } from "firebase/firestore";
+import { useUser, useFirestore, useCollection, useDoc } from "@/firebase";
+import { collection, query, orderBy, doc } from "firebase/firestore";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 
 export default function LoanHistoryPage() {
   const { user } = useUser();
   const db = useFirestore();
+
+  const userRef = useMemo(() => (db && user ? doc(db, "users", user.uid) : null), [db, user]);
+  const { data: profile, loading: profileLoading } = useDoc<any>(userRef);
 
   const historyQuery = useMemo(() => {
     if (!db || !user) return null;
@@ -24,6 +29,27 @@ export default function LoanHistoryPage() {
   const { data: history, loading } = useCollection<any>(historyQuery);
 
   const defaultBookCover = PlaceHolderImages.find(img => img.id === 'default-book')?.imageUrl || "https://picsum.photos/seed/book/400/600";
+
+  if (profileLoading) return <div className="flex h-[80vh] items-center justify-center"><Loader2 className="h-8 w-8 animate-spin text-primary/20" /></div>;
+
+  const isStaff = profile?.role === 'admin' || profile?.role === 'librarian' || user?.email?.toLowerCase() === 'admin@ama.edu.ph';
+  if (isStaff) {
+    return (
+      <div className="flex flex-col items-center justify-center h-[80vh] text-center px-6 font-sans">
+        <Lock className="h-12 w-12 text-primary opacity-20 mb-4" />
+        <h2 className="text-2xl font-bold text-primary tracking-tight">Student Only Access</h2>
+        <p className="text-slate-400 text-sm font-medium">Archival loan history views are intended for students. Please use the Inventory Control or Circulation workspace for management.</p>
+        <div className="mt-6 flex gap-4">
+          <Button asChild variant="outline" className="rounded-lg h-11 px-6 font-bold uppercase text-[10px] tracking-widest border-primary text-primary hover:bg-primary hover:text-white">
+            <a href="/dashboard/admin/inventory">Inventory Control</a>
+          </Button>
+          <Button asChild className="rounded-lg h-11 px-6 font-bold uppercase text-[10px] tracking-widest bg-primary">
+            <a href="/dashboard/admin">Admin Overview</a>
+          </Button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-8 animate-in fade-in duration-500 font-sans">

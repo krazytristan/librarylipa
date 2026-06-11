@@ -27,9 +27,10 @@ import {
   QrCode,
   User,
   BookOpen,
-  Library
+  Library,
+  Lock
 } from "lucide-react";
-import { useUser, useFirestore, useCollection } from "@/firebase";
+import { useUser, useFirestore, useCollection, useDoc } from "@/firebase";
 import { collection, query, doc, deleteDoc, updateDoc, increment } from "firebase/firestore";
 import { useToast } from "@/hooks/use-toast";
 
@@ -39,6 +40,9 @@ export default function ReservationsPage() {
   const { toast } = useToast();
   const [selectedSlip, setSelectedSlip] = useState<any>(null);
   const [isSlipOpen, setIsSlipOpen] = useState(false);
+
+  const userRef = useMemo(() => (db && user ? doc(db, "users", user.uid) : null), [db, user]);
+  const { data: profile, loading: profileLoading } = useDoc<any>(userRef);
 
   const reservationsQuery = useMemo(() => {
     if (!db || !user) return null;
@@ -76,6 +80,27 @@ export default function ReservationsPage() {
     setSelectedSlip({ ...item, slipType: type });
     setIsSlipOpen(true);
   };
+
+  if (profileLoading) return <div className="flex h-[80vh] items-center justify-center"><Loader2 className="h-8 w-8 animate-spin text-primary/20" /></div>;
+
+  const isStaff = profile?.role === 'admin' || profile?.role === 'librarian' || user?.email?.toLowerCase() === 'admin@ama.edu.ph';
+  if (isStaff) {
+    return (
+      <div className="flex flex-col items-center justify-center h-[80vh] text-center px-6 font-sans">
+        <Lock className="h-12 w-12 text-primary opacity-20 mb-4" />
+        <h2 className="text-2xl font-bold text-primary tracking-tight">Student Only Access</h2>
+        <p className="text-slate-400 text-sm font-medium">Personal circulation monitoring is intended for students. Please use the Circulation Control dashboard for management.</p>
+        <div className="mt-6 flex gap-4">
+          <Button asChild variant="outline" className="rounded-lg h-11 px-6 font-bold uppercase text-[10px] tracking-widest border-primary text-primary hover:bg-primary hover:text-white">
+            <a href="/dashboard/admin/circulation">Circulation Control</a>
+          </Button>
+          <Button asChild className="rounded-lg h-11 px-6 font-bold uppercase text-[10px] tracking-widest bg-primary">
+            <a href="/dashboard/admin">Admin Overview</a>
+          </Button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-10 font-sans animate-in fade-in duration-500">
