@@ -13,9 +13,11 @@ import {
   Filter,
   AlertCircle,
   MapPin,
-  Hash,
   Library,
-  ChevronRight
+  ChevronRight,
+  ChevronLeft,
+  ChevronsLeft,
+  ChevronsRight
 } from "lucide-react";
 import Image from "next/image";
 import { useFirestore, useCollection, useUser, useDoc } from "@/firebase";
@@ -32,8 +34,11 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 
+const ITEMS_PER_PAGE = 3;
+
 export default function CatalogExplorer() {
   const [searchQuery, setSearchQuery] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
   const { user } = useUser();
   const db = useFirestore();
   const { toast } = useToast();
@@ -54,10 +59,23 @@ export default function CatalogExplorer() {
   const { data: userReservations } = useCollection<any>(userReservationsQuery);
   const { data: userBorrowed } = useCollection<any>(borrowedQuery);
 
-  const filteredCatalog = catalog?.filter(item => 
-    item.title?.toLowerCase().includes(searchQuery.toLowerCase()) || 
-    item.author?.toLowerCase().includes(searchQuery.toLowerCase())
-  ) || [];
+  const filteredCatalog = useMemo(() => {
+    return catalog?.filter(item => 
+      item.title?.toLowerCase().includes(searchQuery.toLowerCase()) || 
+      item.author?.toLowerCase().includes(searchQuery.toLowerCase())
+    ) || [];
+  }, [catalog, searchQuery]);
+
+  // Pagination Logic
+  const totalPages = Math.ceil(filteredCatalog.length / ITEMS_PER_PAGE);
+  const currentItems = useMemo(() => {
+    const start = (currentPage - 1) * ITEMS_PER_PAGE;
+    return filteredCatalog.slice(start, start + ITEMS_PER_PAGE);
+  }, [filteredCatalog, currentPage]);
+
+  const handlePageChange = (page: number) => {
+    setCurrentPage(page);
+  };
 
   const handleConfirmReservation = async () => {
     if (!db || !user || !selectedBook) return;
@@ -106,7 +124,7 @@ export default function CatalogExplorer() {
     <div className="flex flex-col items-center justify-center h-[80vh] text-center px-6">
       <Lock className="h-12 w-12 text-primary opacity-20 mb-4" />
       <h2 className="text-2xl font-bold text-secondary tracking-tight">Access restricted</h2>
-      <p className="text-slate-400 text-sm max-w-sm font-medium mt-1">Global Catalog Discovery is restricted to students. Please use management dashboards for inventory control.</p>
+      <p className="text-slate-400 text-sm max-w-sm font-medium mt-1">Global catalog discovery is restricted to students. Please use management dashboards for inventory control.</p>
     </div>
   );
 
@@ -116,7 +134,7 @@ export default function CatalogExplorer() {
     <div className="space-y-8 font-sans animate-in fade-in duration-700 max-w-7xl mx-auto pb-16">
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
         <div className="space-y-1">
-          <h1 className="text-3xl font-bold text-secondary tracking-tight">Global catalog discovery</h1>
+          <h1 className="text-3xl font-bold text-secondary tracking-tight">Catalog</h1>
           <p className="text-slate-400 text-[10px] font-bold tracking-wider flex items-center gap-2">
             <Library className="h-3 w-3 text-primary" />
             Lipa institutional node holdings
@@ -128,7 +146,6 @@ export default function CatalogExplorer() {
         </div>
       </div>
 
-      {/* Top Bar Search & Filter */}
       <Card className="border-none shadow-sm bg-white rounded-2xl overflow-hidden p-6">
         <div className="flex flex-col lg:flex-row items-center gap-6">
           <div className="relative flex-1 w-full group">
@@ -137,7 +154,7 @@ export default function CatalogExplorer() {
               placeholder="Search by title, author, or ISBN..." 
               className="pl-12 h-12 bg-slate-50 border-none rounded-xl text-sm shadow-inner focus:ring-primary/10 transition-all placeholder:text-slate-300" 
               value={searchQuery} 
-              onChange={e => setSearchQuery(e.target.value)} 
+              onChange={e => { setSearchQuery(e.target.value); setCurrentPage(1); }} 
             />
           </div>
           <div className="flex items-center gap-4 w-full lg:w-auto shrink-0">
@@ -151,16 +168,15 @@ export default function CatalogExplorer() {
         </div>
       </Card>
 
-      {/* Horizontal Resource Stream */}
       <div className="space-y-6">
         {loading ? (
           <div className="py-24 flex flex-col items-center justify-center gap-4">
             <Loader2 className="h-10 w-10 animate-spin text-primary/20" />
             <p className="text-[10px] font-bold text-slate-300 uppercase tracking-widest">Syncing with Lipa node...</p>
           </div>
-        ) : filteredCatalog.length > 0 ? (
+        ) : currentItems.length > 0 ? (
           <div className="flex flex-col gap-6">
-            {filteredCatalog.map(item => {
+            {currentItems.map(item => {
               const isAvailable = item.quantity > 0;
               const alreadyHeld = userReservations?.some(res => res.bookId === item.id);
               const alreadyBorrowed = userBorrowed?.some(loan => loan.bookId === item.id);
@@ -175,6 +191,7 @@ export default function CatalogExplorer() {
                         fill 
                         className="object-cover group-hover:scale-105 transition-transform duration-700" 
                         sizes="(max-width: 768px) 100vw, 200px"
+                        data-ai-hint="book cover"
                       />
                       <div className="absolute top-4 left-4">
                         <Badge className={`text-[9px] font-bold py-1 px-3 rounded-lg shadow-sm border-none ${isAvailable ? 'bg-emerald-50 text-emerald-600' : 'bg-primary/5 text-primary'}`}>
@@ -188,7 +205,7 @@ export default function CatalogExplorer() {
                         <div className="flex flex-wrap items-center gap-3">
                           <Badge variant="outline" className="text-[9px] font-bold py-1 px-3 border-slate-100 text-slate-400 rounded-lg">{item.type || 'Resource'}</Badge>
                           <span className="text-[9px] font-bold text-slate-300 flex items-center gap-1.5">
-                            <MapPin className="h-3 w-3" /> {item.location || "General Stacks"}
+                            <MapPin className="h-3 w-3" /> {item.location || "General stacks"}
                           </span>
                         </div>
                         <div className="space-y-1">
@@ -201,15 +218,15 @@ export default function CatalogExplorer() {
                       <div className="flex flex-col sm:flex-row items-center justify-between gap-6 pt-6 border-t border-slate-50">
                         <div className="flex items-center gap-10">
                           <div className="flex flex-col gap-0.5">
-                            <span className="text-[9px] font-bold text-slate-300 uppercase tracking-wider">Available Units</span>
+                            <span className="text-[9px] font-bold text-slate-300 uppercase tracking-wider">Available units</span>
                             <span className="text-sm font-bold text-secondary">{item.quantity}</span>
                           </div>
                           <div className="flex flex-col gap-0.5">
-                            <span className="text-[9px] font-bold text-slate-300 uppercase tracking-wider">Call Number</span>
+                            <span className="text-[9px] font-bold text-slate-300 uppercase tracking-wider">Call number</span>
                             <span className="text-[11px] font-mono text-slate-500 font-bold">{item.callNumber || "N/A"}</span>
                           </div>
                           <div className="flex flex-col gap-0.5">
-                             <span className="text-[9px] font-bold text-slate-300 uppercase tracking-wider">Sync Status</span>
+                             <span className="text-[9px] font-bold text-slate-300 uppercase tracking-wider">Sync status</span>
                              <div className="flex items-center gap-1.5">
                                <div className="h-1 w-1 rounded-full bg-emerald-500" />
                                <span className="text-[9px] font-bold text-emerald-600">Verified</span>
@@ -221,7 +238,7 @@ export default function CatalogExplorer() {
                           disabled={!isAvailable || alreadyHeld || alreadyBorrowed}
                           onClick={() => { setSelectedBook(item); setReserveDialogOpen(true); }}
                         >
-                          {alreadyHeld ? "Currently Held" : alreadyBorrowed ? "In Possession" : "Establish Hold"}
+                          {alreadyHeld ? "Currently held" : alreadyBorrowed ? "In possession" : "Establish hold"}
                           <ChevronRight className="h-4 w-4 ml-2 opacity-50" />
                         </Button>
                       </div>
@@ -230,6 +247,63 @@ export default function CatalogExplorer() {
                 </Card>
               );
             })}
+
+            {/* Pagination Controls */}
+            {totalPages > 1 && (
+              <div className="flex items-center justify-center gap-2 pt-8">
+                <Button 
+                  variant="outline" 
+                  size="icon" 
+                  className="rounded-lg h-10 w-10 border-slate-200"
+                  onClick={() => handlePageChange(1)}
+                  disabled={currentPage === 1}
+                >
+                  <ChevronsLeft className="h-4 w-4" />
+                </Button>
+                <Button 
+                  variant="outline" 
+                  size="icon" 
+                  className="rounded-lg h-10 w-10 border-slate-200"
+                  onClick={() => handlePageChange(currentPage - 1)}
+                  disabled={currentPage === 1}
+                >
+                  <ChevronLeft className="h-4 w-4" />
+                </Button>
+                
+                <div className="flex items-center gap-1 px-4">
+                  {Array.from({ length: totalPages }, (_, i) => i + 1).map(page => (
+                    <Button
+                      key={page}
+                      variant={currentPage === page ? "default" : "ghost"}
+                      size="sm"
+                      className={`h-10 w-10 rounded-lg font-bold text-xs ${currentPage === page ? 'bg-primary text-white shadow-lg shadow-primary/20' : 'text-slate-400'}`}
+                      onClick={() => handlePageChange(page)}
+                    >
+                      {page}
+                    </Button>
+                  ))}
+                </div>
+
+                <Button 
+                  variant="outline" 
+                  size="icon" 
+                  className="rounded-lg h-10 w-10 border-slate-200"
+                  onClick={() => handlePageChange(currentPage + 1)}
+                  disabled={currentPage === totalPages}
+                >
+                  <ChevronRight className="h-4 w-4" />
+                </Button>
+                <Button 
+                  variant="outline" 
+                  size="icon" 
+                  className="rounded-lg h-10 w-10 border-slate-200"
+                  onClick={() => handlePageChange(totalPages)}
+                  disabled={currentPage === totalPages}
+                >
+                  <ChevronsRight className="h-4 w-4" />
+                </Button>
+              </div>
+            )}
           </div>
         ) : (
           <div className="py-32 text-center bg-white rounded-2xl border-2 border-dashed border-slate-100 flex flex-col items-center gap-4">
@@ -248,14 +322,14 @@ export default function CatalogExplorer() {
         <DialogContent className="max-w-[400px] p-0 overflow-hidden border-none rounded-2xl shadow-2xl animate-in zoom-in-95 duration-300">
           <div className="bg-primary p-10 text-white text-center space-y-2">
             <BookMarked className="h-12 w-12 mx-auto mb-2 text-accent" />
-            <DialogTitle className="text-2xl font-bold tracking-tight text-white">Confirm Hold</DialogTitle>
-            <p className="text-white/60 text-[9px] font-bold uppercase tracking-[0.2em]">Node Lipa Authorization</p>
+            <DialogTitle className="text-2xl font-bold tracking-tight text-white">Confirm hold</DialogTitle>
+            <p className="text-white/60 text-[9px] font-bold uppercase tracking-[0.2em]">Node Lipa authorization</p>
           </div>
           <div className="p-8 space-y-6">
             <div className="bg-slate-50 p-6 rounded-xl border border-slate-100 flex items-start gap-4">
               <AlertCircle className="h-5 w-5 text-primary shrink-0 mt-0.5" />
               <div className="space-y-1">
-                <p className="text-[10px] font-bold text-secondary uppercase tracking-widest">Possession Window</p>
+                <p className="text-[10px] font-bold text-secondary uppercase tracking-widest">Possession window</p>
                 <p className="text-[11px] text-slate-500 leading-relaxed font-medium italic">
                   Present your digital institutional ID at the circulation desk within 24 hours to finalize this transaction.
                 </p>
@@ -270,7 +344,7 @@ export default function CatalogExplorer() {
                <div className="flex justify-between items-center">
                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Verification</span>
                  <span className="text-[11px] font-bold text-emerald-600 flex items-center gap-1.5">
-                   <Library className="h-3 w-3" /> Secure Sync
+                   <Library className="h-3 w-3" /> Secure sync
                  </span>
                </div>
             </div>
@@ -280,7 +354,7 @@ export default function CatalogExplorer() {
               onClick={handleConfirmReservation} 
               disabled={isReserving}
             >
-              {isReserving ? <Loader2 className="h-5 w-5 animate-spin" /> : "Authorize Reservation"}
+              {isReserving ? <Loader2 className="h-5 w-5 animate-spin" /> : "Authorize reservation"}
             </Button>
           </div>
         </DialogContent>
