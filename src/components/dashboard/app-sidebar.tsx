@@ -34,14 +34,14 @@ import {
 } from '@/components/ui/sidebar';
 
 const NAV_ITEMS = [
-  { title: 'Student Feed', icon: LayoutDashboard, href: '/dashboard', roles: ['student'] },
+  { title: 'Student Dashboard', icon: LayoutDashboard, href: '/dashboard', roles: ['student'] },
   { title: 'System Overview', icon: BarChart3, href: '/dashboard/admin', roles: ['admin', 'librarian'] },
-  { title: 'Inventory control', icon: Package, href: '/dashboard/admin/inventory', roles: ['admin', 'librarian'] },
-  { title: 'Circulation control', icon: RefreshCcw, href: '/dashboard/admin/circulation', roles: ['admin', 'librarian'] },
+  { title: 'Inventory Control', icon: Package, href: '/dashboard/admin/inventory', roles: ['admin', 'librarian'] },
+  { title: 'Circulation Control', icon: RefreshCcw, href: '/dashboard/admin/circulation', roles: ['admin', 'librarian'] },
   { title: 'Member Registry', icon: UsersRound, href: '/dashboard/admin/staff', roles: ['admin'] },
   { title: 'Global Catalog', icon: Search, href: '/dashboard/catalog', roles: ['student'] },
   { title: 'AI Discovery', icon: Sparkles, href: '/dashboard/ai-discovery', roles: ['student', 'librarian', 'admin'] },
-  { title: 'Bibliography', icon: BookOpen, href: '/dashboard/bibliography', roles: ['student', 'librarian', 'admin'] },
+  { title: 'Bibliography Hub', icon: BookOpen, href: '/dashboard/bibliography', roles: ['student', 'librarian', 'admin'] },
   { title: 'Reservations', icon: CalendarCheck, href: '/dashboard/reservations', roles: ['student'] },
   { title: 'Loan History', icon: HistoryIcon, href: '/dashboard/history', roles: ['student'] },
   { title: 'Alert Center', icon: Bell, href: '/dashboard/notifications', roles: ['student', 'librarian', 'admin'] },
@@ -68,31 +68,31 @@ export function AppSidebar() {
 
   return (
     <Sidebar variant="sidebar" collapsible="icon" className="border-r border-slate-100 bg-white">
-      <SidebarHeader className="p-8 flex flex-row items-center gap-4">
-        <div className="bg-primary rounded-[1.25rem] p-3 shadow-xl shadow-primary/20 shrink-0">
-          <Library className="h-6 w-6 text-white" />
+      <SidebarHeader className="p-6 flex flex-row items-center gap-4">
+        <div className="bg-primary rounded-xl p-2.5 shadow-lg shadow-primary/20 shrink-0">
+          <Library className="h-5 w-5 text-white" />
         </div>
         <div className="flex flex-col group-data-[collapsible=icon]:hidden">
-          <span className="font-bold text-secondary text-base tracking-tighter leading-none whitespace-nowrap">AMA Lipa</span>
-          <span className="text-[10px] uppercase font-bold text-primary tracking-[0.2em] leading-none mt-2 whitespace-nowrap">Library System</span>
+          <span className="font-bold text-secondary text-sm tracking-tight leading-none whitespace-nowrap">AMA Lipa</span>
+          <span className="text-[9px] uppercase font-bold text-primary tracking-widest leading-none mt-1.5 whitespace-nowrap">Library System</span>
         </div>
       </SidebarHeader>
       
-      <SidebarSeparator className="bg-slate-50 mx-6 mb-6" />
+      <SidebarSeparator className="bg-slate-50 mx-4 mb-4" />
       
-      <SidebarContent className="px-4">
+      <SidebarContent className="px-3">
         <SidebarMenu>
           {filteredItems.map((item) => (
-            <SidebarMenuItem key={item.href} className="mb-2">
+            <SidebarMenuItem key={item.href} className="mb-1">
               <SidebarMenuButton 
                 asChild 
                 isActive={pathname === item.href}
                 tooltip={item.title}
-                className="h-14 rounded-2xl px-5 transition-all duration-300 text-slate-400 hover:text-primary hover:bg-slate-50 data-[active=true]:bg-primary data-[active=true]:text-white data-[active=true]:shadow-2xl data-[active=true]:shadow-primary/30"
+                className="h-11 rounded-lg px-4 transition-all text-slate-400 hover:text-primary hover:bg-slate-50 data-[active=true]:bg-primary data-[active=true]:text-white data-[active=true]:shadow-lg data-[active=true]:shadow-primary/20"
               >
                 <Link href={item.href} className="flex items-center gap-4">
-                  <item.icon className="h-5 w-5 shrink-0" />
-                  <span className="font-bold text-sm tracking-tight group-data-[collapsible=icon]:hidden">{item.title}</span>
+                  <item.icon className="h-4 w-4 shrink-0" />
+                  <span className="font-bold text-[11px] uppercase tracking-wider group-data-[collapsible=icon]:hidden">{item.title}</span>
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
@@ -100,14 +100,14 @@ export function AppSidebar() {
         </SidebarMenu>
       </SidebarContent>
 
-      <SidebarFooter className="p-8 group-data-[collapsible=icon]:hidden">
-        <div className="bg-slate-50 p-6 rounded-[1.5rem] space-y-4 border border-slate-100">
-          <div className="h-10 w-10 rounded-xl bg-white border border-slate-100 flex items-center justify-center text-primary shadow-sm">
-            <ShieldCheck className="h-5 w-5" />
+      <SidebarFooter className="p-6 group-data-[collapsible=icon]:hidden">
+        <div className="bg-slate-50 p-4 rounded-xl space-y-3 border border-slate-100">
+          <div className="h-8 w-8 rounded-lg bg-white border border-slate-100 flex items-center justify-center text-primary shadow-sm">
+            <ShieldCheck className="h-4 w-4" />
           </div>
           <div className="space-y-1">
-            <p className="text-[10px] font-bold text-secondary uppercase tracking-widest leading-none">Status: Secure</p>
-            <p className="text-[9px] font-medium text-slate-400 leading-relaxed italic">Archival integrity verified.</p>
+            <p className="text-[9px] font-bold text-secondary uppercase tracking-widest leading-none">Status: Secure</p>
+            <p className="text-[8px] font-medium text-slate-400 leading-relaxed italic">Archival sync verified.</p>
           </div>
         </div>
       </SidebarFooter>

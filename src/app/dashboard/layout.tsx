@@ -114,33 +114,28 @@ export default function DashboardLayout({
       <div className="flex h-screen w-full overflow-hidden bg-slate-50 font-sans">
         <AppSidebar />
         <SidebarInset className="flex flex-col overflow-hidden bg-slate-50/50">
-          <header className="flex h-20 shrink-0 items-center justify-between border-b px-6 md:px-12 bg-white sticky top-0 z-40 shadow-sm border-slate-100">
-            <div className="flex items-center gap-6">
-              <SidebarTrigger className="text-secondary hover:text-primary h-10 w-10 rounded-lg bg-slate-50 transition-colors" />
+          <header className="flex h-16 shrink-0 items-center justify-between border-b px-6 md:px-10 bg-white sticky top-0 z-40 shadow-sm border-slate-100">
+            <div className="flex items-center gap-4">
+              <SidebarTrigger className="text-secondary hover:text-primary h-9 w-9 rounded-lg bg-slate-50 transition-colors" />
               <div className="hidden sm:flex flex-col">
-                <span className="font-bold text-secondary text-base tracking-tight leading-none uppercase">AMA Lipa Library System</span>
-                <span className="text-[9px] font-bold text-primary uppercase tracking-[0.2em] mt-1.5">Institutional Node 01</span>
+                <span className="font-bold text-secondary text-sm tracking-tight leading-none uppercase">AMA Lipa Library System</span>
+                <span className="text-[8px] font-bold text-primary uppercase tracking-widest mt-1">Institutional Node 01</span>
               </div>
             </div>
 
-            <div className="flex items-center gap-4">
-              <div className="hidden lg:flex items-center gap-2.5 px-3 py-1.5 rounded-md bg-green-50 border border-green-100">
-                <div className="h-1.5 w-1.5 rounded-full bg-green-500 animate-pulse" />
-                <span className="text-[9px] font-bold uppercase text-green-700 tracking-wider">Secure Session</span>
-              </div>
-              
+            <div className="flex items-center gap-3">
               <Popover>
                 <PopoverTrigger asChild>
-                  <Button variant="ghost" size="icon" className="text-slate-400 hover:text-primary hover:bg-slate-50 rounded-lg h-10 w-10 relative">
-                    <Bell className="h-5 w-5" />
+                  <Button variant="ghost" size="icon" className="text-slate-400 hover:text-primary hover:bg-slate-50 rounded-lg h-9 w-9 relative">
+                    <Bell className="h-4 w-4" />
                     {unreadCount > 0 && (
-                      <span className="absolute top-2.5 right-2.5 h-2 w-2 bg-primary rounded-full border border-white" />
+                      <span className="absolute top-2 right-2 h-1.5 w-1.5 bg-primary rounded-full border border-white" />
                     )}
                   </Button>
                 </PopoverTrigger>
-                <PopoverContent align="end" className="w-80 p-0 rounded-lg shadow-2xl border-slate-100 overflow-hidden mt-2">
+                <PopoverContent align="end" className="w-80 p-0 rounded-lg shadow-xl border-slate-100 overflow-hidden mt-2">
                   <div className="p-4 bg-slate-50 border-b border-slate-100">
-                    <h3 className="text-[9px] font-bold uppercase tracking-[0.2em] text-primary">Intelligence Stream</h3>
+                    <h3 className="text-[9px] font-bold uppercase tracking-widest text-primary">Intelligence Stream</h3>
                   </div>
                   <div className="max-h-80 overflow-y-auto p-1">
                     {notifications && notifications.length > 0 ? (
@@ -160,15 +155,15 @@ export default function DashboardLayout({
                       ))
                     ) : (
                       <div className="p-10 text-center">
-                        <Bell className="h-6 w-6 text-slate-100 mx-auto mb-3" />
+                        <Bell className="h-5 w-5 text-slate-100 mx-auto mb-3" />
                         <p className="text-[9px] font-bold uppercase tracking-widest text-slate-300 italic">No updates</p>
                       </div>
                     )}
                   </div>
                   <div className="p-3 bg-slate-50/50 border-t border-slate-100">
                     <Link href="/dashboard/notifications" className="w-full">
-                      <Button variant="ghost" className="w-full text-[9px] font-bold text-slate-400 uppercase tracking-widest h-9 hover:text-primary">
-                        View All Notifications
+                      <Button variant="ghost" className="w-full text-[9px] font-bold text-slate-400 uppercase tracking-widest h-8 hover:text-primary">
+                        View All
                       </Button>
                     </Link>
                   </div>
@@ -177,41 +172,35 @@ export default function DashboardLayout({
 
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" className="h-12 gap-3 px-3 hover:bg-slate-50 rounded-lg border border-transparent hover:border-slate-100">
-                    <div className="h-9 w-9 rounded bg-slate-50 flex items-center justify-center border border-slate-100 text-primary">
-                      <User className="h-4 w-4" />
+                  <Button variant="ghost" className="h-10 gap-2 px-2 hover:bg-slate-50 rounded-lg border border-transparent hover:border-slate-100">
+                    <div className="h-8 w-8 rounded bg-slate-50 flex items-center justify-center border border-slate-100 text-primary">
+                      <User className="h-3.5 w-3.5" />
                     </div>
                     <div className="hidden md:flex flex-col items-start text-left">
-                      <span className="text-xs font-bold text-secondary truncate max-w-[100px]">
+                      <span className="text-[11px] font-bold text-secondary truncate max-w-[80px]">
                         {fullName?.split(' ')[0]}
-                      </span>
-                      <span className="text-[8px] font-bold text-primary uppercase tracking-widest">
-                        {displayRole}
                       </span>
                     </div>
                     <ChevronDown className="h-3 w-3 text-slate-300" />
                   </Button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-64 mt-2 rounded-lg shadow-2xl border-slate-100 p-2">
-                  <DropdownMenuLabel className="font-bold text-[9px] uppercase tracking-[0.2em] text-slate-400 px-3 py-3">Member Metadata</DropdownMenuLabel>
-                  <div className="px-3 pb-4 border-b border-slate-50 mb-2">
-                    <p className="text-sm font-bold text-secondary truncate mb-0.5">{fullName}</p>
-                    <p className="text-[10px] font-medium text-slate-400 truncate mb-3">{user.email}</p>
-                    <Badge variant="outline" className="text-[8px] font-bold text-primary uppercase tracking-[0.2em] bg-primary/5 py-0.5 px-2 border-primary/10">
-                      Access: {displayRole}
-                    </Badge>
+                <DropdownMenuContent align="end" className="w-56 mt-2 rounded-lg shadow-xl border-slate-100 p-1">
+                  <DropdownMenuLabel className="font-bold text-[8px] uppercase tracking-widest text-slate-400 px-3 py-2">Account</DropdownMenuLabel>
+                  <div className="px-3 pb-3 border-b border-slate-50 mb-1">
+                    <p className="text-xs font-bold text-secondary truncate">{fullName}</p>
+                    <p className="text-[9px] font-medium text-slate-400 truncate">{user.email}</p>
                   </div>
                   <Link href="/dashboard/profile">
-                    <DropdownMenuItem className="cursor-pointer font-bold text-[10px] py-3 px-3 rounded-md focus:bg-slate-50 gap-3 mb-1 uppercase tracking-widest">
-                      <User className="h-4 w-4 text-slate-400" /> Member Identity
+                    <DropdownMenuItem className="cursor-pointer font-bold text-[10px] py-2.5 px-3 rounded-md hover:bg-slate-50 gap-3 mb-1 uppercase tracking-widest">
+                      <User className="h-3.5 w-3.5 text-slate-400" /> Identity
                     </DropdownMenuItem>
                   </Link>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem 
                     onClick={handleSignOut}
-                    className="cursor-pointer font-bold text-[10px] py-3 px-3 rounded-md text-destructive focus:text-destructive focus:bg-destructive/5 gap-3 uppercase tracking-widest"
+                    className="cursor-pointer font-bold text-[10px] py-2.5 px-3 rounded-md text-destructive hover:bg-destructive/5 gap-3 uppercase tracking-widest"
                   >
-                    <LogOut className="h-4 w-4" /> Terminate Session
+                    <LogOut className="h-3.5 w-3.5" /> Sign Out
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
