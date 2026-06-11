@@ -255,6 +255,7 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-screen flex bg-white overflow-hidden font-sans">
+      {/* Left panel: Split image / Brand info */}
       <div className="hidden lg:flex lg:w-1/2 relative bg-secondary overflow-hidden">
         <Image 
           src="https://picsum.photos/seed/ama-lib-sys/1200/1800"
@@ -277,7 +278,7 @@ export default function LoginPage() {
             <div className="space-y-6">
               <h2 className="text-6xl font-bold leading-[0.95] tracking-tight">
                 Institutional <br />
-                <span className="text-accent font-serif">Sovereignty.</span>
+                <span className="text-accent">Sovereignty.</span>
               </h2>
               <p className="text-slate-300 text-sm font-medium leading-relaxed max-w-sm">
                 A unified ecosystem for archival precision, smart research discovery, and institutional resource management for the AMA Lipa community.
@@ -313,13 +314,14 @@ export default function LoginPage() {
             <span>Library Management System v2.6</span>
             <div className="flex items-center gap-2">
               <Cpu className="h-3 w-3" />
-              <span>Library Management System</span>
+              <span>Institutional synchronization node</span>
             </div>
           </div>
         </div>
         <div className="absolute inset-0 bg-gradient-to-tr from-secondary via-secondary/98 to-primary/20" />
       </div>
 
+      {/* Right panel: Login forms */}
       <div className="w-full lg:w-1/2 flex items-center justify-center p-8 bg-slate-50 overflow-y-auto">
         <div className="w-full max-w-[420px] space-y-8 animate-in fade-in slide-in-from-right-4 duration-700">
           <div className="space-y-2 text-center lg:text-left">
@@ -389,7 +391,7 @@ export default function LoginPage() {
               <div className="relative py-4">
                 <div className="absolute inset-0 flex items-center"><span className="w-full border-t border-slate-200" /></div>
                 <div className="relative flex justify-center text-[9px] font-bold text-slate-400 uppercase">
-                  <span className="bg-slate-50 px-4 italic">Institutional SSO</span>
+                  <span className="bg-slate-50 px-4">Institutional SSO</span>
                 </div>
               </div>
 
@@ -410,7 +412,7 @@ export default function LoginPage() {
                   <CheckCircle2 className="h-4 w-4 text-primary shrink-0" />
                 </div>
                 <p className="text-[11px] text-slate-600 font-medium leading-relaxed">
-                  <strong>Managed registration:</strong> If an administrator has pre-assigned your role, using the corresponding email will automatically configure your academic privileges.
+                  Managed registration: If an administrator has pre-assigned your role, using the corresponding email will automatically configure your academic privileges.
                 </p>
               </div>
               <form onSubmit={handleRegister} className="space-y-4">
@@ -470,7 +472,7 @@ export default function LoginPage() {
              <p className="text-[9px] text-slate-400 font-bold uppercase leading-loose max-w-[280px] mx-auto">
               Access is monitored for institutional security. By entering, you agree to the <br />
               <Link href="#" className="text-primary hover:underline">Institutional policy framework</Link>.
-            </p>
+             </p>
           </div>
         </div>
       </div>
