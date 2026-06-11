@@ -46,6 +46,20 @@ export default function CatalogExplorer() {
 
   const { data: catalog, loading } = useCollection<any>(catalogQuery);
 
+  // Fetch user's current holdings to prevent double-reservation
+  const userReservationsQuery = useMemo(() => {
+    if (!db || !user) return null;
+    return query(collection(db, "users", user.uid, "reservations"));
+  }, [db, user]);
+
+  const userLoansQuery = useMemo(() => {
+    if (!db || !user) return null;
+    return query(collection(db, "users", user.uid, "borrowed"));
+  }, [db, user]);
+
+  const { data: userReservations } = useCollection<any>(userReservationsQuery);
+  const { data: userLoans } = useCollection<any>(userLoansQuery);
+
   const filteredCatalog = catalog?.filter(item => {
     const matchesSearch = item.title?.toLowerCase().includes(searchQuery.toLowerCase()) || 
                          item.author?.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -206,6 +220,10 @@ export default function CatalogExplorer() {
               <TableBody>
                 {filteredCatalog.map((item) => {
                   const isAvailable = (item.quantity > 0);
+                  const hasReservation = userReservations?.some(res => res.bookId === item.id);
+                  const hasLoan = userLoans?.some(loan => loan.bookId === item.id);
+                  const alreadyInPossession = hasReservation || hasLoan;
+
                   return (
                     <TableRow key={item.id} className="hover:bg-slate-50/50 transition-colors border-slate-50">
                       <TableCell className="pl-6 py-4">
@@ -242,10 +260,10 @@ export default function CatalogExplorer() {
                         <Button 
                           size="sm"
                           className="font-bold text-[9px] h-8 px-4 rounded-lg shadow-sm"
-                          disabled={!isAvailable}
+                          disabled={!isAvailable || alreadyInPossession}
                           onClick={() => handleOpenReserve(item)}
                         >
-                          {isAvailable ? "RESERVE" : "WAITLIST"}
+                          {alreadyInPossession ? (hasLoan ? "BORROWED" : "ALREADY HELD") : (isAvailable ? "RESERVE" : "WAITLIST")}
                         </Button>
                       </TableCell>
                     </TableRow>
