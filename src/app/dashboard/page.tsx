@@ -15,13 +15,13 @@ import {
   ArrowRight, 
   Bookmark, 
   Activity,
-  RotateCcw,
   ShieldCheck,
   Library,
   Quote,
   CheckCircle2,
   FileText,
-  BookmarkPlus
+  TrendingUp,
+  MapPin
 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
