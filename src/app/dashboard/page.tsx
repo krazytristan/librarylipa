@@ -23,7 +23,8 @@ import {
   CalendarDays,
   Info,
   Quote,
-  CheckCircle2
+  CheckCircle2,
+  Library
 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
