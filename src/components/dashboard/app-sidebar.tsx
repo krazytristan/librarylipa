@@ -75,8 +75,8 @@ export function AppSidebar() {
           <Library className="h-6 w-6 text-white" />
         </div>
         <div className="flex flex-col group-data-[collapsible=icon]:hidden">
-          <span className="font-bold text-secondary text-xl tracking-tighter leading-none">AMALipa</span>
-          <span className="text-[10px] uppercase font-bold text-primary tracking-[0.2em] leading-none mt-2">Library Node</span>
+          <span className="font-bold text-secondary text-base tracking-tighter leading-none">AMA Lipa</span>
+          <span className="text-[10px] uppercase font-bold text-primary tracking-[0.2em] leading-none mt-2">Library System</span>
         </div>
       </SidebarHeader>
       
@@ -109,7 +109,7 @@ export function AppSidebar() {
           </div>
           <div className="space-y-1">
             <p className="text-[10px] font-bold text-secondary uppercase tracking-widest leading-none">Status: Secure</p>
-            <p className="text-[9px] font-medium text-slate-400 leading-relaxed italic">Institutional integrity verified via AMA Node 01.</p>
+            <p className="text-[9px] font-medium text-slate-400 leading-relaxed italic">Institutional integrity verified.</p>
           </div>
         </div>
       </SidebarFooter>

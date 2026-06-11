@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useMemo, useEffect, useState } from 'react';
@@ -75,7 +74,7 @@ export default function DashboardPage() {
       });
       toast({ title: "Request Dispatched", description: "The Librarian has been notified of your extension request." });
     } catch (err) {
-      toast({ variant: "destructive", title: "Sync Error", description: "Institutional node communication failed." });
+      toast({ variant: "destructive", title: "Sync Error", description: "Institutional system communication failed." });
     }
   };
 
@@ -104,13 +103,13 @@ export default function DashboardPage() {
               Welcome, <span className="text-accent">{profile?.displayName?.split(' ')[0] || "Scholar"}</span>.
             </h1>
             <p className="text-slate-400 text-xs font-medium leading-relaxed max-w-md">
-              Your institutional profile is active. You have {borrowedItems?.length || 0} active circulation records and {reservations?.length || 0} pending hold requests.
+              Your institutional profile is active in the AMA Lipa Library System. You have {borrowedItems?.length || 0} active circulation records.
             </p>
           </div>
           <div className="relative group">
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500 group-focus-within:text-accent transition-colors z-20" />
             <Input 
-              placeholder="Search institutional volumes or AI discovery..." 
+              placeholder="Search library volumes or AI discovery..." 
               className="relative z-10 h-12 pl-12 bg-white/5 border-white/10 text-white placeholder:text-slate-500 focus:bg-white/10 focus:ring-accent/30 rounded-lg transition-all border"
               value={localSearch}
               onChange={(e) => setLocalSearch(e.target.value)}
@@ -158,7 +157,7 @@ export default function DashboardPage() {
                           <p className="font-bold text-secondary text-sm leading-tight">{item.title}</p>
                           <div className="flex items-center gap-2">
                             <Badge variant="outline" className="text-[9px] font-bold border-slate-200">Due: {item.dueDate}</Badge>
-                            <span className="text-[9px] text-slate-400 font-bold uppercase tracking-widest">Lipa Node 01</span>
+                            <span className="text-[9px] text-slate-400 font-bold uppercase tracking-widest">Institutional Hub</span>
                           </div>
                         </div>
                       </div>
@@ -191,7 +190,7 @@ export default function DashboardPage() {
           <div className="space-y-4">
              <div className="flex items-center justify-between px-2">
                 <h3 className="text-xs font-bold uppercase tracking-[0.2em] text-slate-400">Institutional Arrivals</h3>
-                <Link href="/dashboard/catalog" className="text-[9px] font-bold text-primary hover:underline uppercase tracking-widest">Full Catalog Discovery</Link>
+                <Link href="/dashboard/catalog" className="text-[9px] font-bold text-primary hover:underline uppercase tracking-widest">Full Library Discovery</Link>
              </div>
              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 {arrivals?.map((book: any) => (

@@ -14,8 +14,8 @@ export default function Home() {
               <Library className="h-7 w-7 text-white" />
             </div>
             <div className="flex flex-col">
-              <span className="font-bold text-2xl text-secondary tracking-tighter leading-none">AMALipaNode</span>
-              <span className="text-[10px] uppercase tracking-[0.3em] text-primary font-bold mt-1.5">Lipa Campus Hub</span>
+              <span className="font-bold text-2xl text-secondary tracking-tighter leading-none">AMA Lipa Library</span>
+              <span className="text-[10px] uppercase tracking-[0.3em] text-primary font-bold mt-1.5">Institutional System</span>
             </div>
           </div>
           <div className="hidden lg:flex items-center gap-12 text-sm font-bold text-secondary">
@@ -41,7 +41,7 @@ export default function Home() {
                 <span className="text-primary italic font-serif">reimagined.</span>
               </h1>
               <p className="text-lg text-slate-500 max-w-xl mx-auto lg:mx-0 leading-relaxed font-medium">
-                Experience mission-critical research and archival discovery at the AMA Lipa Node 01. A professional ecosystem engineered for institutional excellence.
+                Experience mission-critical research and archival discovery at the AMA Lipa Library System. A professional ecosystem engineered for institutional excellence.
               </p>
               <div className="flex flex-col sm:flex-row items-center gap-5 justify-center lg:justify-start pt-4">
                 <Link href="/login" passHref>
@@ -77,8 +77,8 @@ export default function Home() {
               <div className="absolute inset-0 bg-primary rounded-[3.5rem] -rotate-3 opacity-5 blur-xl" />
               <div className="relative h-full w-full rounded-[3.5rem] overflow-hidden shadow-[0_40px_100px_-20px_rgba(0,0,0,0.15)] border-[8px] border-white group">
                 <Image 
-                  src="https://picsum.photos/seed/ama-lipa-node/1000/1000" 
-                  alt="AMA Lipa Campus Node" 
+                  src="https://picsum.photos/seed/ama-lipa-lib/1000/1000" 
+                  alt="AMA Lipa Library System" 
                   fill 
                   className="object-cover transition-transform duration-[2s] group-hover:scale-110"
                   data-ai-hint="modern library"
@@ -127,7 +127,7 @@ export default function Home() {
               <ArchitectureCard 
                 icon={<Cpu className="h-10 w-10" />}
                 title="Archival Security"
-                description="End-to-end resource tracking ensuring absolute collection integrity for Lipa Node 01."
+                description="End-to-end resource tracking ensuring absolute collection integrity for the AMA Lipa Library."
               />
             </div>
           </div>
@@ -144,13 +144,13 @@ export default function Home() {
               <Library className="h-6 w-6 text-white" />
             </div>
             <div className="flex flex-col">
-              <span className="font-bold text-xl text-secondary tracking-tighter leading-none">AMALipaNode</span>
-              <span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest mt-1">Lipa Campus</span>
+              <span className="font-bold text-xl text-secondary tracking-tighter leading-none">AMA Lipa Library System</span>
+              <span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest mt-1">Lipa Campus Node 01</span>
             </div>
           </div>
           <div className="flex flex-col items-center md:items-end gap-2">
             <p className="text-[10px] text-slate-400 font-bold uppercase tracking-[0.3em]">
-              &copy; {new Date().getFullYear()} AMA Computer College. Node 01 Management.
+              &copy; {new Date().getFullYear()} AMA Computer College. Institutional Node Management.
             </p>
             <div className="flex items-center gap-4 text-primary opacity-30">
                <Cpu className="h-4 w-4" />

@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useEffect, useState, useMemo } from 'react';
@@ -119,8 +118,8 @@ export default function DashboardLayout({
             <div className="flex items-center gap-6">
               <SidebarTrigger className="text-secondary hover:text-primary h-10 w-10 rounded-lg bg-slate-50" />
               <div className="hidden md:flex flex-col">
-                <span className="font-bold text-secondary text-base tracking-tight leading-none uppercase">Lipa Node 01</span>
-                <span className="text-[9px] font-bold text-primary uppercase tracking-[0.2em] mt-1.5">Institutional Synchronization</span>
+                <span className="font-bold text-secondary text-base tracking-tight leading-none uppercase">AMA Lipa Library</span>
+                <span className="text-[9px] font-bold text-primary uppercase tracking-[0.2em] mt-1.5">Institutional Node 01</span>
               </div>
             </div>
 

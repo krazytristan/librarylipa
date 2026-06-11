@@ -8,7 +8,7 @@ import {
   Users, 
   BookMarked, 
   History, 
-  Loader2,
+  Loader2, 
   Lock,
   ShieldCheck,
   CalendarCheck,
@@ -68,12 +68,12 @@ export default function AdminDashboard() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div className="space-y-1.5">
           <h1 className="text-3xl font-bold text-secondary tracking-tight leading-none">System Command Center</h1>
-          <p className="text-slate-500 font-medium text-xs">Real-time node metrics and archival circulation integrity.</p>
+          <p className="text-slate-500 font-medium text-xs">Real-time metrics and archival circulation integrity.</p>
         </div>
         <div className="flex items-center gap-5">
           <div className="px-6 py-2.5 bg-green-50 rounded-2xl border border-green-100 flex items-center gap-4 shadow-sm">
             <div className="h-2.5 w-2.5 rounded-full bg-green-500 animate-pulse" />
-            <span className="text-[11px] font-bold uppercase text-green-700 tracking-[0.2em]">Node Lipa: Synchronized</span>
+            <span className="text-[11px] font-bold uppercase text-green-700 tracking-[0.2em]">AMA Lipa System: Synchronized</span>
           </div>
           <div className="h-12 w-12 rounded-2xl bg-white border border-slate-100 flex items-center justify-center shadow-md text-slate-400">
             <Cpu className="h-6 w-6" />
@@ -138,7 +138,7 @@ export default function AdminDashboard() {
                <div className="space-y-3">
                  <h3 className="text-3xl font-bold tracking-tight">System Integrity Protocols</h3>
                  <p className="text-white/50 text-base leading-relaxed max-w-lg font-medium">
-                   The AMA Lipa Node utilizes end-to-end encryption for member records and atomic synchronization for circulation registries. Automated audits occur at every institutional gateway.
+                   The AMA Lipa Library System utilizes end-to-end encryption for member records and atomic synchronization for circulation registries. Automated audits occur at every institutional gateway.
                  </p>
                </div>
                <div className="flex items-center gap-3 text-accent font-bold text-[11px] uppercase tracking-[0.3em] pt-6 group-hover:gap-6 transition-all">
@@ -180,7 +180,7 @@ export default function AdminDashboard() {
             </CardContent>
             <div className="p-10 border-t border-slate-50 bg-slate-50/10">
               <Button variant="ghost" className="w-full text-[11px] font-bold text-slate-400 uppercase tracking-widest h-14 hover:bg-white hover:text-primary rounded-2xl transition-all shadow-sm border border-transparent hover:border-slate-100">
-                Detailed Node Logs
+                Detailed System Logs
               </Button>
             </div>
           </Card>
