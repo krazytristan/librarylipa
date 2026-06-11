@@ -84,7 +84,7 @@ export default function LoginPage() {
       console.error("Login Error:", error);
       toast({
         variant: "destructive",
-        title: "Access Denied",
+        title: "Access denied",
         description: error.code === 'auth/unauthorized-domain' 
           ? "This domain is not authorized. Please add it in the Firebase Console (Settings > Authorized domains)." 
           : "Invalid credentials or institutional record not found."
@@ -147,7 +147,7 @@ export default function LoginPage() {
     } catch (error: any) {
       toast({
         variant: "destructive",
-        title: "Registration Error",
+        title: "Registration error",
         description: error.message
       })
     } finally {
@@ -215,12 +215,12 @@ export default function LoginPage() {
     } catch (error: any) {
       console.error("Google Sign-In Error:", error);
       const message = error.code === 'auth/unauthorized-domain'
-        ? "Access Denied: The domain is not authorized in Firebase Console (Settings > Authorized domains)."
+        ? "Access denied: The domain is not authorized in Firebase Console (Settings > Authorized domains)."
         : "Institutional identity verification failed. Please check browser pop-up permissions.";
       
       toast({
         variant: "destructive",
-        title: "Authentication Error",
+        title: "Authentication error",
         description: message
       })
     }
@@ -230,7 +230,7 @@ export default function LoginPage() {
     if (!email) {
       toast({
         variant: "destructive",
-        title: "Email Required",
+        title: "Email required",
         description: "Enter your email to receive a password reset link."
       })
       return
@@ -239,7 +239,7 @@ export default function LoginPage() {
     try {
       await sendPasswordResetEmail(auth, email)
       toast({
-        title: "Reset Link Sent",
+        title: "Reset link sent",
         description: "Check your inbox for password recovery instructions."
       })
     } catch (error: any) {
@@ -265,18 +265,17 @@ export default function LoginPage() {
         />
         <div className="relative z-10 w-full flex flex-col justify-between p-16 text-white overflow-y-auto scrollbar-hide">
           <Link href="/" className="flex items-center gap-4 group">
-            <div className="bg-primary rounded-xl p-3 shadow-2xl group-hover:scale-110 transition-transform">
+            <div className="bg-primary rounded-2xl p-3 shadow-2xl group-hover:scale-110 transition-transform">
               <Library className="h-7 w-7 text-white" />
             </div>
             <div className="flex flex-col">
-              <span className="font-bold text-lg tracking-tighter leading-none uppercase">AMA Computer College Lipa Campus</span>
-              <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-accent opacity-90 mt-1">Library Management system</span>
+              <span className="font-bold text-lg tracking-tight leading-none italic">AMA Computer College Lipa Campus, Library Management system</span>
             </div>
           </Link>
           
           <div className="space-y-12 max-w-lg">
             <div className="space-y-6">
-              <h2 className="text-6xl font-bold leading-[0.95] tracking-tighter">
+              <h2 className="text-6xl font-bold leading-[0.95] tracking-tight">
                 Institutional <br />
                 <span className="text-accent italic font-serif">Sovereignty.</span>
               </h2>
@@ -288,33 +287,33 @@ export default function LoginPage() {
             <div className="grid grid-cols-1 gap-8 pt-8 border-t border-white/10">
               <PillarItem 
                 icon={<ShieldCheck className="h-5 w-5 text-accent" />}
-                title="Unified Registry"
+                title="Unified registry"
                 desc="Automated role adoption for students, librarians, and administrative staff."
               />
               <PillarItem 
                 icon={<Sparkles className="h-5 w-5 text-accent" />}
-                title="Semantic Discovery"
+                title="Semantic discovery"
                 desc="AI-powered catalog search delivering high-relevance academic resources."
               />
               <PillarItem 
                 icon={<BookOpen className="h-5 w-5 text-accent" />}
-                title="Archival Integrity"
+                title="Archival integrity"
                 desc="Real-time monitoring of institutional volumes and circulation health."
               />
             </div>
 
             <div className="flex items-center gap-12 pt-8">
-              <StatItem label="Active Users" value="1.8k+" />
-              <StatItem label="Digital Volumes" value="4.2k+" />
-              <StatItem label="Sync Status" value="Live" />
+              <StatItem label="Active users" value="1.8k+" />
+              <StatItem label="Digital volumes" value="4.2k+" />
+              <StatItem label="Sync status" value="Live" />
             </div>
           </div>
           
-          <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-[0.3em] opacity-40">
-            <span>Library System v2.6</span>
+          <div className="flex items-center justify-between text-[10px] font-bold opacity-40">
+            <span>Library system v2.6</span>
             <div className="flex items-center gap-2">
               <Cpu className="h-3 w-3" />
-              <span>Institutional Node 01</span>
+              <span>Library management system</span>
             </div>
           </div>
         </div>
@@ -325,29 +324,29 @@ export default function LoginPage() {
         <div className="w-full max-w-[420px] space-y-8 animate-in fade-in slide-in-from-right-4 duration-700">
           <div className="space-y-2 text-center lg:text-left">
             <div className="inline-flex lg:hidden mb-6 items-center gap-3">
-               <div className="bg-primary p-2 rounded-lg"><Library className="h-5 w-5 text-white" /></div>
-               <span className="font-bold text-primary tracking-tighter text-lg leading-tight uppercase">AMA Computer College Lipa Campus</span>
+               <div className="bg-primary p-2 rounded-xl"><Library className="h-5 w-5 text-white" /></div>
+               <span className="font-bold text-primary tracking-tight text-lg leading-tight italic">AMA Computer College Lipa Campus</span>
             </div>
-            <h1 className="text-4xl font-bold text-secondary tracking-tight">System Gateway</h1>
+            <h1 className="text-4xl font-bold text-secondary tracking-tight">System gateway</h1>
             <p className="text-slate-500 text-sm font-medium">Verify your institutional identity to proceed.</p>
           </div>
 
           <Tabs defaultValue="login" className="w-full">
-            <TabsList className="grid w-full grid-cols-2 mb-8 h-12 p-1 bg-slate-200/50 rounded-lg">
-              <TabsTrigger value="login" className="font-bold text-sm rounded-md data-[state=active]:shadow-md">Sign In</TabsTrigger>
-              <TabsTrigger value="register" className="font-bold text-sm rounded-md data-[state=active]:shadow-md">Register</TabsTrigger>
+            <TabsList className="grid w-full grid-cols-2 mb-8 h-12 p-1 bg-slate-200/50 rounded-xl">
+              <TabsTrigger value="login" className="font-bold text-sm rounded-lg data-[state=active]:shadow-md">Sign in</TabsTrigger>
+              <TabsTrigger value="register" className="font-bold text-sm rounded-lg data-[state=active]:shadow-md">Register</TabsTrigger>
             </TabsList>
             
             <TabsContent value="login" className="space-y-6 animate-in fade-in zoom-in-95 duration-300">
               <form onSubmit={handleLogin} className="space-y-5">
                 <div className="space-y-2">
-                  <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Institutional Email</Label>
+                  <Label className="text-[10px] font-bold text-slate-400 uppercase">Institutional email</Label>
                   <div className="relative">
                     <Mail className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
                     <Input 
                       type="email" 
                       placeholder="name@ama.edu.ph" 
-                      className="h-12 pl-12 bg-white rounded-lg border-slate-200 focus:ring-primary/20 shadow-sm"
+                      className="h-12 pl-12 bg-white rounded-xl border-slate-200 focus:ring-primary/20 shadow-sm"
                       required 
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
@@ -356,15 +355,15 @@ export default function LoginPage() {
                 </div>
                 <div className="space-y-2">
                   <div className="flex justify-between">
-                    <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Secure Password</Label>
-                    <button type="button" onClick={handleForgotPassword} className="text-[10px] font-bold text-primary hover:underline">Request Recovery</button>
+                    <Label className="text-[10px] font-bold text-slate-400 uppercase">Secure password</Label>
+                    <button type="button" onClick={handleForgotPassword} className="text-[10px] font-bold text-primary hover:underline">Request recovery</button>
                   </div>
                   <div className="relative">
                     <Lock className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
                     <Input 
                       type={showPassword ? "text" : "password"} 
                       placeholder="••••••••"
-                      className="h-12 pl-12 pr-12 bg-white rounded-lg border-slate-200 focus:ring-primary/20 shadow-sm"
+                      className="h-12 pl-12 pr-12 bg-white rounded-xl border-slate-200 focus:ring-primary/20 shadow-sm"
                       required 
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
@@ -380,21 +379,21 @@ export default function LoginPage() {
                 </div>
                 <Button 
                   type="submit" 
-                  className="w-full h-12 text-base font-bold rounded-lg shadow-xl shadow-primary/20 bg-primary hover:bg-primary/90 transition-all active:scale-[0.98]" 
+                  className="w-full h-12 text-base font-bold rounded-xl shadow-xl shadow-primary/20 bg-primary hover:bg-primary/90 transition-all active:scale-[0.98]" 
                   disabled={isLoading}
                 >
-                  {isLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : "Access System"}
+                  {isLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : "Access system"}
                 </Button>
               </form>
 
               <div className="relative py-4">
                 <div className="absolute inset-0 flex items-center"><span className="w-full border-t border-slate-200" /></div>
-                <div className="relative flex justify-center text-[9px] font-bold uppercase tracking-widest text-slate-400">
+                <div className="relative flex justify-center text-[9px] font-bold text-slate-400 uppercase">
                   <span className="bg-slate-50 px-4 italic">Institutional SSO</span>
                 </div>
               </div>
 
-              <Button type="button" variant="outline" className="w-full h-12 font-bold rounded-lg bg-white border-slate-200 hover:bg-slate-50 gap-3 shadow-sm" onClick={handleGoogleSignIn}>
+              <Button type="button" variant="outline" className="w-full h-12 font-bold rounded-xl bg-white border-slate-200 hover:bg-slate-50 gap-3 shadow-sm" onClick={handleGoogleSignIn}>
                 <svg className="h-5 w-5" viewBox="0 0 24 24">
                   <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
                   <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
@@ -406,43 +405,43 @@ export default function LoginPage() {
             </TabsContent>
 
             <TabsContent value="register" className="space-y-6 animate-in fade-in zoom-in-95 duration-300">
-              <div className="bg-primary/5 p-4 rounded-lg border border-primary/10 flex gap-4 items-start mb-2">
-                <div className="bg-primary/10 p-2 rounded-md">
+              <div className="bg-primary/5 p-4 rounded-xl border border-primary/10 flex gap-4 items-start mb-2">
+                <div className="bg-primary/10 p-2 rounded-lg">
                   <CheckCircle2 className="h-4 w-4 text-primary shrink-0" />
                 </div>
                 <p className="text-[11px] text-slate-600 font-medium leading-relaxed">
-                  <strong>Managed Registration:</strong> If an administrator has pre-assigned your role, using the corresponding email will automatically configure your academic privileges.
+                  <strong>Managed registration:</strong> If an administrator has pre-assigned your role, using the corresponding email will automatically configure your academic privileges.
                 </p>
               </div>
               <form onSubmit={handleRegister} className="space-y-4">
                 <div className="space-y-2">
-                  <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Full Name</Label>
+                  <Label className="text-[10px] font-bold text-slate-400 uppercase">Full name</Label>
                   <Input 
                     placeholder="Juan Dela Cruz" 
-                    className="h-12 bg-white rounded-lg border-slate-200 shadow-sm"
+                    className="h-12 bg-white rounded-xl border-slate-200 shadow-sm"
                     required 
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Institutional Email</Label>
+                  <Label className="text-[10px] font-bold text-slate-400 uppercase">Institutional email</Label>
                   <Input 
                     type="email" 
                     placeholder="institutional@ama.edu.ph" 
-                    className="h-12 bg-white rounded-lg border-slate-200 shadow-sm"
+                    className="h-12 bg-white rounded-xl border-slate-200 shadow-sm"
                     required 
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Set Secure Password</Label>
+                  <Label className="text-[10px] font-bold text-slate-400 uppercase">Set secure password</Label>
                   <div className="relative">
                     <Input 
                       type={showPassword ? "text" : "password"} 
                       placeholder="••••••••"
-                      className="h-12 pr-12 bg-white rounded-lg border-slate-200 shadow-sm"
+                      className="h-12 pr-12 bg-white rounded-xl border-slate-200 shadow-sm"
                       required 
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
@@ -456,8 +455,8 @@ export default function LoginPage() {
                     </button>
                   </div>
                 </div>
-                <Button type="submit" className="w-full h-12 text-base font-bold rounded-lg shadow-xl shadow-primary/20 bg-primary hover:bg-primary/90 mt-2 transition-all active:scale-[0.98]" disabled={isLoading}>
-                  {isLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : "Finalize Registration"}
+                <Button type="submit" className="w-full h-12 text-base font-bold rounded-xl shadow-xl shadow-primary/20 bg-primary hover:bg-primary/90 mt-2 transition-all active:scale-[0.98]" disabled={isLoading}>
+                  {isLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : "Finalize registration"}
                 </Button>
               </form>
             </TabsContent>
@@ -466,11 +465,11 @@ export default function LoginPage() {
           <div className="text-center pt-8 border-t border-slate-200">
              <div className="flex items-center justify-center gap-2 mb-3">
                 <History className="h-3 w-3 text-slate-300" />
-                <span className="text-[9px] font-bold text-slate-300 uppercase tracking-widest">Secure Institutional Socket</span>
+                <span className="text-[9px] font-bold text-slate-300 uppercase">Secure institutional socket</span>
              </div>
-             <p className="text-[9px] text-slate-400 font-bold uppercase tracking-widest leading-loose max-w-[280px] mx-auto">
+             <p className="text-[9px] text-slate-400 font-bold uppercase leading-loose max-w-[280px] mx-auto">
               Access is monitored for institutional security. By entering, you agree to the <br />
-              <Link href="#" className="text-primary hover:underline">Institutional Policy Framework</Link>.
+              <Link href="#" className="text-primary hover:underline">Institutional policy framework</Link>.
             </p>
           </div>
         </div>
@@ -482,7 +481,7 @@ export default function LoginPage() {
 function PillarItem({ icon, title, desc }: { icon: React.ReactNode, title: string, desc: string }) {
   return (
     <div className="flex items-start gap-4 group">
-      <div className="bg-white/5 p-2 rounded-lg group-hover:bg-accent/20 transition-colors">
+      <div className="bg-white/5 p-2 rounded-xl group-hover:bg-accent/20 transition-colors">
         {icon}
       </div>
       <div className="space-y-0.5">
@@ -496,8 +495,8 @@ function PillarItem({ icon, title, desc }: { icon: React.ReactNode, title: strin
 function StatItem({ label, value }: { label: string, value: string }) {
   return (
     <div className="flex flex-col gap-0.5">
-      <span className="text-xl font-bold text-white tracking-tighter">{value}</span>
-      <span className="text-[9px] font-bold uppercase tracking-widest text-accent opacity-70">{label}</span>
+      <span className="text-xl font-bold text-white tracking-tight">{value}</span>
+      <span className="text-[9px] font-bold uppercase text-accent opacity-70">{label}</span>
     </div>
   );
 }
