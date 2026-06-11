@@ -107,12 +107,14 @@ export default function ReservationsPage() {
 
       <Dialog open={isSlipOpen} onOpenChange={setIsSlipOpen}>
         <DialogContent className="max-w-[350px] p-0 overflow-hidden border-none rounded-lg shadow-2xl">
-          {selectedSlip && (
+          {selectedSlip ? (
             <div className="bg-white">
               <div className="bg-primary p-6 text-white text-center space-y-1">
                 <Library className="h-6 w-6 mx-auto mb-2" />
-                <h3 className="font-bold text-lg">Institutional Slip</h3>
-                <p className="text-[9px] uppercase tracking-widest opacity-60">{selectedSlip.slipType === 'hold' ? 'Hold Verification' : 'Loan Confirmation'}</p>
+                <DialogTitle className="font-bold text-lg text-white">Institutional Slip</DialogTitle>
+                <DialogDescription className="text-[9px] uppercase tracking-widest opacity-60 text-white">
+                  {selectedSlip.slipType === 'hold' ? 'Hold Verification' : 'Loan Confirmation'}
+                </DialogDescription>
               </div>
               <div className="p-8 space-y-4">
                 <div className="text-center space-y-1">
@@ -129,6 +131,11 @@ export default function ReservationsPage() {
                 </div>
                 <p className="text-[9px] text-slate-400 text-center italic">Present this digital slip to the Librarian for verification.</p>
               </div>
+            </div>
+          ) : (
+            <div className="hidden">
+              <DialogTitle>Slip Details</DialogTitle>
+              <DialogDescription>View slip information.</DialogDescription>
             </div>
           )}
         </DialogContent>
