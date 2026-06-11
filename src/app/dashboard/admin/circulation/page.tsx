@@ -20,7 +20,7 @@ import { useFirestore, useCollection, useUser, useDoc } from "@/firebase";
 import { collection, query, doc, deleteDoc, setDoc, serverTimestamp, addDoc, updateDoc, increment } from "firebase/firestore";
 import { useToast } from "@/hooks/use-toast";
 
-export default function CirculationManagement() {
+export default function BorrowApprovalPage() {
   const { user } = useUser();
   const db = useFirestore();
   const { toast } = useToast();
@@ -56,7 +56,7 @@ export default function CirculationManagement() {
       createdAt: serverTimestamp(), 
       read: false 
     });
-    toast({ title: "Approved", description: "Circulation ledger updated." });
+    toast({ title: "Approved", description: "Borrow ledger updated." });
   };
 
   const handleDisapproveHold = async (hold: any) => {
@@ -91,7 +91,7 @@ export default function CirculationManagement() {
   return (
     <div className="space-y-8 animate-in fade-in duration-500 font-sans max-w-6xl mx-auto pb-16">
       <div className="space-y-1">
-        <h1 className="text-2xl font-bold text-secondary tracking-tight">Circulation management</h1>
+        <h1 className="text-2xl font-bold text-secondary tracking-tight">Borrow approval</h1>
         <div className="flex items-center gap-2 text-slate-400 font-bold text-xs tracking-tight">
           <RotateCcw className="h-3.5 w-3.5 text-primary" />
           Real-time institutional logistics

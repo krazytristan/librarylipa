@@ -37,7 +37,7 @@ const NAV_ITEMS = [
   { title: 'Student dashboard', icon: LayoutDashboard, href: '/dashboard', roles: ['student'] },
   { title: 'System overview', icon: BarChart3, href: '/dashboard/admin', roles: ['admin', 'librarian'] },
   { title: 'Inventory control', icon: Package, href: '/dashboard/admin/inventory', roles: ['admin', 'librarian'] },
-  { title: 'Circulation control', icon: RefreshCcw, href: '/dashboard/admin/circulation', roles: ['admin', 'librarian'] },
+  { title: 'Borrow approval', icon: RefreshCcw, href: '/dashboard/admin/circulation', roles: ['admin', 'librarian'] },
   { title: 'Member registry', icon: UsersRound, href: '/dashboard/admin/staff', roles: ['admin'] },
   { title: 'Global catalog', icon: Search, href: '/dashboard/catalog', roles: ['student'] },
   { title: 'Ai discovery', icon: Sparkles, href: '/dashboard/ai-discovery', roles: ['student', 'librarian', 'admin'] },
@@ -107,7 +107,7 @@ export function AppSidebar() {
             <ShieldCheck className="h-4 w-4" />
           </div>
           <div className="space-y-1">
-            <p className="text-[10px] font-bold text-secondary leading-none">Library Management System</p>
+            <p className="text-[10px] font-bold text-secondary leading-none">Library management system</p>
             <p className="text-[10px] font-medium text-slate-400 leading-relaxed">Archival sync verified.</p>
           </div>
         </div>
