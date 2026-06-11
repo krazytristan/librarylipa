@@ -23,7 +23,8 @@ import {
   Library,
   Lock,
   ChevronRight,
-  AlertCircle
+  AlertCircle,
+  Printer
 } from "lucide-react";
 import { useUser, useFirestore, useCollection, useDoc } from "@/firebase";
 import { collection, query, doc, deleteDoc, updateDoc, increment } from "firebase/firestore";
@@ -212,58 +213,89 @@ export default function ReservationsPage() {
         </Card>
       </div>
 
-      {/* Institutional Slip Dialog */}
+      {/* Institutional Horizontal Slip Dialog */}
       <Dialog open={isSlipOpen} onOpenChange={setIsSlipOpen}>
-        <DialogContent className="max-w-[360px] p-0 overflow-hidden border-none rounded-2xl shadow-2xl">
+        <DialogContent className="max-w-3xl p-0 overflow-hidden border-none rounded-2xl shadow-2xl">
           {selectedSlip ? (
-            <div className="bg-white">
-              <div className="bg-primary p-10 text-white text-center space-y-2">
-                <div className="h-14 w-14 bg-white/10 rounded-2xl flex items-center justify-center mx-auto mb-3">
+            <div className="flex flex-col md:flex-row bg-white">
+              {/* Left Branding/QR Section */}
+              <div className="w-full md:w-1/3 bg-primary p-10 flex flex-col items-center justify-center text-white space-y-8">
+                <div className="h-14 w-14 bg-white/10 rounded-2xl flex items-center justify-center">
                   <Library className="h-7 w-7 text-accent" />
                 </div>
-                <DialogTitle className="font-bold text-xl text-white tracking-tight">Institutional slip</DialogTitle>
-                <DialogDescription className="text-[10px] font-bold tracking-widest opacity-70 text-white uppercase">
-                  {selectedSlip.slipType === 'hold' ? 'Hold verification' : 'Loan confirmation'}
-                </DialogDescription>
+                <div className="space-y-4 text-center">
+                   <div className="bg-white p-4 rounded-none shadow-xl border border-white/20">
+                     <QrCode className="h-28 w-28 text-slate-800" />
+                   </div>
+                   <span className="text-[9px] font-mono font-bold text-white/40 tracking-[0.2em] block uppercase">
+                     {selectedSlip.id.substring(0, 12).toUpperCase()}
+                   </span>
+                </div>
+                <div className="text-center space-y-1">
+                   <p className="text-[10px] font-bold tracking-widest uppercase opacity-70">Archive node sync</p>
+                   <div className="flex items-center justify-center gap-1.5">
+                     <div className="h-1 w-1 rounded-full bg-accent animate-pulse" />
+                     <span className="text-[8px] font-bold text-accent uppercase tracking-tighter">Live verification active</span>
+                   </div>
+                </div>
               </div>
-              
-              <div className="p-8 space-y-6">
-                <div className="space-y-4">
-                  <div className="text-center space-y-1">
-                    <p className="text-[9px] font-bold text-slate-300 uppercase tracking-widest">Member name</p>
-                    <p className="font-bold text-secondary text-base">{selectedSlip.userName}</p>
+
+              {/* Right Details Section */}
+              <div className="flex-1 p-8 md:p-12 space-y-10">
+                <div className="space-y-2">
+                  <h2 className="text-2xl font-bold text-secondary tracking-tight">Institutional slip</h2>
+                  <p className="text-[10px] font-bold text-primary uppercase tracking-[0.15em]">
+                    {selectedSlip.slipType === 'hold' ? 'Hold verification record' : 'Loan confirmation record'}
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
+                  <div className="space-y-1.5">
+                     <p className="text-[9px] font-bold text-slate-300 uppercase tracking-widest">Member name</p>
+                     <p className="font-bold text-secondary text-sm leading-none">{selectedSlip.userName}</p>
                   </div>
-                  <div className="text-center space-y-1 pt-4 border-t border-slate-50">
-                    <p className="text-[9px] font-bold text-slate-300 uppercase tracking-widest">Target resource</p>
-                    <p className="font-bold text-slate-700 text-sm leading-tight px-4">{selectedSlip.title}</p>
+                  <div className="space-y-1.5">
+                     <p className="text-[9px] font-bold text-slate-300 uppercase tracking-widest">Verification date</p>
+                     <p className="font-bold text-secondary text-sm leading-none">{new Date().toLocaleDateString()}</p>
                   </div>
                 </div>
 
-                <div className="bg-slate-50 p-6 rounded-2xl flex flex-col items-center justify-center space-y-3 border border-slate-100 shadow-inner">
-                  <QrCode className="h-28 w-28 text-slate-800" />
-                  <span className="text-[9px] font-mono font-bold text-slate-400 tracking-widest">{selectedSlip.id.substring(0, 12).toUpperCase()}</span>
+                <div className="space-y-1.5 pt-6 border-t border-slate-50">
+                   <p className="text-[9px] font-bold text-slate-300 uppercase tracking-widest">Target resource</p>
+                   <p className="font-bold text-slate-700 text-sm leading-tight italic">"{selectedSlip.title}"</p>
                 </div>
 
-                <div className="bg-emerald-50 p-4 rounded-xl flex items-center gap-3 border border-emerald-100">
-                  <ShieldCheck className="h-4 w-4 text-emerald-600" />
-                  <span className="text-[10px] font-bold text-emerald-700 tracking-tight">Institutional node sync active</span>
+                <div className="bg-emerald-50/50 p-5 rounded-xl flex items-start gap-4 border border-emerald-100/50">
+                  <ShieldCheck className="h-4 w-4 text-emerald-600 mt-0.5 shrink-0" />
+                  <div className="space-y-1">
+                    <p className="text-[10px] font-bold text-emerald-700 tracking-tight">Identity verified</p>
+                    <p className="text-[11px] text-emerald-600/70 font-medium leading-relaxed italic">
+                      This digital slip is cryptographically linked to your institutional profile node for the current academic session.
+                    </p>
+                  </div>
                 </div>
 
-                <p className="text-[10px] text-slate-400 text-center font-medium leading-relaxed italic px-2">
-                  Present this digital slip at the Lipa main circulation desk to finalize transaction.
-                </p>
-                
-                <Button 
-                  className="w-full h-12 bg-slate-900 text-white font-bold text-xs rounded-xl hover:bg-slate-800 transition-all"
-                  onClick={() => setIsSlipOpen(false)}
-                >
-                  Close verification
-                </Button>
+                <div className="flex flex-col sm:flex-row gap-4 pt-4">
+                  <Button 
+                    className="flex-1 h-14 bg-slate-900 text-white font-bold text-xs rounded-xl hover:bg-slate-800 transition-all shadow-lg shadow-slate-900/10"
+                    onClick={() => setIsSlipOpen(false)}
+                  >
+                    Close verification
+                  </Button>
+                  <Button 
+                    variant="outline"
+                    className="h-14 px-8 font-bold text-xs rounded-xl border-slate-200 hover:bg-slate-50 hover:border-slate-300 transition-all flex gap-2"
+                    onClick={() => window.print()}
+                  >
+                    <Printer className="h-4 w-4" />
+                    Print slip
+                  </Button>
+                </div>
               </div>
             </div>
           ) : (
-            <div className="p-20 text-center">
-              <Loader2 className="h-6 w-6 animate-spin mx-auto text-primary/20" />
+            <div className="p-24 text-center">
+              <Loader2 className="h-8 w-8 animate-spin mx-auto text-primary/20" />
             </div>
           )}
         </DialogContent>
