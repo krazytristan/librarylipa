@@ -1,10 +1,9 @@
-
 'use client';
 
 import { useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Loader2, History as HistoryIcon, BookOpen, CalendarDays } from "lucide-react";
+import { Loader2, History as HistoryIcon, BookOpen, CalendarDays, RotateCcw } from "lucide-react";
 import Image from "next/image";
 import { useUser, useFirestore, useCollection } from "@/firebase";
 import { collection, query, orderBy } from "firebase/firestore";
@@ -39,7 +38,7 @@ export default function LoanHistoryPage() {
         </div>
       </div>
 
-      <Card className="border-none shadow-xl shadow-slate-200/50 rounded-2xl overflow-hidden bg-white">
+      <Card className="border-none shadow-xl shadow-slate-200/50 rounded-lg overflow-hidden bg-white">
         <CardHeader className="bg-slate-50/50 border-b border-slate-100 px-6 py-5">
           <CardTitle className="text-sm font-bold flex items-center gap-2">
             <BookOpen className="h-4 w-4 text-primary" /> Institutional Loan Archives
@@ -59,7 +58,7 @@ export default function LoanHistoryPage() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {history.map((record) => (
+                {history.map((record: any) => (
                   <TableRow key={record.id} className="hover:bg-slate-50/50 border-slate-50 transition-colors">
                     <TableCell className="pl-6 py-4">
                       <div className="flex items-center gap-4">
