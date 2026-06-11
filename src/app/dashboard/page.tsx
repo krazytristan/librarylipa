@@ -64,13 +64,13 @@ export default function DashboardPage() {
     try {
       await addDoc(collection(db, "notifications"), {
         recipientId: 'staff',
-        title: "Extension Requested",
+        title: "Extension requested",
         message: `${profile?.displayName || user.displayName} requested a loan extension for "${item.title}".`,
         type: "system",
         createdAt: serverTimestamp(),
         read: false
       });
-      toast({ title: "Request Sent", description: "Librarian notified." });
+      toast({ title: "Request sent", description: "Librarian has been notified." });
     } catch (err) {
       toast({ variant: "destructive", title: "Error" });
     }
@@ -80,13 +80,12 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-10 animate-in fade-in duration-700 font-sans max-w-7xl mx-auto pb-16">
-      {/* Header Section */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
         <div className="space-y-1">
           <h1 className="text-3xl font-bold text-secondary tracking-tight">
             Greetings, {profile?.displayName?.split(' ')[0] || "Scholar"}
           </h1>
-          <p className="text-slate-400 text-[10px] font-bold uppercase tracking-[0.2em] flex items-center gap-2">
+          <p className="text-slate-400 text-[10px] font-bold tracking-wider flex items-center gap-2">
             <Library className="h-3 w-3 text-primary" />
             AMA Lipa Library System Portal
           </p>
@@ -103,22 +102,16 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      {/* 4-Grid Horizontal Metrics */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-        <MetricNode title="Active Circulation" value={borrowedItems?.length || 0} icon={<Clock className="h-4 w-4" />} color="bg-slate-50" />
-        <MetricNode title="Hold Registry" value={reservations?.length || 0} icon={<Bookmark className="h-4 w-4" />} color="bg-slate-50" />
-        <MetricNode title="Bibliography Nodes" value={citations?.length || 0} icon={<Quote className="h-4 w-4" />} color="bg-slate-50" />
-        <MetricNode title="Network Sync" value="Online" icon={<ShieldCheck className="h-4 w-4" />} color="bg-slate-50" />
+        <MetricNode title="Active circulation" value={borrowedItems?.length || 0} icon={<Clock className="h-4 w-4" />} color="bg-slate-50" />
+        <MetricNode title="Hold registry" value={reservations?.length || 0} icon={<Bookmark className="h-4 w-4" />} color="bg-slate-50" />
+        <MetricNode title="Bibliography nodes" value={citations?.length || 0} icon={<Quote className="h-4 w-4" />} color="bg-slate-50" />
+        <MetricNode title="Network synchronization" value="Online" icon={<ShieldCheck className="h-4 w-4" />} color="bg-slate-50" />
       </div>
 
-      {/* Main Content Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-        
-        {/* Left Column */}
         <div className="lg:col-span-8 space-y-8">
-          
-          {/* AI Discovery Hub */}
-          <Card className="border-none shadow-2xl bg-secondary text-white p-10 rounded-lg relative overflow-hidden group">
+          <Card className="border-none shadow-2xl bg-secondary text-white p-10 rounded-2xl relative overflow-hidden group">
             <div className="relative z-10 space-y-8">
               <div className="h-14 w-14 rounded-xl bg-white/10 flex items-center justify-center">
                 <Sparkles className="h-7 w-7 text-accent" />
@@ -130,7 +123,7 @@ export default function DashboardPage() {
                 </p>
               </div>
               <Link href="/dashboard/ai-discovery" className="block pt-2">
-                <Button className="w-full h-14 bg-accent text-secondary hover:bg-white transition-all font-bold text-[10px] uppercase tracking-[0.3em] rounded-xl shadow-xl shadow-accent/20 border-none">
+                <Button className="w-full h-14 bg-accent text-secondary hover:bg-white transition-all font-bold text-[10px] tracking-widest rounded-xl shadow-xl shadow-accent/20 border-none">
                   Initialize Discovery
                 </Button>
               </Link>
@@ -140,11 +133,10 @@ export default function DashboardPage() {
             </div>
           </Card>
 
-          {/* Circulation Ledger */}
-          <Card className="border-none shadow-sm rounded-lg overflow-hidden bg-white">
+          <Card className="border-none shadow-sm rounded-2xl overflow-hidden bg-white">
             <CardHeader className="p-8 border-b border-slate-50 flex flex-row items-center justify-between">
               <div className="space-y-1">
-                <CardTitle className="text-[10px] font-bold uppercase tracking-[0.2em] text-secondary">Circulation Ledger</CardTitle>
+                <CardTitle className="text-xs font-bold tracking-wider text-secondary">Circulation Ledger</CardTitle>
                 <CardDescription className="text-[10px] font-medium text-slate-400">Institutional possession tracking.</CardDescription>
               </div>
               <Activity className="h-4 w-4 text-slate-100" />
@@ -163,7 +155,7 @@ export default function DashboardPage() {
                         <div className="space-y-1.5">
                           <p className="font-bold text-secondary text-base truncate max-w-[280px]">{item.title}</p>
                           <div className="flex flex-wrap items-center gap-2">
-                             <Badge variant="outline" className="text-[8px] font-bold py-0.5 px-2 h-auto border-slate-100 bg-slate-50/50">Lipa Node Sync</Badge>
+                             <Badge variant="outline" className="text-[8px] font-bold py-0.5 px-2 h-auto border-slate-100 bg-slate-50/50">Lipa Node sync</Badge>
                              <span className="text-[10px] font-bold text-primary flex items-center gap-1.5">
                                <Clock className="h-3 w-3" /> Due: {item.dueDate}
                              </span>
@@ -175,12 +167,12 @@ export default function DashboardPage() {
                           variant="ghost" 
                           size="sm" 
                           onClick={() => handleRenewRequest(item)}
-                          className="h-11 px-6 text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400 hover:text-primary"
+                          className="h-11 px-6 text-[10px] font-bold tracking-wider text-slate-400 hover:text-primary"
                         >
                           Extension
                         </Button>
                         <Link href="/dashboard/reservations">
-                          <Button size="sm" className="h-11 px-6 text-[10px] font-bold uppercase tracking-[0.2em] rounded-lg">Verification</Button>
+                          <Button size="sm" className="h-11 px-6 text-[10px] font-bold tracking-wider rounded-lg">Verification</Button>
                         </Link>
                       </div>
                     </div>
@@ -189,49 +181,44 @@ export default function DashboardPage() {
               ) : (
                 <div className="text-center py-24 px-6 space-y-4">
                   <BookOpen className="h-10 w-10 text-slate-100 mx-auto" />
-                  <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-slate-200 italic">No active circulation</p>
+                  <p className="text-[10px] font-bold tracking-wider text-slate-200 italic">No active circulation</p>
                 </div>
               )}
             </CardContent>
           </Card>
 
-          {/* Institutional Engagement Badge */}
-          <div className="bg-slate-50 p-8 rounded-lg border border-slate-100 flex items-start gap-6 group hover:bg-white hover:shadow-lg transition-all duration-500">
+          <div className="bg-slate-50 p-8 rounded-2xl border border-slate-100 flex items-start gap-6 group hover:bg-white hover:shadow-lg transition-all duration-500">
             <div className="h-10 w-10 rounded-lg bg-white shadow-sm flex items-center justify-center text-primary shrink-0 group-hover:scale-110">
               <TrendingUp className="h-5 w-5" />
             </div>
             <div className="space-y-1">
-              <h4 className="text-sm font-bold text-secondary">Institutional Engagement</h4>
+              <h4 className="text-sm font-bold text-secondary">Institutional engagement</h4>
               <p className="text-[10px] text-slate-500 leading-relaxed font-medium">
-                Your research activity is helping to map institutional knowledge trends across the AMA Network.
+                Your research activity is helping to map institutional knowledge trends across the AMA network.
               </p>
             </div>
           </div>
         </div>
 
-        {/* Right Column */}
         <div className="lg:col-span-4 space-y-8">
-          
-          {/* Research Modules */}
-          <Card className="border-none shadow-sm rounded-lg overflow-hidden bg-white">
+          <Card className="border-none shadow-sm rounded-2xl overflow-hidden bg-white">
             <CardHeader className="p-8 border-b border-slate-50">
-              <h3 className="text-[10px] font-bold uppercase tracking-[0.2em] text-secondary flex items-center gap-3">
-                <FileText className="h-4 w-4 text-primary" /> Research Modules
+              <h3 className="text-xs font-bold tracking-wider text-secondary flex items-center gap-3">
+                <FileText className="h-4 w-4 text-primary" /> Research modules
               </h3>
             </CardHeader>
             <CardContent className="p-4 space-y-1">
-               <QuickActionItem href="/dashboard/bibliography" title="Citation Builder" desc="Academic Standards" icon={<Quote className="h-4 w-4" />} />
-               <QuickActionItem href="/dashboard/ai-discovery" title="Semantic Mapping" desc="Deep Discovery" icon={<Sparkles className="h-4 w-4" />} />
-               <QuickActionItem href="/dashboard/catalog" title="Global Catalog" desc="Full Catalog Node" icon={<Search className="h-4 w-4" />} />
+               <QuickActionItem href="/dashboard/bibliography" title="Citation builder" desc="Academic standards" icon={<Quote className="h-4 w-4" />} />
+               <QuickActionItem href="/dashboard/ai-discovery" title="Semantic mapping" desc="Deep discovery" icon={<Sparkles className="h-4 w-4" />} />
+               <QuickActionItem href="/dashboard/catalog" title="Global catalog" desc="Full catalog node" icon={<Search className="h-4 w-4" />} />
             </CardContent>
           </Card>
 
-          {/* Institutional Alert Ledger */}
-          <Card className="border-none shadow-sm rounded-lg overflow-hidden bg-white flex flex-col min-h-[420px]">
+          <Card className="border-none shadow-sm rounded-2xl overflow-hidden bg-white flex flex-col min-h-[420px]">
             <CardHeader className="p-8 border-b border-slate-50">
               <div className="flex items-center gap-3">
                 <Bell className="h-4 w-4 text-primary" />
-                <CardTitle className="text-[10px] font-bold uppercase tracking-[0.2em] text-secondary">Institutional Alerts</CardTitle>
+                <CardTitle className="text-xs font-bold tracking-wider text-secondary">Institutional alerts</CardTitle>
               </div>
             </CardHeader>
             <CardContent className="p-2 space-y-1 flex-1">
@@ -244,7 +231,7 @@ export default function DashboardPage() {
                     <div className="min-w-0 flex-1">
                       <div className="flex justify-between items-center gap-3">
                         <span className="text-[11px] font-bold text-secondary truncate">{alert.title}</span>
-                        <span className="text-[8px] font-bold text-slate-300 uppercase shrink-0 tracking-tighter">
+                        <span className="text-[8px] font-bold text-slate-300 tracking-tighter">
                           {alert.createdAt ? new Date(alert.createdAt.toDate()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : "..."}
                         </span>
                       </div>
@@ -254,7 +241,7 @@ export default function DashboardPage() {
                 ))
               ) : (
                 <div className="py-24 text-center">
-                  <p className="text-[9px] font-bold uppercase tracking-[0.4em] text-slate-200 italic">Ledger clear</p>
+                  <p className="text-[9px] font-bold tracking-wider text-slate-200 italic">Ledger clear</p>
                 </div>
               )}
             </CardContent>
@@ -267,13 +254,13 @@ export default function DashboardPage() {
 
 function MetricNode({ title, value, icon, color }: { title: string, value: string | number, icon: React.ReactNode, color: string }) {
   return (
-    <Card className={`border-none shadow-sm rounded-lg ${color} border border-slate-100/30 overflow-hidden group hover:shadow-lg transition-all duration-500`}>
+    <Card className={`border-none shadow-sm rounded-2xl ${color} border border-slate-100/30 overflow-hidden group hover:shadow-lg transition-all duration-500`}>
       <CardContent className="p-8">
         <div className="flex items-center justify-between mb-6">
           <div className="p-3.5 rounded-lg bg-white text-slate-400 group-hover:text-primary transition-all shadow-sm">
             {icon}
           </div>
-          <p className="text-[9px] font-bold text-slate-400 uppercase tracking-[0.2em]">{title}</p>
+          <p className="text-[9px] font-bold text-slate-400 tracking-wider">{title}</p>
         </div>
         <h3 className="text-3xl font-bold text-secondary tracking-tight group-hover:translate-x-1 transition-transform">{value}</h3>
       </CardContent>
