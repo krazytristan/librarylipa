@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useMemo } from 'react';
@@ -32,7 +33,8 @@ import {
   Package,
   MapPin,
   Pencil,
-  BookMarked
+  BookMarked,
+  Image as ImageIcon
 } from "lucide-react";
 import Image from "next/image";
 import { useFirestore, useCollection, useUser, useDoc } from "@/firebase";
@@ -152,21 +154,21 @@ export default function InventoryPage() {
         </div>
         <Dialog open={isAddOpen} onOpenChange={(open) => { setIsAddOpen(open); if (open) setBookForm(initialBookState); }}>
           <DialogTrigger asChild>
-            <Button className="gap-3 h-12 px-8 bg-primary rounded-xl font-bold text-xs uppercase tracking-widest shadow-xl shadow-primary/20">
+            <Button className="gap-3 h-12 px-8 bg-primary rounded-xl font-bold text-xs tracking-widest shadow-xl shadow-primary/20">
               <Plus className="h-4 w-4" /> Add resource
             </Button>
           </DialogTrigger>
           <DialogContent className="max-w-2xl p-0 overflow-hidden border-none rounded-2xl shadow-2xl">
             <div className="bg-primary p-8 text-white">
               <DialogTitle className="text-2xl font-bold tracking-tight text-white">New catalog entry</DialogTitle>
-              <p className="text-white/60 text-[10px] font-bold uppercase tracking-widest mt-1">Institutional record creation</p>
+              <p className="text-white/60 text-[10px] font-bold tracking-widest mt-1">Institutional record creation</p>
             </div>
             <BookFormContent bookForm={bookForm} setBookForm={setBookForm} />
             <DialogFooter className="p-8 bg-slate-50/50 border-t border-slate-100">
               <Button 
                 onClick={handleAddBook} 
                 disabled={isProcessing} 
-                className="w-full h-14 bg-primary text-white font-bold text-xs uppercase tracking-widest rounded-xl shadow-xl shadow-primary/20 hover:scale-[1.01] transition-all"
+                className="w-full h-14 bg-primary text-white font-bold text-xs tracking-widest rounded-xl shadow-xl shadow-primary/20 hover:scale-[1.01] transition-all"
               >
                 {isProcessing ? <Loader2 className="animate-spin h-5 w-5" /> : "Complete archival entry"}
               </Button>
@@ -191,10 +193,10 @@ export default function InventoryPage() {
           <Table>
             <TableHeader className="bg-slate-50/30">
               <TableRow>
-                <TableHead className="text-[10px] font-bold uppercase tracking-widest pl-8 py-5">Resource</TableHead>
-                <TableHead className="text-[10px] font-bold uppercase tracking-widest">Metadata</TableHead>
-                <TableHead className="text-[10px] font-bold uppercase tracking-widest text-center">Stock</TableHead>
-                <TableHead className="text-right pr-8 text-[10px] font-bold uppercase tracking-widest">Action</TableHead>
+                <TableHead className="text-[10px] font-bold tracking-widest pl-8 py-5">Resource</TableHead>
+                <TableHead className="text-[10px] font-bold tracking-widest">Metadata</TableHead>
+                <TableHead className="text-[10px] font-bold tracking-widest text-center">Stock</TableHead>
+                <TableHead className="text-right pr-8 text-[10px] font-bold tracking-widest">Action</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -231,15 +233,15 @@ export default function InventoryPage() {
                           </Badge>
                           <span className="text-[10px] font-mono text-slate-400 font-bold">{item.callNumber || "No call num"}</span>
                         </div>
-                        <div className="flex items-center gap-1.5 text-[9px] font-bold text-slate-300 uppercase tracking-widest">
-                          <MapPin className="h-3 w-3" /> {item.location || "General stacks"}
+                        <div className="flex items-center gap-1.5 text-[9px] font-bold text-slate-300 tracking-widest">
+                          <MapPin className="h-3.5 w-3.5" /> {item.location || "General stacks"}
                         </div>
                       </div>
                     </TableCell>
                     <TableCell className="text-center">
                       <div className="flex flex-col items-center">
                         <span className="font-bold text-sm text-secondary">{item.quantity}</span>
-                        <span className="text-[8px] font-bold text-slate-300 uppercase tracking-widest">Units</span>
+                        <span className="text-[8px] font-bold text-slate-300 tracking-widest">Units</span>
                       </div>
                     </TableCell>
                     <TableCell className="text-right pr-8">
@@ -268,7 +270,7 @@ export default function InventoryPage() {
                 <TableRow>
                   <TableCell colSpan={4} className="text-center py-32">
                     <Package className="h-10 w-10 text-slate-100 mx-auto mb-3" />
-                    <p className="text-[10px] font-bold uppercase tracking-widest text-slate-200 italic">No records found</p>
+                    <p className="text-[10px] font-bold tracking-widest text-slate-200 italic">No records found</p>
                   </TableCell>
                 </TableRow>
               )}
@@ -277,19 +279,18 @@ export default function InventoryPage() {
         </CardContent>
       </Card>
 
-      {/* Edit Dialog */}
       <Dialog open={isEditOpen} onOpenChange={setIsEditOpen}>
         <DialogContent className="max-w-2xl p-0 overflow-hidden border-none rounded-2xl shadow-2xl">
           <div className="bg-secondary p-8 text-white">
             <DialogTitle className="text-2xl font-bold tracking-tight text-white">Edit catalog entry</DialogTitle>
-            <p className="text-white/60 text-[10px] font-bold uppercase tracking-widest mt-1">Institutional record modification</p>
+            <p className="text-white/60 text-[10px] font-bold tracking-widest mt-1">Institutional record modification</p>
           </div>
           <BookFormContent bookForm={bookForm} setBookForm={setBookForm} />
           <DialogFooter className="p-8 bg-slate-50/50 border-t border-slate-100">
             <Button 
               onClick={handleUpdateBook} 
               disabled={isProcessing} 
-              className="w-full h-14 bg-secondary text-white font-bold text-xs uppercase tracking-widest rounded-xl shadow-xl shadow-secondary/20 hover:scale-[1.01] transition-all"
+              className="w-full h-14 bg-secondary text-white font-bold text-xs tracking-widest rounded-xl shadow-xl shadow-secondary/20 hover:scale-[1.01] transition-all"
             >
               {isProcessing ? <Loader2 className="animate-spin h-5 w-5" /> : "Complete archival sync"}
             </Button>
@@ -305,7 +306,7 @@ function BookFormContent({ bookForm, setBookForm }: { bookForm: any, setBookForm
     <div className="p-8 space-y-6 max-h-[70vh] overflow-y-auto scrollbar-hide">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div className="space-y-2">
-          <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Title</Label>
+          <Label className="text-[10px] font-bold tracking-widest text-slate-400">Title</Label>
           <Input 
             placeholder="Enter resource title" 
             className="h-11 bg-slate-50 border-none rounded-lg" 
@@ -314,7 +315,7 @@ function BookFormContent({ bookForm, setBookForm }: { bookForm: any, setBookForm
           />
         </div>
         <div className="space-y-2">
-          <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Author</Label>
+          <Label className="text-[10px] font-bold tracking-widest text-slate-400">Author</Label>
           <Input 
             placeholder="Enter author name" 
             className="h-11 bg-slate-50 border-none rounded-lg" 
@@ -323,7 +324,7 @@ function BookFormContent({ bookForm, setBookForm }: { bookForm: any, setBookForm
           />
         </div>
         <div className="space-y-2">
-          <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-400">ISBN</Label>
+          <Label className="text-[10px] font-bold tracking-widest text-slate-400">ISBN</Label>
           <Input 
             placeholder="e.g. 978-3-16-148410-0" 
             className="h-11 bg-slate-50 border-none rounded-lg" 
@@ -332,7 +333,7 @@ function BookFormContent({ bookForm, setBookForm }: { bookForm: any, setBookForm
           />
         </div>
         <div className="space-y-2">
-          <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Category / Type</Label>
+          <Label className="text-[10px] font-bold tracking-widest text-slate-400">Category / Type</Label>
           <Select value={bookForm.type} onValueChange={v => setBookForm({...bookForm, type: v})}>
             <SelectTrigger className="h-11 bg-slate-50 border-none rounded-lg">
               <SelectValue />
@@ -345,7 +346,7 @@ function BookFormContent({ bookForm, setBookForm }: { bookForm: any, setBookForm
           </Select>
         </div>
         <div className="space-y-2">
-          <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Call number</Label>
+          <Label className="text-[10px] font-bold tracking-widest text-slate-400">Call number</Label>
           <Input 
             placeholder="e.g. QA76.73.J38" 
             className="h-11 bg-slate-50 border-none rounded-lg" 
@@ -354,7 +355,7 @@ function BookFormContent({ bookForm, setBookForm }: { bookForm: any, setBookForm
           />
         </div>
         <div className="space-y-2">
-          <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Physical location</Label>
+          <Label className="text-[10px] font-bold tracking-widest text-slate-400">Physical location</Label>
           <Input 
             placeholder="e.g. Stack A-12" 
             className="h-11 bg-slate-50 border-none rounded-lg" 
@@ -363,7 +364,7 @@ function BookFormContent({ bookForm, setBookForm }: { bookForm: any, setBookForm
           />
         </div>
         <div className="space-y-2">
-          <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Quantity</Label>
+          <Label className="text-[10px] font-bold tracking-widest text-slate-400">Quantity</Label>
           <Input 
             type="number" 
             placeholder="Stock units" 
@@ -373,17 +374,20 @@ function BookFormContent({ bookForm, setBookForm }: { bookForm: any, setBookForm
           />
         </div>
         <div className="space-y-2">
-          <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Image URL</Label>
-          <Input 
-            placeholder="Cover URL" 
-            className="h-11 bg-slate-50 border-none rounded-lg" 
-            value={bookForm.imageUrl} 
-            onChange={e => setBookForm({...bookForm, imageUrl: e.target.value})} 
-          />
+          <Label className="text-[10px] font-bold tracking-widest text-slate-400">Resource image path</Label>
+          <div className="relative">
+            <ImageIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-300" />
+            <Input 
+              placeholder="Enter cover image URL" 
+              className="h-11 pl-10 bg-slate-50 border-none rounded-lg" 
+              value={bookForm.imageUrl} 
+              onChange={e => setBookForm({...bookForm, imageUrl: e.target.value})} 
+            />
+          </div>
         </div>
       </div>
       <div className="space-y-2">
-        <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Summary</Label>
+        <Label className="text-[10px] font-bold tracking-widest text-slate-400">Archival summary</Label>
         <Textarea 
           placeholder="Brief institutional summary of the resource..." 
           className="min-h-[120px] bg-slate-50 border-none rounded-xl text-sm" 
