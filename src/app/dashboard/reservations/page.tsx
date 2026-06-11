@@ -56,14 +56,15 @@ export default function ReservationsPage() {
   const handleCancelHold = async (resId: string, bookId: string) => {
     if (!db || !user) return;
     try {
-      await deleteDoc(doc(db, "users", user.uid, "reservations", resId));
-      await deleteDoc(doc(db, "holds", resId));
-      
-      // Restore catalog status and quantity
+      // 1. Restore catalog status and quantity atomically
       await updateDoc(doc(db, "catalog", bookId), { 
         status: 'available',
         quantity: increment(1)
       });
+
+      // 2. Clear hold records centrally and per-user
+      await deleteDoc(doc(db, "users", user.uid, "reservations", resId));
+      await deleteDoc(doc(db, "holds", resId));
       
       toast({ title: "Hold Cancelled", description: "Resource has been released back to the catalog." });
     } catch (err) {
@@ -131,7 +132,7 @@ export default function ReservationsPage() {
                             variant="outline" 
                             size="sm" 
                             onClick={() => openSlip(res, 'hold')}
-                            className="font-bold text-[9px] uppercase tracking-widest border-primary text-primary h-8 rounded-md"
+                            className="font-bold text-[9px] uppercase tracking-widest border-primary text-primary h-8 rounded-lg"
                           >
                             VIEW SLIP
                           </Button>
@@ -139,7 +140,7 @@ export default function ReservationsPage() {
                             variant="ghost" 
                             size="sm" 
                             onClick={() => handleCancelHold(res.id, res.bookId)} 
-                            className="text-destructive font-bold text-[9px] uppercase tracking-widest h-8 rounded-md"
+                            className="text-destructive font-bold text-[9px] uppercase tracking-widest h-8 rounded-lg"
                           >
                             CANCEL
                           </Button>
@@ -200,7 +201,7 @@ export default function ReservationsPage() {
                           variant="outline" 
                           size="sm" 
                           onClick={() => openSlip(item, 'loan')}
-                          className="font-bold text-[9px] uppercase tracking-widest border-slate-200 text-slate-500 h-8 rounded-md"
+                          className="font-bold text-[9px] uppercase tracking-widest border-slate-200 text-slate-500 h-8 rounded-lg"
                         >
                           RECEIPT
                         </Button>

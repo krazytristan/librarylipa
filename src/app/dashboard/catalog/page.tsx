@@ -85,7 +85,7 @@ export default function CatalogExplorer() {
       await setDoc(userResRef, reservationData);
       await setDoc(centralHoldRef, reservationData);
       
-      // 2. Update Book Status & Decrement Quantity
+      // 2. Update Book Status & Decrement Quantity atomically
       await updateDoc(bookRef, { 
         status: selectedBook.quantity <= 1 ? 'reserved' : 'available',
         quantity: increment(-1)
@@ -184,7 +184,7 @@ export default function CatalogExplorer() {
               </TableHeader>
               <TableBody>
                 {filteredCatalog.map((item) => {
-                  const isAvailable = item.status === 'available' && (item.quantity > 0);
+                  const isAvailable = (item.quantity > 0);
                   return (
                     <TableRow key={item.id} className="hover:bg-slate-50/50 transition-colors border-slate-50">
                       <TableCell className="pl-6 py-4">

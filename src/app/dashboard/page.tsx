@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useMemo, useEffect } from 'react';
@@ -49,7 +48,7 @@ export default function DashboardPage() {
     if (!db || !user) return null;
     return query(
       collection(db, "notifications"),
-      where("recipientId", "==", user.uid),
+      where("recipientId", "in", ["staff", user.uid]),
       orderBy("createdAt", "desc"),
       limit(3)
     );
@@ -61,20 +60,14 @@ export default function DashboardPage() {
 
   if (userLoading || profileLoading) {
     return (
-      <div className="flex h-full items-center justify-center py-20">
+      <div className="flex h-[80vh] items-center justify-center">
         <Loader2 className="h-8 w-8 animate-spin text-primary/20" />
       </div>
     );
   }
 
   const isStaff = profile?.role === 'admin' || profile?.role === 'librarian' || user?.email?.toLowerCase() === 'admin@ama.edu.ph';
-  if (isStaff) {
-    return (
-      <div className="flex h-full items-center justify-center py-20">
-        <Loader2 className="h-8 w-8 animate-spin text-primary/20" />
-      </div>
-    );
-  }
+  if (isStaff) return <div className="flex h-[80vh] items-center justify-center"><Loader2 className="h-8 w-8 animate-spin text-primary/20" /></div>;
 
   const formatTime = (timestamp: any) => {
     if (!timestamp) return "...";
@@ -102,11 +95,9 @@ export default function DashboardPage() {
     <div className="space-y-10 animate-in fade-in duration-700 font-sans">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div className="space-y-1">
-          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
-            Student Feed
-          </h1>
+          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Student Feed</h1>
           <p className="text-slate-500 font-medium text-xs">
-            Welcome back, <span className="text-primary font-bold">{user?.displayName?.split(' ')[0] || "Student"}</span>. Review your current institutional activity.
+            Welcome back, <span className="text-primary font-bold">{profile?.displayName?.split(' ')[0] || user?.displayName?.split(' ')[0] || "Student"}</span>. Review your current institutional activity.
           </p>
         </div>
         <div className="flex gap-4">
@@ -131,7 +122,7 @@ export default function DashboardPage() {
             <CardHeader className="flex flex-row items-center justify-between pb-4 border-b border-slate-50 px-6 pt-6">
               <div>
                 <CardTitle className="text-lg font-bold tracking-tight text-slate-800">Current Borrowings</CardTitle>
-                <CardDescription className="text-[10px] font-bold uppercase tracking-widest text-slate-400 mt-1">Registry Sync Active</CardDescription>
+                <CardDescription className="text-[10px] font-bold uppercase tracking-widest text-slate-400 mt-1">Institutional Registry Sync</CardDescription>
               </div>
               <div className="h-10 w-10 bg-slate-50 rounded-lg flex items-center justify-center border border-slate-100">
                 <BookOpen className="h-5 w-5 text-slate-400" />
@@ -158,19 +149,21 @@ export default function DashboardPage() {
                           <p className="font-bold text-slate-900 text-sm group-hover:text-primary transition-colors">{item.title}</p>
                           <div className="flex items-center gap-2 mt-1">
                              <span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest bg-slate-100 px-2 py-0.5 rounded-sm border border-slate-200">Due: {item.dueDate}</span>
-                             <span className={`text-[9px] font-bold uppercase tracking-widest ${item.status === 'overdue' ? 'text-destructive' : 'text-green-600'}`}>
-                               {item.status || 'Active'}
-                             </span>
+                             <Badge variant="outline" className={`text-[8px] font-bold uppercase tracking-widest px-2 ${new Date(item.dueDate) < new Date() ? 'text-destructive border-destructive' : 'text-green-600 border-green-600'}`}>
+                               {new Date(item.dueDate) < new Date() ? 'Overdue' : 'Active'}
+                             </Badge>
                           </div>
                         </div>
                       </div>
-                      <Button variant="outline" className="font-bold h-8 px-4 border-slate-200 hover:bg-primary hover:text-white transition-all rounded-lg text-[9px] uppercase tracking-widest">RENEW</Button>
+                      <Link href="/dashboard/reservations">
+                        <Button variant="outline" className="font-bold h-8 px-4 border-slate-200 hover:bg-primary hover:text-white transition-all rounded-lg text-[9px] uppercase tracking-widest">DETAILS</Button>
+                      </Link>
                     </div>
                   ))}
                 </div>
               ) : (
                 <div className="text-center py-20 text-slate-300 font-bold uppercase tracking-[0.2em] text-[10px] italic">
-                  No active loans recorded.
+                  No active institutional loans.
                 </div>
               )}
             </CardContent>
@@ -184,7 +177,7 @@ export default function DashboardPage() {
                 </div>
                 <CardHeader className="relative z-10 p-4">
                   <CardTitle className="font-bold text-lg text-primary group-hover:translate-x-1 transition-transform">Institutional Catalog</CardTitle>
-                  <CardDescription className="text-xs font-medium text-slate-500 mt-1">Search the digitized volumes.</CardDescription>
+                  <CardDescription className="text-xs font-medium text-slate-500 mt-1">Browse the global volumes.</CardDescription>
                 </CardHeader>
               </Card>
             </Link>
@@ -195,7 +188,7 @@ export default function DashboardPage() {
                 </div>
                 <CardHeader className="relative z-10 p-4">
                   <CardTitle className="font-bold text-lg group-hover:translate-x-1 transition-transform">AI Research Assistant</CardTitle>
-                  <CardDescription className="text-white/80 text-xs font-medium mt-1">Semantic recommendations.</CardDescription>
+                  <CardDescription className="text-white/80 text-xs font-medium mt-1">Advanced semantic search.</CardDescription>
                 </CardHeader>
               </Card>
             </Link>
@@ -244,7 +237,7 @@ export default function DashboardPage() {
               <div className="space-y-2">
                 <h3 className="text-base font-bold tracking-tight">Session Secure</h3>
                 <p className="text-white/60 text-[10px] font-bold uppercase tracking-widest leading-relaxed">
-                  Institutional policies apply to all materials and data usage.
+                  Institutional policies apply to all data and materials.
                 </p>
               </div>
             </CardContent>
