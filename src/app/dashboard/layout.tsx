@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { useUser, useAuth, useFirestore, useDoc, useCollection } from '@/firebase';
 import { SidebarProvider, SidebarInset, SidebarTrigger } from '@/components/ui/sidebar';
 import { AppSidebar } from '@/components/dashboard/app-sidebar';
-import { Bell, User, Loader2, ShieldCheck, LogOut, ChevronDown, BookMarked, RotateCcw, Sparkles, Zap, LayoutDashboard } from 'lucide-react';
+import { Bell, User, Loader2, ShieldCheck, LogOut, ChevronDown, BookMarked, RotateCcw, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { signOut } from 'firebase/auth';
 import { doc, query, collection, where, orderBy, limit } from 'firebase/firestore';
@@ -116,9 +116,9 @@ export default function DashboardLayout({
         <SidebarInset className="flex flex-col overflow-hidden bg-slate-50/50">
           <header className="flex h-20 shrink-0 items-center justify-between border-b px-6 md:px-12 bg-white sticky top-0 z-40 shadow-sm border-slate-100">
             <div className="flex items-center gap-6">
-              <SidebarTrigger className="text-secondary hover:text-primary h-10 w-10 rounded-lg bg-slate-50" />
-              <div className="hidden md:flex flex-col">
-                <span className="font-bold text-secondary text-base tracking-tight leading-none uppercase">AMA Lipa Library</span>
+              <SidebarTrigger className="text-secondary hover:text-primary h-10 w-10 rounded-lg bg-slate-50 transition-colors" />
+              <div className="hidden sm:flex flex-col">
+                <span className="font-bold text-secondary text-base tracking-tight leading-none uppercase">AMA Lipa Library System</span>
                 <span className="text-[9px] font-bold text-primary uppercase tracking-[0.2em] mt-1.5">Institutional Node 01</span>
               </div>
             </div>
@@ -181,7 +181,7 @@ export default function DashboardLayout({
                     <div className="h-9 w-9 rounded bg-slate-50 flex items-center justify-center border border-slate-100 text-primary">
                       <User className="h-4 w-4" />
                     </div>
-                    <div className="hidden md:flex flex-col items-start">
+                    <div className="hidden md:flex flex-col items-start text-left">
                       <span className="text-xs font-bold text-secondary truncate max-w-[100px]">
                         {fullName?.split(' ')[0]}
                       </span>
@@ -206,6 +206,7 @@ export default function DashboardLayout({
                       <User className="h-4 w-4 text-slate-400" /> Member Identity
                     </DropdownMenuItem>
                   </Link>
+                  <DropdownMenuSeparator />
                   <DropdownMenuItem 
                     onClick={handleSignOut}
                     className="cursor-pointer font-bold text-[10px] py-3 px-3 rounded-md text-destructive focus:text-destructive focus:bg-destructive/5 gap-3 uppercase tracking-widest"

@@ -17,9 +17,7 @@ import {
   UsersRound,
   RefreshCcw,
   History as HistoryIcon,
-  Bell,
-  Zap,
-  Cpu
+  Bell
 } from 'lucide-react';
 import { doc } from 'firebase/firestore';
 import { useUser, useFirestore, useDoc } from '@/firebase';
@@ -71,12 +69,12 @@ export function AppSidebar() {
   return (
     <Sidebar variant="sidebar" collapsible="icon" className="border-r border-slate-100 bg-white">
       <SidebarHeader className="p-8 flex flex-row items-center gap-4">
-        <div className="bg-primary rounded-[1.25rem] p-3 shadow-xl shadow-primary/20">
+        <div className="bg-primary rounded-[1.25rem] p-3 shadow-xl shadow-primary/20 shrink-0">
           <Library className="h-6 w-6 text-white" />
         </div>
         <div className="flex flex-col group-data-[collapsible=icon]:hidden">
-          <span className="font-bold text-secondary text-base tracking-tighter leading-none">AMA Lipa</span>
-          <span className="text-[10px] uppercase font-bold text-primary tracking-[0.2em] leading-none mt-2">Library System</span>
+          <span className="font-bold text-secondary text-base tracking-tighter leading-none whitespace-nowrap">AMA Lipa</span>
+          <span className="text-[10px] uppercase font-bold text-primary tracking-[0.2em] leading-none mt-2 whitespace-nowrap">Library System</span>
         </div>
       </SidebarHeader>
       
@@ -93,8 +91,8 @@ export function AppSidebar() {
                 className="h-14 rounded-2xl px-5 transition-all duration-300 text-slate-400 hover:text-primary hover:bg-slate-50 data-[active=true]:bg-primary data-[active=true]:text-white data-[active=true]:shadow-2xl data-[active=true]:shadow-primary/30"
               >
                 <Link href={item.href} className="flex items-center gap-4">
-                  <item.icon className="h-5 w-5" />
-                  <span className="font-bold text-sm tracking-tight">{item.title}</span>
+                  <item.icon className="h-5 w-5 shrink-0" />
+                  <span className="font-bold text-sm tracking-tight group-data-[collapsible=icon]:hidden">{item.title}</span>
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
@@ -109,7 +107,7 @@ export function AppSidebar() {
           </div>
           <div className="space-y-1">
             <p className="text-[10px] font-bold text-secondary uppercase tracking-widest leading-none">Status: Secure</p>
-            <p className="text-[9px] font-medium text-slate-400 leading-relaxed italic">Institutional integrity verified.</p>
+            <p className="text-[9px] font-medium text-slate-400 leading-relaxed italic">Archival integrity verified.</p>
           </div>
         </div>
       </SidebarFooter>

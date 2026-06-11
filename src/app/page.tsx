@@ -14,8 +14,8 @@ export default function Home() {
               <Library className="h-7 w-7 text-white" />
             </div>
             <div className="flex flex-col">
-              <span className="font-bold text-2xl text-secondary tracking-tighter leading-none">AMA Lipa Library</span>
-              <span className="text-[10px] uppercase tracking-[0.3em] text-primary font-bold mt-1.5">Institutional System</span>
+              <span className="font-bold text-2xl text-secondary tracking-tighter leading-none">AMA Lipa Library System</span>
+              <span className="text-[10px] uppercase tracking-[0.3em] text-primary font-bold mt-1.5">Institutional Registry</span>
             </div>
           </div>
           <div className="hidden lg:flex items-center gap-12 text-sm font-bold text-secondary">
@@ -145,12 +145,12 @@ export default function Home() {
             </div>
             <div className="flex flex-col">
               <span className="font-bold text-xl text-secondary tracking-tighter leading-none">AMA Lipa Library System</span>
-              <span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest mt-1">Lipa Campus Node 01</span>
+              <span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest mt-1">Lipa Campus Registry</span>
             </div>
           </div>
           <div className="flex flex-col items-center md:items-end gap-2">
             <p className="text-[10px] text-slate-400 font-bold uppercase tracking-[0.3em]">
-              &copy; {new Date().getFullYear()} AMA Computer College. Institutional Node Management.
+              &copy; {new Date().getFullYear()} AMA Computer College. Institutional Registry Management.
             </p>
             <div className="flex items-center gap-4 text-primary opacity-30">
                <Cpu className="h-4 w-4" />
