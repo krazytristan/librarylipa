@@ -47,15 +47,15 @@ export default function AiDiscoveryPage() {
           <h1 className="text-2xl font-bold text-secondary tracking-tight">AI discovery pulse</h1>
           <p className="text-slate-500 font-medium text-xs">Leveraging semantic intelligence for institutional research discovery.</p>
         </div>
-        <div className="flex items-center gap-3 px-4 py-2 bg-white border border-slate-100 rounded-lg shadow-sm">
+        <div className="flex items-center gap-3 px-4 py-2 bg-white border border-slate-100 rounded-xl shadow-sm">
           <Zap className="h-3.5 w-3.5 text-accent fill-accent" />
           <span className="text-[10px] font-bold text-slate-500 tracking-tight">Neural link active</span>
         </div>
       </div>
 
-      <Card className="border-none shadow-sm bg-white rounded-lg overflow-hidden">
+      <Card className="border-none shadow-sm bg-white rounded-2xl overflow-hidden">
         <CardHeader className="bg-slate-50/30 border-b border-slate-100 p-6 flex flex-row items-center gap-4">
-          <div className="h-10 w-10 rounded-lg bg-primary/5 flex items-center justify-center text-primary">
+          <div className="h-10 w-10 rounded-xl bg-primary/5 flex items-center justify-center text-primary">
             <Search className="h-5 w-5" />
           </div>
           <div className="space-y-0.5">
@@ -66,16 +66,16 @@ export default function AiDiscoveryPage() {
         <CardContent className="p-6">
           <div className="flex flex-col lg:flex-row gap-6 items-end">
             <div className="flex-1 w-full space-y-2">
-              <label className="text-[10px] font-bold tracking-tight text-slate-400">Research objective</label>
+              <label className="text-[10px] font-bold tracking-tight text-slate-400 uppercase">Research objective</label>
               <Textarea 
                 placeholder="Describe your research topic or academic thesis..." 
-                className="min-h-[100px] bg-slate-50 border-none rounded-lg text-sm p-4 focus:ring-primary/5 transition-all placeholder:text-slate-300 shadow-inner" 
+                className="min-h-[100px] bg-slate-50 border-none rounded-xl text-sm p-4 focus:ring-primary/5 transition-all placeholder:text-slate-300 shadow-inner leading-relaxed" 
                 value={topic} 
                 onChange={e => setTopic(e.target.value)} 
               />
             </div>
             <Button 
-              className="w-full lg:w-64 h-12 bg-primary text-white font-bold text-xs rounded-lg shadow-lg shadow-primary/10 transition-all hover:scale-[1.01]" 
+              className="w-full lg:w-64 h-12 bg-primary text-white font-bold text-xs rounded-xl shadow-lg shadow-primary/10 transition-all hover:scale-[1.01]" 
               disabled={isLoading || !topic} 
               onClick={handleDiscovery}
             >
@@ -88,11 +88,11 @@ export default function AiDiscoveryPage() {
       <div className="space-y-6">
         {result ? (
           <div className="space-y-6 animate-in slide-in-from-bottom-4 duration-700">
-            <Card className="bg-secondary text-white border-none rounded-lg p-8 relative overflow-hidden shadow-xl">
+            <Card className="bg-secondary text-white border-none rounded-2xl p-8 relative overflow-hidden shadow-xl">
               <div className="relative z-10 space-y-4">
                  <div className="flex items-center gap-3">
                    <TrendingUp className="h-4 w-4 text-accent" />
-                   <span className="text-[10px] font-bold text-accent tracking-tight">Strategic synthesis</span>
+                   <span className="text-[10px] font-bold text-accent tracking-tight uppercase">Strategic synthesis</span>
                  </div>
                  <p className="text-base italic font-medium leading-relaxed opacity-90">"{result.summary}"</p>
               </div>
@@ -101,15 +101,15 @@ export default function AiDiscoveryPage() {
 
             <div className="grid grid-cols-1 gap-4">
               {result.recommendations.map((rec, idx) => (
-                <Card key={idx} className="border-none shadow-sm p-6 bg-white hover:shadow-md transition-all duration-300 rounded-lg group border border-slate-50">
+                <Card key={idx} className="border-none shadow-sm p-6 bg-white hover:shadow-md transition-all duration-300 rounded-2xl group border border-slate-50">
                   <div className="flex flex-col md:flex-row justify-between items-center gap-8">
                     <div className="space-y-4 flex-1 w-full">
                       <div className="flex flex-wrap items-center gap-3">
                         <Badge variant="outline" className="text-[10px] font-bold py-0.5 px-3 bg-slate-50 border-slate-100 text-slate-400 rounded-lg">
                           {rec.type}
                         </Badge>
-                        <div className="flex items-center gap-1.5 text-[10px] font-bold text-emerald-600 bg-emerald-50 px-3 py-0.5 rounded-full tracking-tight">
-                          <TrendingUp className="h-3.5 w-3.5" /> {rec.relevance_score}% Match
+                        <div className="flex items-center gap-1.5 text-[10px] font-bold text-emerald-600 bg-emerald-50 px-3 py-1 rounded-full tracking-tight">
+                          <TrendingUp className="h-3.5 w-3.5" /> {rec.relevance_score}% match
                         </div>
                       </div>
                       <div className="space-y-1">
@@ -121,14 +121,14 @@ export default function AiDiscoveryPage() {
 
                     <div className="flex flex-row md:flex-col items-center md:items-end gap-6 shrink-0 w-full md:w-auto pt-4 md:pt-0 border-t md:border-t-0 border-slate-50">
                       <div className="flex flex-col md:text-right">
-                        <span className="text-[10px] font-bold text-slate-300 tracking-tight">Call number</span>
+                        <span className="text-[10px] font-bold text-slate-300 tracking-tight uppercase">Call number</span>
                         <span className="text-[11px] font-mono font-bold text-secondary">{rec.call_number_isbn}</span>
                       </div>
                       <Button 
                         variant="outline" 
                         size="sm" 
                         onClick={() => router.push(`/dashboard/catalog?q=${encodeURIComponent(rec.title)}`)} 
-                        className="h-10 px-5 font-bold text-[10px] rounded-lg border-slate-200 hover:bg-primary hover:text-white transition-all group-hover:border-primary group-hover:shadow-md ml-auto"
+                        className="h-10 px-5 font-bold text-[10px] rounded-xl border-slate-200 hover:bg-primary hover:text-white transition-all group-hover:border-primary group-hover:shadow-md ml-auto"
                       >
                         Catalog node <ArrowRight className="h-4 w-4 ml-2" />
                       </Button>
@@ -139,12 +139,12 @@ export default function AiDiscoveryPage() {
             </div>
           </div>
         ) : (
-          <div className="py-32 flex flex-col items-center justify-center bg-white border-2 border-dashed border-slate-100 rounded-lg text-slate-300 space-y-4">
-            <div className="h-16 w-16 bg-slate-50 rounded-lg flex items-center justify-center">
+          <div className="py-32 flex flex-col items-center justify-center bg-white border-2 border-dashed border-slate-100 rounded-2xl text-slate-300 space-y-4">
+            <div className="h-16 w-16 bg-slate-50 rounded-2xl flex items-center justify-center">
               <Sparkles className="h-8 w-8 opacity-20" />
             </div>
             <div className="text-center space-y-1">
-              <p className="text-[11px] font-bold text-slate-400 tracking-tight">Awaiting research parameters</p>
+              <p className="text-[11px] font-bold text-slate-400 tracking-tight uppercase">Awaiting research parameters</p>
               <p className="text-xs text-slate-300 font-medium italic">Initiate discovery to map institutional intelligence.</p>
             </div>
           </div>
@@ -152,13 +152,13 @@ export default function AiDiscoveryPage() {
       </div>
 
       {!result && (
-        <Card className="border-none shadow-sm bg-primary text-white rounded-lg p-8 overflow-hidden relative">
+        <Card className="border-none shadow-sm bg-primary text-white rounded-2xl p-8 overflow-hidden relative">
           <div className="relative z-10 flex items-center gap-6">
-            <div className="h-12 w-12 rounded-lg bg-white/10 flex items-center justify-center shrink-0">
+            <div className="h-12 w-12 rounded-xl bg-white/10 flex items-center justify-center shrink-0">
               <Cpu className="h-6 w-6 text-accent" />
             </div>
             <div className="space-y-1">
-              <h4 className="text-[11px] font-bold text-accent tracking-tight">Neural analysis enabled</h4>
+              <h4 className="text-[11px] font-bold text-accent tracking-tight uppercase">Neural analysis enabled</h4>
               <p className="text-xs text-white/70 leading-relaxed font-medium">
                 Our model utilizes semantic embedding to understand the context of your research, bypassing keyword limitations for deeper institutional discovery across all AMA Lipa archives.
               </p>

@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useMemo } from 'react';
@@ -231,10 +230,10 @@ export default function InventoryPage() {
                           <Badge variant="outline" className="text-[8px] font-bold py-0.5 px-2 bg-slate-50 border-slate-100 text-slate-400 rounded-sm">
                             {item.type}
                           </Badge>
-                          <span className="text-[10px] font-mono text-slate-400 font-bold">{item.callNumber || "No call num"}</span>
+                          <span className="text-[10px] font-mono text-slate-400 font-bold">{item.callNumber || "no call num"}</span>
                         </div>
                         <div className="flex items-center gap-1.5 text-[9px] font-bold text-slate-300 tracking-widest">
-                          <MapPin className="h-3.5 w-3.5" /> {item.location || "General stacks"}
+                          <MapPin className="h-3.5 w-3.5" /> {item.location || "general stacks"}
                         </div>
                       </div>
                     </TableCell>
@@ -335,7 +334,7 @@ function BookFormContent({ bookForm, setBookForm }: { bookForm: any, setBookForm
         <div className="space-y-2">
           <Label className="text-[10px] font-bold tracking-widest text-slate-400">Category / Type</Label>
           <Select value={bookForm.type} onValueChange={v => setBookForm({...bookForm, type: v})}>
-            <SelectTrigger className="h-11 bg-slate-50 border-none rounded-lg">
+            <SelectTrigger className="h-11 bg-slate-50 border-none rounded-lg text-xs font-bold">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -349,7 +348,7 @@ function BookFormContent({ bookForm, setBookForm }: { bookForm: any, setBookForm
           <Label className="text-[10px] font-bold tracking-widest text-slate-400">Call number</Label>
           <Input 
             placeholder="e.g. QA76.73.J38" 
-            className="h-11 bg-slate-50 border-none rounded-lg" 
+            className="h-11 bg-slate-50 border-none rounded-lg font-mono" 
             value={bookForm.callNumber} 
             onChange={e => setBookForm({...bookForm, callNumber: e.target.value})} 
           />
@@ -370,7 +369,7 @@ function BookFormContent({ bookForm, setBookForm }: { bookForm: any, setBookForm
             placeholder="Stock units" 
             className="h-11 bg-slate-50 border-none rounded-lg" 
             value={bookForm.quantity} 
-            onChange={e => setBookForm({...bookForm, quantity: parseInt(e.target.value)})} 
+            onChange={e => setBookForm({...bookForm, quantity: parseInt(e.target.value) || 0})} 
           />
         </div>
         <div className="space-y-2">
@@ -390,7 +389,7 @@ function BookFormContent({ bookForm, setBookForm }: { bookForm: any, setBookForm
         <Label className="text-[10px] font-bold tracking-widest text-slate-400">Archival summary</Label>
         <Textarea 
           placeholder="Brief institutional summary of the resource..." 
-          className="min-h-[120px] bg-slate-50 border-none rounded-xl text-sm" 
+          className="min-h-[120px] bg-slate-50 border-none rounded-xl text-sm leading-relaxed" 
           value={bookForm.summary} 
           onChange={e => setBookForm({...bookForm, summary: e.target.value})} 
         />

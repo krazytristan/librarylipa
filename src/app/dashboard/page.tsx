@@ -83,18 +83,18 @@ export default function DashboardPage() {
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
         <div className="space-y-1">
           <h1 className="text-3xl font-bold text-secondary tracking-tight">
-            Greetings, {profile?.displayName?.split(' ')[0] || "Scholar"}
+            Greetings, {profile?.displayName?.split(' ')[0] || "scholar"}
           </h1>
           <p className="text-slate-400 text-xs font-medium flex items-center gap-2">
             <Library className="h-3.5 w-3.5 text-primary" />
-            AMA Lipa Library System Portal
+            AMA Lipa library system portal
           </p>
         </div>
         <div className="relative w-full md:w-[450px] group">
           <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-300 group-focus-within:text-primary transition-colors" />
           <Input 
             placeholder="Search catalog nodes..." 
-            className="h-12 pl-12 bg-white border-slate-100 rounded-lg text-sm shadow-sm focus:ring-primary/10 transition-all placeholder:text-slate-300"
+            className="h-12 pl-12 bg-white border-slate-100 rounded-xl text-sm shadow-sm focus:ring-primary/10 transition-all placeholder:text-slate-300"
             value={localSearch}
             onChange={(e) => setLocalSearch(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && router.push(`/dashboard/catalog?q=${encodeURIComponent(localSearch)}`)}
@@ -107,25 +107,25 @@ export default function DashboardPage() {
           title="Active circulation" 
           value={borrowedItems?.length || 0} 
           icon={<Clock className="h-4 w-4" />} 
-          color="bg-red-50/50 border-red-100/30 text-red-700" 
+          color="bg-red-50 border-red-100 text-red-700" 
         />
         <MetricNode 
           title="Hold registry" 
           value={reservations?.length || 0} 
           icon={<Bookmark className="h-4 w-4" />} 
-          color="bg-amber-50/50 border-amber-100/30 text-amber-700" 
+          color="bg-amber-50 border-amber-100 text-amber-700" 
         />
         <MetricNode 
           title="Bibliography nodes" 
           value={citations?.length || 0} 
           icon={<Quote className="h-4 w-4" />} 
-          color="bg-blue-50/50 border-blue-100/30 text-blue-700" 
+          color="bg-blue-50 border-blue-100 text-blue-700" 
         />
         <MetricNode 
           title="Network sync" 
           value="Online" 
           icon={<ShieldCheck className="h-4 w-4" />} 
-          color="bg-emerald-50/50 border-emerald-100/30 text-emerald-700" 
+          color="bg-emerald-50 border-emerald-100 text-emerald-700" 
         />
       </div>
 
@@ -137,7 +137,7 @@ export default function DashboardPage() {
                 <Sparkles className="h-7 w-7 text-accent" />
               </div>
               <div className="space-y-3">
-                <h3 className="text-2xl font-bold tracking-tight">AI Discovery Node</h3>
+                <h3 className="text-2xl font-bold tracking-tight text-white">AI discovery node</h3>
                 <p className="text-white/50 text-sm leading-relaxed font-medium">
                   Map institutional knowledge instantly using semantic intelligence across all AMA nodes.
                 </p>
@@ -192,7 +192,7 @@ export default function DashboardPage() {
                           Extension
                         </Button>
                         <Link href="/dashboard/reservations">
-                          <Button size="sm" className="h-11 px-6 text-xs font-bold rounded-lg">Verification</Button>
+                          <Button size="sm" className="h-11 px-6 text-xs font-bold rounded-xl bg-secondary text-white">Verification</Button>
                         </Link>
                       </div>
                     </div>
@@ -206,18 +206,6 @@ export default function DashboardPage() {
               )}
             </CardContent>
           </Card>
-
-          <div className="bg-slate-50 p-8 rounded-2xl border border-slate-100 flex items-start gap-6 group hover:bg-white hover:shadow-lg transition-all duration-500">
-            <div className="h-10 w-10 rounded-lg bg-white shadow-sm flex items-center justify-center text-primary shrink-0 group-hover:scale-110 transition-transform">
-              <TrendingUp className="h-5 w-5" />
-            </div>
-            <div className="space-y-1">
-              <h4 className="text-sm font-bold text-secondary">Institutional engagement</h4>
-              <p className="text-xs text-slate-500 leading-relaxed font-medium">
-                Your research activity is helping to map institutional knowledge trends across the AMA network.
-              </p>
-            </div>
-          </div>
         </div>
 
         <div className="lg:col-span-4 space-y-8">
@@ -244,7 +232,7 @@ export default function DashboardPage() {
             <CardContent className="p-2 space-y-1 flex-1">
               {alerts && alerts.length > 0 ? (
                 alerts.map(alert => (
-                  <div key={alert.id} className="p-6 hover:bg-slate-50 rounded-lg transition-all flex items-start gap-5 group">
+                  <div key={alert.id} className="p-6 hover:bg-slate-50 rounded-xl transition-all flex items-start gap-5 group">
                     <div className="mt-1.5 shrink-0">
                       <CheckCircle2 className="h-3 w-3 text-primary opacity-20 group-hover:opacity-100" />
                     </div>
@@ -274,13 +262,13 @@ export default function DashboardPage() {
 
 function MetricNode({ title, value, icon, color }: { title: string, value: string | number, icon: React.ReactNode, color: string }) {
   return (
-    <Card className={`border-none shadow-sm rounded-2xl ${color} border overflow-hidden group hover:shadow-lg transition-all duration-500`}>
+    <Card className={`border shadow-sm rounded-2xl ${color} overflow-hidden group hover:shadow-lg transition-all duration-500`}>
       <CardContent className="p-8">
         <div className="flex items-center justify-between mb-6">
-          <div className="p-3.5 rounded-lg bg-white/60 text-slate-400 group-hover:text-primary transition-all shadow-sm">
+          <div className="p-3.5 rounded-xl bg-white/80 text-slate-400 group-hover:text-primary transition-all shadow-sm">
             {icon}
           </div>
-          <p className="text-[11px] font-bold text-slate-400">{title}</p>
+          <p className="text-[11px] font-bold text-slate-400 uppercase tracking-tight">{title}</p>
         </div>
         <h3 className="text-3xl font-bold text-secondary tracking-tight group-hover:translate-x-1 transition-transform">{value}</h3>
       </CardContent>
@@ -290,8 +278,8 @@ function MetricNode({ title, value, icon, color }: { title: string, value: strin
 
 function QuickActionItem({ href, title, desc, icon }: { href: string, title: string, desc: string, icon: React.ReactNode }) {
   return (
-    <Link href={href} className="flex items-center gap-5 p-5 rounded-lg hover:bg-slate-50 transition-all group">
-      <div className="p-3 bg-slate-50 rounded-lg text-slate-400 group-hover:text-primary transition-all shadow-sm">
+    <Link href={href} className="flex items-center gap-5 p-5 rounded-xl hover:bg-slate-50 transition-all group">
+      <div className="p-3 bg-slate-50 rounded-xl text-slate-400 group-hover:text-primary transition-all shadow-sm">
         {icon}
       </div>
       <div className="space-y-1">

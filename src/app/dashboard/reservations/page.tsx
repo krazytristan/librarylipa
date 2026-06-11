@@ -93,7 +93,7 @@ export default function ReservationsPage() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
         {/* Active Holds Section */}
         <Card className="border-none shadow-sm bg-white rounded-2xl overflow-hidden flex flex-col">
-          <CardHeader className="bg-blue-50/30 border-b border-blue-100/50 p-6 flex flex-row items-center justify-between">
+          <CardHeader className="bg-blue-50 border-b border-blue-100 p-6 flex flex-row items-center justify-between">
             <div className="space-y-1">
               <CardTitle className="font-bold text-secondary text-sm tracking-tight">Active holds</CardTitle>
               <CardDescription className="text-[10px] font-medium text-slate-400">Pending physical verification.</CardDescription>
@@ -107,13 +107,13 @@ export default function ReservationsPage() {
               <Table>
                 <TableHeader className="bg-slate-50/30">
                   <TableRow className="border-slate-100">
-                    <TableHead className="text-[9px] font-bold text-slate-400 pl-6 h-10">Resource</TableHead>
-                    <TableHead className="text-right text-[9px] font-bold text-slate-400 pr-6 h-10">Action</TableHead>
+                    <TableHead className="text-[9px] font-bold text-slate-400 pl-6 h-10 uppercase tracking-tight">Resource</TableHead>
+                    <TableHead className="text-right text-[9px] font-bold text-slate-400 pr-6 h-10 uppercase tracking-tight">Action</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {reservations.map((res: any) => (
-                    <TableRow key={res.id} className="hover:bg-blue-50/20 border-slate-50 transition-colors bg-white">
+                    <TableRow key={res.id} className="hover:bg-blue-50 border-slate-50 transition-colors bg-white">
                       <TableCell className="pl-6 py-4">
                         <div className="flex flex-col gap-0.5">
                           <span className="font-bold text-secondary text-sm line-clamp-1">{res.title}</span>
@@ -128,7 +128,7 @@ export default function ReservationsPage() {
                           <Button 
                             size="sm" 
                             variant="outline" 
-                            className="h-9 px-4 text-[10px] font-bold rounded-lg border-slate-200 hover:bg-white hover:shadow-sm" 
+                            className="h-9 px-4 text-[10px] font-bold rounded-xl border-slate-200 hover:bg-white hover:shadow-sm" 
                             onClick={() => { setSelectedSlip({...res, slipType: 'hold'}); setIsSlipOpen(true); }}
                           >
                             Digital slip
@@ -136,7 +136,7 @@ export default function ReservationsPage() {
                           <Button 
                             size="sm" 
                             variant="ghost" 
-                            className="h-9 px-4 text-[10px] font-bold text-destructive hover:bg-destructive/5 rounded-lg" 
+                            className="h-9 px-4 text-[10px] font-bold text-destructive hover:bg-destructive/5 rounded-xl" 
                             onClick={() => handleCancelHold(res.id, res.bookId)}
                           >
                             Cancel
@@ -158,7 +158,7 @@ export default function ReservationsPage() {
 
         {/* Active Loans Section */}
         <Card className="border-none shadow-sm bg-white rounded-2xl overflow-hidden flex flex-col">
-          <CardHeader className="bg-red-50/30 border-b border-red-100/50 p-6 flex flex-row items-center justify-between">
+          <CardHeader className="bg-red-50 border-b border-red-100 p-6 flex flex-row items-center justify-between">
             <div className="space-y-1">
               <CardTitle className="font-bold text-secondary text-sm tracking-tight">Active loans</CardTitle>
               <CardDescription className="text-[10px] font-medium text-slate-400">Institutional possession tracking.</CardDescription>
@@ -172,13 +172,13 @@ export default function ReservationsPage() {
                <Table>
                 <TableHeader className="bg-slate-50/30">
                   <TableRow className="border-slate-100">
-                    <TableHead className="text-[9px] font-bold text-slate-400 pl-6 h-10">Resource</TableHead>
-                    <TableHead className="text-right text-[9px] font-bold text-slate-400 pr-6 h-10">Action</TableHead>
+                    <TableHead className="text-[9px] font-bold text-slate-400 pl-6 h-10 uppercase tracking-tight">Resource</TableHead>
+                    <TableHead className="text-right text-[9px] font-bold text-slate-400 pr-6 h-10 uppercase tracking-tight">Action</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {borrowed.map((item: any) => (
-                    <TableRow key={item.id} className="hover:bg-red-50/20 border-slate-50 transition-colors bg-white">
+                    <TableRow key={item.id} className="hover:bg-red-50 border-slate-50 transition-colors bg-white">
                       <TableCell className="pl-6 py-4">
                         <div className="flex flex-col gap-0.5">
                           <span className="font-bold text-secondary text-sm line-clamp-1">{item.title}</span>
@@ -192,7 +192,7 @@ export default function ReservationsPage() {
                         <Button 
                           size="sm" 
                           variant="outline" 
-                          className="h-9 px-4 text-[10px] font-bold rounded-lg border-slate-200 hover:bg-white hover:shadow-sm" 
+                          className="h-9 px-4 text-[10px] font-bold rounded-xl border-slate-200 hover:bg-white hover:shadow-sm" 
                           onClick={() => { setSelectedSlip({...item, slipType: 'loan'}); setIsSlipOpen(true); }}
                         >
                           Loan slip

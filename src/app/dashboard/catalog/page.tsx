@@ -116,7 +116,7 @@ export default function CatalogExplorer() {
       bookId: selectedBook.id,
       title: selectedBook.title,
       userId: user.uid,
-      userName: profile?.displayName || user.displayName || "Member",
+      userName: profile?.displayName || user.displayName || "member",
       userEmail: user.email,
       reservationDate: new Date().toISOString().split('T')[0],
       createdAt: serverTimestamp(),
@@ -178,7 +178,7 @@ export default function CatalogExplorer() {
           <div className="h-3 w-px bg-slate-100" />
           <div className="flex items-center gap-2">
             <Database className="h-3.5 w-3.5 text-primary" />
-            <span className="text-[10px] font-bold text-slate-500 tracking-tight">{catalog?.length || 0} Records</span>
+            <span className="text-[10px] font-bold text-slate-500 tracking-tight">{catalog?.length || 0} records</span>
           </div>
         </div>
       </div>
@@ -232,7 +232,7 @@ export default function CatalogExplorer() {
                         sizes="(max-width: 768px) 100vw, 160px"
                       />
                       <div className="absolute top-3 left-3">
-                        <Badge className={`text-[9px] font-bold tracking-tight py-1 px-2 rounded-md shadow-md border-none ${isAvailable ? 'bg-emerald-500 text-white' : 'bg-primary text-white'}`}>
+                        <Badge className={`text-[9px] font-bold tracking-tight py-1 px-2 rounded-lg shadow-md border-none ${isAvailable ? 'bg-emerald-500 text-white' : 'bg-primary text-white'}`}>
                           {item.status}
                         </Badge>
                       </div>
@@ -243,11 +243,11 @@ export default function CatalogExplorer() {
                       <div className="space-y-2">
                         <div className="flex flex-wrap items-center gap-3">
                           <Badge variant="outline" className="text-[9px] font-bold tracking-tight py-0.5 px-2 border-slate-100 text-slate-400 rounded-lg bg-slate-50/50">
-                            {item.type || 'Resource'}
+                            {item.type || 'resource'}
                           </Badge>
                           <div className="flex items-center gap-1.5 text-[10px] font-bold text-slate-400">
                             <MapPin className="h-3.5 w-3.5 text-primary/50" />
-                            {item.location || "Stacks"}
+                            {item.location || "stacks"}
                           </div>
                         </div>
                         <div className="space-y-0.5">
@@ -255,7 +255,7 @@ export default function CatalogExplorer() {
                           <p className="text-xs font-bold text-primary italic">By {item.author}</p>
                         </div>
                         <p className="text-[11px] text-slate-500 line-clamp-2 leading-relaxed font-medium">
-                          {item.summary || "Institutional resource part of the Lipa Campus core collection. Access is available for verified research."}
+                          {item.summary || "Institutional resource part of the Lipa campus core collection. Access is available for verified research."}
                         </p>
                       </div>
 
@@ -294,7 +294,7 @@ export default function CatalogExplorer() {
                 <Button 
                   variant="outline" 
                   size="icon" 
-                  className="rounded-lg h-8 w-8 border-slate-100 bg-white hover:bg-slate-50"
+                  className="rounded-xl h-8 w-8 border-slate-100 bg-white hover:bg-slate-50"
                   onClick={() => handlePageChange(1)}
                   disabled={currentPage === 1}
                 >
@@ -303,7 +303,7 @@ export default function CatalogExplorer() {
                 <Button 
                   variant="outline" 
                   size="icon" 
-                  className="rounded-lg h-8 w-8 border-slate-100 bg-white hover:bg-slate-50"
+                  className="rounded-xl h-8 w-8 border-slate-100 bg-white hover:bg-slate-50"
                   onClick={() => handlePageChange(currentPage - 1)}
                   disabled={currentPage === 1}
                 >
@@ -315,7 +315,7 @@ export default function CatalogExplorer() {
                     <Button
                       key={page}
                       variant={currentPage === page ? "default" : "ghost"}
-                      className={`h-8 w-8 rounded-lg font-bold text-[10px] transition-all ${currentPage === page ? 'bg-primary text-white shadow-md' : 'text-slate-400 hover:bg-slate-50'}`}
+                      className={`h-8 w-8 rounded-xl font-bold text-[10px] transition-all ${currentPage === page ? 'bg-primary text-white shadow-md' : 'text-slate-400 hover:bg-slate-50'}`}
                       onClick={() => handlePageChange(page)}
                     >
                       {page}
@@ -326,7 +326,7 @@ export default function CatalogExplorer() {
                 <Button 
                   variant="outline" 
                   size="icon" 
-                  className="rounded-lg h-8 w-8 border-slate-100 bg-white hover:bg-slate-50"
+                  className="rounded-xl h-8 w-8 border-slate-100 bg-white hover:bg-slate-50"
                   onClick={() => handlePageChange(currentPage + 1)}
                   disabled={currentPage === totalPages}
                 >
@@ -335,7 +335,7 @@ export default function CatalogExplorer() {
                 <Button 
                   variant="outline" 
                   size="icon" 
-                  className="rounded-lg h-8 w-8 border-slate-100 bg-white hover:bg-slate-50"
+                  className="rounded-xl h-8 w-8 border-slate-100 bg-white hover:bg-slate-50"
                   onClick={() => handlePageChange(totalPages)}
                   disabled={currentPage === totalPages}
                 >
