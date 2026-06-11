@@ -17,7 +17,9 @@ import {
   UsersRound,
   RefreshCcw,
   History as HistoryIcon,
-  Bell
+  Bell,
+  Zap,
+  Cpu
 } from 'lucide-react';
 import { doc } from 'firebase/firestore';
 import { useUser, useFirestore, useDoc } from '@/firebase';
@@ -30,21 +32,22 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarSeparator,
+  SidebarFooter,
 } from '@/components/ui/sidebar';
 
 const NAV_ITEMS = [
   { title: 'Student Feed', icon: LayoutDashboard, href: '/dashboard', roles: ['student'] },
-  { title: 'Admin Overview', icon: BarChart3, href: '/dashboard/admin', roles: ['admin', 'librarian'] },
-  { title: 'Inventory Control', icon: Package, href: '/dashboard/admin/inventory', roles: ['admin', 'librarian'] },
-  { title: 'Circulation Control', icon: RefreshCcw, href: '/dashboard/admin/circulation', roles: ['admin', 'librarian'] },
-  { title: 'User Management', icon: UsersRound, href: '/dashboard/admin/staff', roles: ['admin'] },
+  { title: 'System Overview', icon: BarChart3, href: '/dashboard/admin', roles: ['admin', 'librarian'] },
+  { title: 'Inventory control', icon: Package, href: '/dashboard/admin/inventory', roles: ['admin', 'librarian'] },
+  { title: 'Circulation control', icon: RefreshCcw, href: '/dashboard/admin/circulation', roles: ['admin', 'librarian'] },
+  { title: 'Member Registry', icon: UsersRound, href: '/dashboard/admin/staff', roles: ['admin'] },
   { title: 'Global Catalog', icon: Search, href: '/dashboard/catalog', roles: ['student'] },
   { title: 'AI Discovery', icon: Sparkles, href: '/dashboard/ai-discovery', roles: ['student', 'librarian', 'admin'] },
   { title: 'Bibliography', icon: BookOpen, href: '/dashboard/bibliography', roles: ['student', 'librarian', 'admin'] },
   { title: 'Reservations', icon: CalendarCheck, href: '/dashboard/reservations', roles: ['student'] },
   { title: 'Loan History', icon: HistoryIcon, href: '/dashboard/history', roles: ['student'] },
-  { title: 'Notifications', icon: Bell, href: '/dashboard/notifications', roles: ['student', 'librarian', 'admin'] },
-  { title: 'My Profile', icon: User, href: '/dashboard/profile', roles: ['student', 'librarian', 'admin'] },
+  { title: 'Alert Center', icon: Bell, href: '/dashboard/notifications', roles: ['student', 'librarian', 'admin'] },
+  { title: 'Member Profile', icon: User, href: '/dashboard/profile', roles: ['student', 'librarian', 'admin'] },
 ];
 
 export function AppSidebar() {
@@ -66,36 +69,50 @@ export function AppSidebar() {
   }, [profile, profileLoading, user]);
 
   return (
-    <Sidebar variant="sidebar" collapsible="icon" className="border-r border-slate-200">
-      <SidebarHeader className="p-5 flex flex-row items-center gap-3">
-        <div className="bg-primary rounded-xl p-2 shadow-lg shadow-primary/20">
-          <Library className="h-5 w-5 text-white" />
+    <Sidebar variant="sidebar" collapsible="icon" className="border-r border-slate-100 bg-white">
+      <SidebarHeader className="p-8 flex flex-row items-center gap-4">
+        <div className="bg-primary rounded-[1.25rem] p-3 shadow-xl shadow-primary/20">
+          <Library className="h-6 w-6 text-white" />
         </div>
         <div className="flex flex-col group-data-[collapsible=icon]:hidden">
-          <span className="font-bold text-secondary text-lg tracking-tighter leading-none">AMALipa</span>
-          <span className="text-[10px] uppercase font-bold text-primary tracking-widest leading-none">Library System</span>
+          <span className="font-bold text-secondary text-xl tracking-tighter leading-none">AMALipa</span>
+          <span className="text-[10px] uppercase font-bold text-primary tracking-[0.2em] leading-none mt-2">Library Node</span>
         </div>
       </SidebarHeader>
-      <SidebarSeparator className="bg-slate-100" />
-      <SidebarContent className="p-3">
+      
+      <SidebarSeparator className="bg-slate-50 mx-6 mb-6" />
+      
+      <SidebarContent className="px-4">
         <SidebarMenu>
           {filteredItems.map((item) => (
-            <SidebarMenuItem key={item.href} className="mb-1">
+            <SidebarMenuItem key={item.href} className="mb-2">
               <SidebarMenuButton 
                 asChild 
                 isActive={pathname === item.href}
                 tooltip={item.title}
-                className="h-11 rounded-xl px-4 transition-all duration-200 text-slate-500 hover:text-primary hover:bg-slate-50 data-[active=true]:bg-primary data-[active=true]:text-white data-[active=true]:shadow-lg data-[active=true]:shadow-primary/20"
+                className="h-14 rounded-2xl px-5 transition-all duration-300 text-slate-400 hover:text-primary hover:bg-slate-50 data-[active=true]:bg-primary data-[active=true]:text-white data-[active=true]:shadow-2xl data-[active=true]:shadow-primary/30"
               >
-                <Link href={item.href} className="flex items-center gap-3">
+                <Link href={item.href} className="flex items-center gap-4">
                   <item.icon className="h-5 w-5" />
-                  <span className="font-bold text-sm">{item.title}</span>
+                  <span className="font-bold text-sm tracking-tight">{item.title}</span>
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
           ))}
         </SidebarMenu>
       </SidebarContent>
+
+      <SidebarFooter className="p-8 group-data-[collapsible=icon]:hidden">
+        <div className="bg-slate-50 p-6 rounded-[1.5rem] space-y-4 border border-slate-100">
+          <div className="h-10 w-10 rounded-xl bg-white border border-slate-100 flex items-center justify-center text-primary shadow-sm">
+            <ShieldCheck className="h-5 w-5" />
+          </div>
+          <div className="space-y-1">
+            <p className="text-[10px] font-bold text-secondary uppercase tracking-widest leading-none">Status: Secure</p>
+            <p className="text-[9px] font-medium text-slate-400 leading-relaxed italic">Institutional integrity verified via AMA Node 01.</p>
+          </div>
+        </div>
+      </SidebarFooter>
     </Sidebar>
   );
 }

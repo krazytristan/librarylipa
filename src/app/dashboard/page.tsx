@@ -15,7 +15,10 @@ import {
   Loader2, 
   ArrowRight, 
   BookMarked, 
-  RotateCcw
+  RotateCcw,
+  Zap,
+  TrendingUp,
+  Bookmark
 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
@@ -65,129 +68,191 @@ export default function DashboardPage() {
   };
 
   return (
-    <div className="space-y-8 animate-in fade-in duration-500 font-sans max-w-7xl mx-auto">
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Student Dashboard</h1>
-          <p className="text-slate-500 font-medium text-xs">
-            Welcome, <span className="text-primary font-bold">{profile?.displayName || user?.displayName || "Member"}</span>.
-          </p>
+    <div className="space-y-10 animate-in fade-in duration-700 font-sans max-w-7xl mx-auto pb-12">
+      {/* Premium Hero Section */}
+      <section className="relative overflow-hidden rounded-[2rem] bg-secondary p-8 md:p-12 text-white shadow-2xl">
+        <div className="relative z-10 flex flex-col md:flex-row justify-between items-start md:items-center gap-8">
+          <div className="space-y-4 max-w-xl">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-[10px] font-bold uppercase tracking-[0.2em] text-accent">
+              <Zap className="h-3 w-3" /> Digital Academic Hub
+            </div>
+            <h1 className="text-3xl md:text-4xl font-bold tracking-tight leading-tight">
+              Welcome back, <br />
+              <span className="text-accent italic font-serif">{profile?.displayName?.split(' ')[0] || user?.displayName?.split(' ')[0] || "Scholar"}</span>.
+            </h1>
+            <p className="text-white/60 text-sm font-medium leading-relaxed">
+              Your institutional dashboard is synchronized. You have {borrowedItems?.length || 0} active loans and {reservations?.length || 0} pending hold requests across the AMA network.
+            </p>
+          </div>
+          <div className="relative w-full md:w-80 group">
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-white/30 group-focus-within:text-accent transition-colors" />
+            <Input 
+              placeholder="Search volumes..." 
+              className="h-14 pl-12 bg-white/10 border-white/20 text-white placeholder:text-white/30 focus:bg-white/20 focus:ring-accent/50 rounded-2xl transition-all"
+              value={localSearch}
+              onChange={(e) => setLocalSearch(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && router.push(`/dashboard/catalog?q=${encodeURIComponent(localSearch)}`)}
+            />
+          </div>
         </div>
-        <div className="relative w-full lg:w-80">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
-          <Input 
-            placeholder="Search catalog..." 
-            className="pl-10 h-11 bg-white border-none shadow-sm rounded-lg"
-            value={localSearch}
-            onChange={(e) => setLocalSearch(e.target.value)}
-            onKeyDown={(e) => e.key === 'Enter' && router.push(`/dashboard/catalog?q=${encodeURIComponent(localSearch)}`)}
-          />
+        <div className="absolute top-0 right-0 -translate-y-1/2 translate-x-1/4 opacity-10 blur-3xl pointer-events-none">
+          <div className="h-96 w-96 rounded-full bg-primary" />
         </div>
+      </section>
+
+      {/* Modern Stats Grid */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <ModernStatCard title="Active Loans" value={borrowedItems?.length.toString() || "0"} icon={<Clock className="h-5 w-5" />} color="bg-blue-500" />
+        <ModernStatCard title="Pending Holds" value={reservations?.length.toString() || "0"} icon={<Bookmark className="h-5 w-5" />} color="bg-amber-500" />
+        <ModernStatCard title="System Alerts" value={alerts?.length.toString() || "0"} icon={<Bell className="h-5 w-5" />} color="bg-primary" />
+        <ModernStatCard title="Research Pulse" value="Live" icon={<TrendingUp className="h-5 w-5" />} color="bg-green-500" />
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        <StatCard title="Active Loans" value={borrowedItems?.length.toString() || "0"} icon={<Clock className="h-4 w-4" />} />
-        <StatCard title="Reservations" value={reservations?.length.toString() || "0"} icon={<Calendar className="h-4 w-4" />} />
-        <StatCard title="Recent Alerts" value={alerts?.length.toString() || "0"} icon={<Bell className="h-4 w-4" />} />
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        <div className="lg:col-span-2 space-y-8">
-          <Card className="border-none shadow-sm bg-white rounded-lg overflow-hidden">
-            <CardHeader className="border-b border-slate-50 p-6">
-              <CardTitle className="text-lg font-bold">Current Circulation</CardTitle>
-              <CardDescription className="text-xs">Your active loans from the institutional collection.</CardDescription>
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
+        <div className="lg:col-span-8 space-y-10">
+          {/* Enhanced Circulation Table */}
+          <Card className="border-none shadow-sm bg-white rounded-[1.5rem] overflow-hidden">
+            <CardHeader className="p-8 border-b border-slate-50">
+              <div className="flex items-center justify-between">
+                <div>
+                  <CardTitle className="text-lg font-bold text-secondary">Current Circulation</CardTitle>
+                  <CardDescription className="text-xs font-medium">Resources currently in your possession.</CardDescription>
+                </div>
+                <Link href="/dashboard/catalog">
+                  <Button variant="outline" size="sm" className="h-9 px-4 text-[10px] font-bold uppercase tracking-widest rounded-lg border-slate-200 hover:bg-slate-50">
+                    Browse All
+                  </Button>
+                </Link>
+              </div>
             </CardHeader>
             <CardContent className="p-0">
               {borrowedLoading ? (
-                <div className="p-12 text-center"><Loader2 className="h-6 w-6 animate-spin mx-auto text-primary/10" /></div>
+                <div className="p-20 text-center"><Loader2 className="h-8 w-8 animate-spin mx-auto text-primary/10" /></div>
               ) : borrowedItems && borrowedItems.length > 0 ? (
                 <div className="divide-y divide-slate-50">
                   {borrowedItems.map(item => (
-                    <div key={item.id} className="flex items-center justify-between p-6 hover:bg-slate-50/50 transition-all">
-                      <div className="flex items-center gap-4">
-                        <div className="relative h-12 w-8 rounded overflow-hidden shadow-sm">
+                    <div key={item.id} className="flex items-center justify-between p-8 hover:bg-slate-50/50 transition-all group">
+                      <div className="flex items-center gap-6">
+                        <div className="relative h-20 w-14 rounded-xl overflow-hidden shadow-md group-hover:scale-105 transition-transform">
                           <Image src={item.imageUrl || defaultBookCover} alt={item.title} fill className="object-cover" />
                         </div>
-                        <div>
-                          <p className="font-bold text-slate-900 text-sm">{item.title}</p>
-                          <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Due: {item.dueDate}</p>
+                        <div className="space-y-1">
+                          <p className="font-bold text-secondary text-sm group-hover:text-primary transition-colors">{item.title}</p>
+                          <div className="flex items-center gap-2">
+                            <Badge variant="outline" className="text-[9px] font-bold uppercase py-0.5 bg-slate-50">Due {item.dueDate}</Badge>
+                            <span className="text-[10px] text-slate-400 font-medium">Verified Loan</span>
+                          </div>
                         </div>
                       </div>
                       <Link href="/dashboard/reservations">
-                        <Button variant="ghost" size="sm" className="text-[10px] font-bold uppercase tracking-widest text-primary">View Slip</Button>
+                        <Button variant="ghost" size="sm" className="h-10 px-6 text-[10px] font-bold uppercase tracking-widest text-primary hover:bg-primary/5 rounded-xl">View Details</Button>
                       </Link>
                     </div>
                   ))}
                 </div>
               ) : (
-                <div className="text-center py-20">
-                  <BookOpen className="h-10 w-10 text-slate-100 mx-auto mb-4" />
-                  <p className="text-slate-300 font-bold uppercase tracking-widest text-[10px] italic">No active loans.</p>
+                <div className="text-center py-24 px-8">
+                  <div className="h-16 w-16 bg-slate-50 rounded-2xl flex items-center justify-center mx-auto mb-6">
+                    <BookOpen className="h-8 w-8 text-slate-200" />
+                  </div>
+                  <h3 className="text-sm font-bold text-slate-400 uppercase tracking-widest mb-2">No active loans</h3>
+                  <p className="text-xs text-slate-300 max-w-xs mx-auto leading-relaxed italic">Your circulation record is clear. Visit the catalog to discover new academic materials.</p>
                 </div>
               )}
             </CardContent>
           </Card>
 
-          <Link href="/dashboard/ai-discovery">
-            <Card className="border-none shadow-sm hover:shadow-md transition-all bg-primary text-white p-8 rounded-lg relative overflow-hidden">
-              <div className="relative z-10 space-y-2">
-                <Sparkles className="h-6 w-6 text-accent mb-2" />
-                <h3 className="text-xl font-bold">AI Research Assistant</h3>
-                <p className="text-white/60 text-xs">Discover relevant academic resources using our semantic search engine.</p>
-                <div className="flex items-center gap-2 text-accent font-bold text-[10px] uppercase tracking-widest pt-4">
-                  Launch Assistant <ArrowRight className="h-3 w-3" />
+          {/* AI Discovery Hero Card */}
+          <Link href="/dashboard/ai-discovery" className="block">
+            <Card className="border-none shadow-xl hover:shadow-2xl transition-all duration-500 bg-primary text-white p-10 rounded-[2rem] relative overflow-hidden group">
+              <div className="relative z-10 space-y-6 max-w-md">
+                <div className="h-14 w-14 rounded-2xl bg-white/10 flex items-center justify-center border border-white/20 group-hover:bg-accent group-hover:border-accent transition-all duration-500">
+                  <Sparkles className="h-7 w-7 text-white" />
+                </div>
+                <div className="space-y-2">
+                  <h3 className="text-2xl font-bold tracking-tight">AI Research Intelligence</h3>
+                  <p className="text-white/60 text-sm leading-relaxed font-medium">
+                    Leverage our semantic engine to identify highly relevant resources for your academic papers and research projects.
+                  </p>
+                </div>
+                <div className="flex items-center gap-2 text-accent font-bold text-[10px] uppercase tracking-[0.3em] pt-4 group-hover:gap-4 transition-all">
+                  Launch Discovery <ArrowRight className="h-4 w-4" />
                 </div>
               </div>
-              <div className="absolute top-0 right-0 p-4 opacity-5">
-                <Sparkles className="h-32 w-32" />
+              <div className="absolute top-0 right-0 p-8 opacity-5 group-hover:opacity-10 transition-opacity">
+                <Sparkles className="h-64 w-64 rotate-12" />
               </div>
+              <div className="absolute bottom-0 right-0 -mb-12 -mr-12 h-48 w-48 rounded-full bg-accent/20 blur-3xl pointer-events-none" />
             </Card>
           </Link>
         </div>
 
-        <Card className="border-none shadow-sm bg-white rounded-lg overflow-hidden">
-          <CardHeader className="bg-slate-50/50 border-b border-slate-100 p-6">
-            <CardTitle className="text-xs font-bold uppercase tracking-widest text-primary">Notifications</CardTitle>
-          </CardHeader>
-          <CardContent className="p-2 space-y-1">
-            {alerts && alerts.length > 0 ? (
-              alerts.map(alert => (
-                <div key={alert.id} className="p-3 hover:bg-slate-50 rounded-lg transition-colors flex gap-3">
-                  <div className="h-8 w-8 rounded bg-slate-50 flex items-center justify-center shrink-0">
-                    <Bell className="h-4 w-4 text-primary/40" />
-                  </div>
-                  <div className="min-w-0">
-                    <div className="flex justify-between items-center gap-2">
-                      <span className="text-[10px] font-bold text-slate-900 truncate">{alert.title}</span>
-                      <span className="text-[8px] font-bold text-slate-300 shrink-0">{formatTime(alert.createdAt)}</span>
-                    </div>
-                    <p className="text-[9px] text-slate-500 line-clamp-1">{alert.message}</p>
-                  </div>
+        <div className="lg:col-span-4 space-y-10">
+          <Card className="border-none shadow-sm bg-white rounded-[1.5rem] overflow-hidden">
+            <CardHeader className="bg-slate-50/50 border-b border-slate-100 p-8">
+              <div className="flex items-center gap-3">
+                <div className="h-8 w-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary">
+                  <Bell className="h-4 w-4" />
                 </div>
-              ))
-            ) : (
-              <div className="py-12 text-center text-slate-200 text-[10px] font-bold uppercase tracking-widest italic">No alerts</div>
-            )}
-            <Link href="/dashboard/notifications" className="block p-2">
-              <Button variant="ghost" className="w-full text-[10px] font-bold text-slate-400 uppercase tracking-widest h-8">View All</Button>
-            </Link>
-          </CardContent>
-        </Card>
+                <CardTitle className="text-sm font-bold uppercase tracking-widest text-secondary">Alert Ledger</CardTitle>
+              </div>
+            </CardHeader>
+            <CardContent className="p-4 space-y-2">
+              {alerts && alerts.length > 0 ? (
+                alerts.map(alert => (
+                  <div key={alert.id} className="p-4 hover:bg-slate-50 rounded-2xl transition-all flex gap-4 group">
+                    <div className="h-10 w-10 rounded-xl bg-slate-50 flex items-center justify-center shrink-0 border border-slate-100 group-hover:bg-white transition-colors">
+                      <Bell className="h-4 w-4 text-slate-300 group-hover:text-primary transition-colors" />
+                    </div>
+                    <div className="min-w-0 space-y-0.5">
+                      <div className="flex justify-between items-center gap-2">
+                        <span className="text-[11px] font-bold text-secondary truncate">{alert.title}</span>
+                        <span className="text-[9px] font-bold text-slate-300 shrink-0 uppercase">{formatTime(alert.createdAt)}</span>
+                      </div>
+                      <p className="text-[10px] text-slate-500 line-clamp-2 leading-tight">{alert.message}</p>
+                    </div>
+                  </div>
+                ))
+              ) : (
+                <div className="py-20 text-center text-slate-200 text-[10px] font-bold uppercase tracking-widest italic">No alerts found</div>
+              )}
+              <Link href="/dashboard/notifications" className="block pt-4">
+                <Button variant="ghost" className="w-full text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em] h-11 hover:text-primary hover:bg-slate-50 rounded-xl transition-all">
+                  View Notification Archive
+                </Button>
+              </Link>
+            </CardContent>
+          </Card>
+
+          <Card className="border-none shadow-sm bg-secondary text-white rounded-[1.5rem] p-8 space-y-6">
+            <div className="h-12 w-12 rounded-2xl bg-white/10 flex items-center justify-center">
+              <Zap className="h-6 w-6 text-accent" />
+            </div>
+            <div className="space-y-2">
+              <h4 className="text-sm font-bold uppercase tracking-widest text-accent">Institutional Sync</h4>
+              <p className="text-xs text-white/50 leading-relaxed font-medium italic">
+                All records are synchronized in real-time with the central Lipa Node. Possession of resources is verified at every institutional entry point.
+              </p>
+            </div>
+          </Card>
+        </div>
       </div>
     </div>
   );
 }
 
-function StatCard({ title, value, icon }: { title: string, value: string, icon: React.ReactNode }) {
+function ModernStatCard({ title, value, icon, color }: { title: string, value: string, icon: React.ReactNode, color: string }) {
   return (
-    <Card className="border-none shadow-sm bg-white rounded-lg">
-      <CardContent className="p-6 flex items-center justify-between">
-        <div>
-          <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">{title}</p>
-          <h3 className="text-xl font-bold text-slate-900">{value}</h3>
+    <Card className="border-none shadow-sm bg-white rounded-[1.25rem] hover:shadow-md transition-all group overflow-hidden">
+      <CardContent className="p-6 relative">
+        <div className="flex items-center justify-between mb-4">
+          <div className={`h-10 w-10 rounded-xl ${color} flex items-center justify-center text-white shadow-lg shadow-current/10`}>
+            {icon}
+          </div>
+          <p className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em]">{title}</p>
         </div>
-        <div className="p-2 bg-slate-50 rounded-lg text-primary">{icon}</div>
+        <h3 className="text-2xl font-bold text-secondary tracking-tight">{value}</h3>
+        <div className="absolute top-0 right-0 translate-x-1/2 -translate-y-1/2 h-20 w-20 rounded-full bg-slate-50 group-hover:scale-110 transition-transform pointer-events-none -z-0" />
       </CardContent>
     </Card>
   );
