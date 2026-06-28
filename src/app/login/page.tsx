@@ -41,6 +41,7 @@ export default function LoginPage() {
   const [isLoading, setIsLoading] = useState(false)
   const [mounted, setMounted] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
+  const [activeTab, setActiveTab] = useState("login")
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [name, setName] = useState("")
@@ -132,11 +133,14 @@ export default function LoginPage() {
         await deleteDoc(doc(db, "users", existingDocId));
       }
 
-      if (finalRole === 'admin' || finalRole === 'librarian') {
-        router.push("/dashboard/admin")
-      } else {
-        router.push("/dashboard")
-      }
+      toast({
+        title: "Account created",
+        description: "Archival record established. Please sign in with your credentials."
+      })
+      
+      // Redirect to login tab as requested
+      setActiveTab("login")
+      setPassword("")
     } catch (error: any) {
       toast({
         variant: "destructive",
@@ -240,6 +244,7 @@ export default function LoginPage() {
           fill
           className="object-cover opacity-10 grayscale"
           priority
+          data-ai-hint="modern library"
         />
         <div className="relative z-10 w-full flex flex-col justify-between p-16 text-white overflow-y-auto scrollbar-hide">
           <Link href="/" className="flex items-center gap-4 group">
@@ -247,7 +252,7 @@ export default function LoginPage() {
               <Library className="h-7 w-7 text-white" />
             </div>
             <div className="flex flex-col">
-              <span className="font-bold text-lg tracking-tight leading-none">AMA Computer College Lipa Campus, Library Management System</span>
+              <span className="font-bold text-lg tracking-tight leading-none text-white">AMA Computer College Lipa Campus, Library Management System</span>
             </div>
           </Link>
           
@@ -317,7 +322,7 @@ export default function LoginPage() {
             <p className="text-slate-500 text-sm font-medium">Verify your institutional identity to proceed.</p>
           </div>
 
-          <Tabs defaultValue="login" className="w-full">
+          <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
             <TabsList className="grid w-full grid-cols-2 mb-8 h-12 p-1 bg-slate-200/50 rounded-xl">
               <TabsTrigger value="login" className="font-bold text-sm rounded-lg">Sign in</TabsTrigger>
               <TabsTrigger value="register" className="font-bold text-sm rounded-lg">Register</TabsTrigger>
