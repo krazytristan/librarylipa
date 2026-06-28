@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Label } from "@/components/ui/label";
 import { 
   Search, 
   BookMarked, 
@@ -19,7 +20,8 @@ import {
   ChevronsLeft,
   ChevronsRight,
   Database,
-  Hash
+  CalendarDays,
+  Clock
 } from "lucide-react";
 import Image from "next/image";
 import { useFirestore, useCollection, useUser, useDoc } from "@/firebase";
@@ -75,6 +77,10 @@ export default function CatalogExplorer() {
   const [reserveDialogOpen, setReserveDialogOpen] = useState(false);
   const [selectedBook, setSelectedBook] = useState<any>(null);
   const [isReserving, setIsReserving] = useState(false);
+  
+  // Temporal reservation states
+  const [pickupDate, setPickupDate] = useState(new Date().toISOString().split('T')[0]);
+  const [pickupTime, setPickupTime] = useState("09:00");
 
   const userRef = useMemo(() => (db && user ? doc(db, "users", user.uid) : null), [db, user]);
   const { data: profile, loading: profileLoading } = useDoc<any>(userRef);
@@ -118,7 +124,8 @@ export default function CatalogExplorer() {
       userId: user.uid,
       userName: profile?.displayName || user.displayName || "member",
       userEmail: user.email,
-      reservationDate: new Date().toISOString().split('T')[0],
+      reservationDate: pickupDate,
+      requestedPickupTime: pickupTime,
       createdAt: serverTimestamp(),
       imageUrl: selectedBook.imageUrl || ""
     };
@@ -133,7 +140,7 @@ export default function CatalogExplorer() {
       await addDoc(collection(db, "notifications"), {
         recipientId: 'staff',
         title: "New hold request",
-        message: `${reservationData.userName} requested a hold for "${selectedBook.title}".`,
+        message: `${reservationData.userName} requested a hold for "${selectedBook.title}" on ${pickupDate} at ${pickupTime}.`,
         type: "reservation",
         createdAt: serverTimestamp(),
         read: false
@@ -363,29 +370,57 @@ export default function CatalogExplorer() {
             <div className="h-14 w-14 bg-white/10 rounded-2xl flex items-center justify-center mx-auto mb-3">
               <BookMarked className="h-7 w-7 text-accent" />
             </div>
-            <DialogTitle className="text-xl font-bold tracking-tight text-white">Confirm reservation</DialogTitle>
-            <p className="text-white/60 text-[10px] font-bold tracking-tight">Institutional node sync</p>
+            <DialogTitle className="text-xl font-bold tracking-tight text-white">Establish hold</DialogTitle>
+            <p className="text-white/60 text-[10px] font-bold tracking-tight uppercase">Institutional node sync</p>
           </div>
           <div className="p-8 space-y-6">
             <div className="bg-slate-50 p-5 rounded-xl border border-slate-100 flex items-start gap-4">
               <AlertCircle className="h-4 w-4 text-primary shrink-0 mt-0.5" />
               <div className="space-y-1">
-                <p className="text-[10px] font-bold text-secondary tracking-tight">Possession window</p>
+                <p className="text-[10px] font-bold text-secondary tracking-tight">Pickup parameters</p>
                 <p className="text-[11px] text-slate-500 leading-relaxed font-medium italic">
-                  Present institutional ID at Lipa main circulation desk within 24h to finalize.
+                  Specify your intended collection window for archival verification.
                 </p>
               </div>
             </div>
             
-            <div className="space-y-3 pt-1">
+            <div className="space-y-4">
+               <div className="space-y-2">
+                 <Label className="text-[10px] font-bold text-slate-400 uppercase tracking-tight">Intended pickup date</Label>
+                 <div className="relative">
+                   <CalendarDays className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-300" />
+                   <Input 
+                    type="date" 
+                    className="pl-10 h-11 bg-slate-50 border-none rounded-xl text-sm" 
+                    value={pickupDate}
+                    onChange={(e) => setPickupDate(e.target.value)}
+                    min={new Date().toISOString().split('T')[0]}
+                   />
+                 </div>
+               </div>
+               <div className="space-y-2">
+                 <Label className="text-[10px] font-bold text-slate-400 uppercase tracking-tight">Estimated arrival time</Label>
+                 <div className="relative">
+                   <Clock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-300" />
+                   <Input 
+                    type="time" 
+                    className="pl-10 h-11 bg-slate-50 border-none rounded-xl text-sm" 
+                    value={pickupTime}
+                    onChange={(e) => setPickupTime(e.target.value)}
+                   />
+                 </div>
+               </div>
+            </div>
+
+            <div className="space-y-3 pt-2 border-t border-slate-50">
                <div className="flex justify-between items-start gap-4">
-                 <span className="text-[10px] font-bold text-slate-300 tracking-tight">Resource</span>
+                 <span className="text-[10px] font-bold text-slate-300 tracking-tight uppercase">Resource</span>
                  <span className="text-xs font-bold text-secondary text-right line-clamp-2 leading-snug">{selectedBook?.title}</span>
                </div>
                <div className="flex justify-between items-center">
-                 <span className="text-[10px] font-bold text-slate-300 tracking-tight">Status</span>
+                 <span className="text-[10px] font-bold text-slate-300 tracking-tight uppercase">Verification</span>
                  <span className="text-[10px] font-bold text-emerald-600 flex items-center gap-1.5 tracking-tight">
-                   <Library className="h-3.5 w-3.5" /> Secure sync
+                   <Library className="h-3.5 w-3.5" /> Secure sync node
                  </span>
                </div>
             </div>

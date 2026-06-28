@@ -13,7 +13,8 @@ import {
   RotateCcw,
   CalendarCheck,
   Mail,
-  BookOpen
+  BookOpen,
+  CalendarDays
 } from "lucide-react";
 import { useFirestore, useCollection, useUser, useDoc } from "@/firebase";
 import { collection, query, doc, deleteDoc, setDoc, serverTimestamp, addDoc, updateDoc, increment } from "firebase/firestore";
@@ -50,7 +51,7 @@ export default function BorrowApprovalPage() {
     addDoc(collection(db, "notifications"), { 
       recipientId: hold.userId, 
       title: "Loan approved", 
-      message: `Your hold for "${hold.title}" is ready for pickup.`, 
+      message: `Your hold for "${hold.title}" is ready for pickup. Intended window: ${hold.reservationDate} at ${hold.requestedPickupTime}.`, 
       type: "approval", 
       createdAt: serverTimestamp(), 
       read: false 
@@ -120,6 +121,10 @@ export default function BorrowApprovalPage() {
                           <p className="font-bold text-secondary text-base truncate">{hold.userName}</p>
                           <div className="flex flex-wrap items-center gap-4">
                             <span className="text-xs text-primary font-bold">Target: {hold.title}</span>
+                            <div className="flex items-center gap-2 text-xs text-slate-400 font-medium">
+                              <CalendarDays className="h-3.5 w-3.5 text-primary/40" />
+                              Pickup: {hold.reservationDate} at {hold.requestedPickupTime}
+                            </div>
                             <span className="text-xs text-slate-400 font-medium flex items-center gap-2"><Mail className="h-3.5 w-3.5" /> {hold.userEmail}</span>
                           </div>
                         </div>

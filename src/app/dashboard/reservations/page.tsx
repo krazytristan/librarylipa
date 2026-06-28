@@ -24,7 +24,8 @@ import {
   Lock,
   ChevronRight,
   AlertCircle,
-  Printer
+  Printer,
+  CalendarDays
 } from "lucide-react";
 import { useUser, useFirestore, useCollection, useDoc } from "@/firebase";
 import { collection, query, doc, deleteDoc, updateDoc, increment } from "firebase/firestore";
@@ -117,9 +118,9 @@ export default function ReservationsPage() {
                       <TableCell className="pl-6 py-4">
                         <div className="flex flex-col gap-0.5">
                           <span className="font-bold text-secondary text-sm line-clamp-1">{res.title}</span>
-                          <div className="flex items-center gap-2 text-[10px] text-slate-400 font-medium">
-                            <Clock className="h-3 w-3" />
-                            Requested: {res.reservationDate}
+                          <div className="flex items-center gap-3 text-[10px] text-slate-400 font-medium">
+                            <div className="flex items-center gap-1"><CalendarDays className="h-3 w-3" /> {res.reservationDate}</div>
+                            <div className="flex items-center gap-1"><Clock className="h-3 w-3" /> {res.requestedPickupTime}</div>
                           </div>
                         </div>
                       </TableCell>
@@ -244,7 +245,7 @@ export default function ReservationsPage() {
               <div className="flex-1 p-8 md:p-12 space-y-10">
                 <div className="space-y-2">
                   <DialogTitle className="text-2xl font-bold text-secondary tracking-tight">Institutional slip</DialogTitle>
-                  <p className="text-[10px] font-bold text-primary italic">
+                  <p className="text-[10px] font-bold text-primary italic uppercase tracking-tight">
                     {selectedSlip.slipType === 'hold' ? 'Hold verification record' : 'Loan confirmation record'}
                   </p>
                 </div>
@@ -252,11 +253,13 @@ export default function ReservationsPage() {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
                   <div className="space-y-1.5">
                      <p className="text-[9px] font-bold text-slate-300 uppercase tracking-widest">Member name</p>
-                     <p className="font-bold text-secondary text-sm leading-none">{selectedSlip.userName}</p>
+                     <p className="font-bold text-secondary text-sm leading-none uppercase">{selectedSlip.userName}</p>
                   </div>
                   <div className="space-y-1.5">
-                     <p className="text-[9px] font-bold text-slate-300 uppercase tracking-widest">Verification date</p>
-                     <p className="font-bold text-secondary text-sm leading-none">{new Date().toLocaleDateString()}</p>
+                     <p className="text-[9px] font-bold text-slate-300 uppercase tracking-widest">Temporal window</p>
+                     <p className="font-bold text-secondary text-sm leading-none">
+                       {selectedSlip.slipType === 'hold' ? `${selectedSlip.reservationDate} @ ${selectedSlip.requestedPickupTime}` : `Due: ${selectedSlip.dueDate}`}
+                     </p>
                   </div>
                 </div>
 
