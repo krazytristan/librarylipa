@@ -84,7 +84,9 @@ export default function DashboardLayout({
 
   if (!user) return null;
 
-  const fullName = profile?.displayName || user.displayName || user.email || "Member";
+  // Executive identity formatting
+  const fullName = (profile?.displayName || user.displayName || user.email || "Member").toUpperCase();
+  const displayEmail = (user.email || "").toLowerCase();
 
   return (
     <SidebarProvider defaultOpen={true}>
@@ -142,11 +144,11 @@ export default function DashboardLayout({
                       <User className="h-3.5 w-3.5" />
                     </div>
                     <div className="flex flex-col items-end text-right">
-                      <span className="text-xs font-bold text-secondary truncate max-w-[200px] uppercase">
+                      <span className="text-xs font-bold text-secondary truncate max-w-[200px]">
                         {fullName}
                       </span>
-                      <span className="text-[10px] font-medium text-slate-400 truncate max-w-[200px] lowercase">
-                        {user.email}
+                      <span className="text-[10px] font-medium text-slate-400 truncate max-w-[200px]">
+                        {displayEmail}
                       </span>
                     </div>
                     <ChevronDown className="h-3 w-3 text-slate-300" />
@@ -154,8 +156,8 @@ export default function DashboardLayout({
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-60 mt-2 rounded-2xl shadow-xl border-slate-100 p-1 overflow-hidden">
                   <div className="px-3 py-6 flex flex-col items-center border-b border-slate-50 mb-1 bg-slate-50/30">
-                    <p className="text-sm font-bold text-secondary text-center leading-tight mb-1 truncate w-full px-2 uppercase">{fullName}</p>
-                    <p className="text-[10px] font-medium text-slate-400 text-center lowercase truncate w-full px-2">{user.email}</p>
+                    <p className="text-sm font-bold text-secondary text-center leading-tight mb-1 truncate w-full px-2">{fullName}</p>
+                    <p className="text-[10px] font-medium text-slate-400 text-center truncate w-full px-2">{displayEmail}</p>
                   </div>
                   <Link href="/dashboard/profile">
                     <DropdownMenuItem className="cursor-pointer font-bold text-xs py-2.5 px-3 rounded-xl hover:bg-slate-50 gap-3 mb-1 transition-all">
